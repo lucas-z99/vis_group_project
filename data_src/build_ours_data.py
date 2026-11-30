@@ -10,17 +10,18 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SRC = HERE / "food_programs.csv"
 NBHD_SRC = HERE / "toronto_nbhd158_poverty_census2021.csv"
-CD_SRC = HERE / "ontario_cd_poverty_census2021.csv"
+CSD_SRC = HERE / "ontario_csd_poverty_census2021.csv"
 OUT = ROOT / "ours_data.js"
 
 TYPE_ORDER = ("food_bank", "meal_program", "food_delivery", "other_food_program")
 REGION_ORDER = ("Toronto", "Peel", "York", "Durham", "Halton", "Other Ontario")
 
-# Rounded 5-class breaks near quintiles of neighbourhood + non-Toronto CD rates.
-# Classes: <9, 9–11, 11–13, 13–16, ≥16 (% LIM-AT).
-POVERTY_BREAKS = [9, 11, 13, 16]
-POVERTY_COLORS = ["#f2f0f7", "#cbc9e2", "#9e9ac8", "#756bb1", "#54278f"]
+# ColorBrewer Purples, lowest band only slightly darker than #f2f0f7 so it
+# reads as "low" rather than "no data" / white. Other four classes unchanged.
+POVERTY_COLORS = ["#e6e4f0", "#cbc9e2", "#9e9ac8", "#756bb1", "#54278f"]
 TORONTO_CDUID = "3520"
+TORONTO_CSDUID = "3520005"
+N_CLASSES = 5
 
 
 def _num(v):
@@ -37,6 +38,44 @@ def _num(v):
     return x
 
 
+def _quantile(sorted_vals, p):
+    """Linear interpolation quantile (same idea as numpy default)."""
+    if not sorted_vals:
+        return 0.0
+    n = len(sorted_vals)
+    if n == 1:
+        return float(sorted_vals[0])
+    k = (n - 1) * p
+    f = int(k)
+    c = min(f + 1, n - 1)
+    return sorted_vals[f] + (sorted_vals[c] - sorted_vals[f]) * (k - f)
+
+
+def nice_quantile_breaks(values, n_classes=N_CLASSES):
+    """5-class quantile breaks snapped to 0.5, strictly increasing."""
+    vals = sorted(float(v) for v in values if v is not None)
+    raw = [_quantile(vals, i / n_classes) for i in range(1, n_classes)]
+    breaks = [round(x * 2) / 2 for x in raw]
+    for i in range(1, len(breaks)):
+        if breaks[i] <= breaks[i - 1]:
+            breaks[i] = breaks[i - 1] + 0.5
+    return breaks, raw
+
+
+def _fmt_break(x):
+    if float(x) == int(x):
+        return str(int(x))
+    return ("%g" % x)
+
+
+def poverty_labels(breaks):
+    labs = ["< %s%%" % _fmt_break(breaks[0])]
+    for a, b in zip(breaks, breaks[1:]):
+        labs.append("%s–%s%%" % (_fmt_break(a), _fmt_break(b)))
+    labs.append("≥ %s%%" % _fmt_break(breaks[-1]))
+    return labs
+
+
 def load_poverty():
     nbhd = {}
     with NBHD_SRC.open(newline="", encoding="utf-8") as f:
@@ -50,12 +89,18 @@ def load_poverty():
                 "lim_pct": _num(row.get("lim_at_pct")),
             }
 
-    cd = {}
-    with CD_SRC.open(newline="", encoding="utf-8") as f:
+    csd = {}
+    n_nodata = 0
+    with CSD_SRC.open(newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            cduid = (row.get("CDUID") or "").strip()
-            cd[cduid] = {
-                "name": (row.get("GEO") or "").strip(),
+            uid = (row.get("CSDUID") or "").strip()
+            if not uid or uid == TORONTO_CSDUID:
+                continue
+            rec = {
+                "name": (row.get("CSDNAME") or "").strip(),
+                "type": (row.get("CSDTYPE") or "").strip() or None,
+                "type_label": (row.get("CSDTYPE_LABEL") or "").strip() or None,
+                "cduid": (row.get("CDUID") or "").strip() or None,
                 "gta_region": (row.get("gta_region") or "").strip() or None,
                 "households": _num(row.get("households_2021")),
                 "med_total": _num(row.get("median_hh_total_income_2020")),
@@ -64,6 +109,13 @@ def load_poverty():
                 "lim_count": _num(row.get("lim_at_count")),
                 "lim_pct": _num(row.get("lim_at_pct")),
             }
+            if rec["lim_pct"] is None:
+                n_nodata += 1
+            csd[uid] = rec
+
+    rates = [r["lim_pct"] for r in nbhd.values() if r["lim_pct"] is not None]
+    rates += [r["lim_pct"] for r in csd.values() if r["lim_pct"] is not None]
+    breaks, raw = nice_quantile_breaks(rates)
 
     meta = {
         "generated": date.today().isoformat(),
@@ -71,12 +123,17 @@ def load_poverty():
         "census": "Census 2021",
         "income_year": 2020,
         "note": "Income figures are for 2020 and were boosted by pandemic benefits (CERB). This is the newest small-area data.",
-        "breaks": POVERTY_BREAKS,
+        "classing": "shared 5-class quantiles of Toronto neighbourhoods and Ontario CSDs (excl. City of Toronto CSD), breaks rounded to 0.5",
+        "raw_quantiles": [round(x, 3) for x in raw],
+        "breaks": breaks,
         "colors": POVERTY_COLORS,
-        "labels": ["< 9%", "9–11%", "11–13%", "13–16%", "≥ 16%"],
+        "labels": poverty_labels(breaks),
         "toronto_cduid": TORONTO_CDUID,
+        "toronto_csduid": TORONTO_CSDUID,
         "n_nbhd": len(nbhd),
-        "n_cd": len(cd),
+        "n_csd": len(csd),
+        "n_csd_nodata": n_nodata,
+        "n_classed": len(rates),
         "sources": [
             {
                 "name": "City of Toronto Neighbourhood Profiles 2021",
@@ -85,15 +142,15 @@ def load_poverty():
                 "file": "data_src/toronto_nbhd158_poverty_census2021.csv",
             },
             {
-                "name": "Statistics Canada tables 98-10-0057-01 and 98-10-0103-01",
-                "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810005701",
+                "name": "Statistics Canada tables 98-10-0057-01 and 98-10-0103-01 (census subdivision)",
+                "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810010301",
                 "licence": "Statistics Canada Open Licence",
-                "file": "data_src/ontario_cd_poverty_census2021.csv",
+                "file": "data_src/ontario_csd_poverty_census2021.csv",
             },
         ],
         "notes_file": "data_src/SOURCES_income.md",
     }
-    return {"nbhd": nbhd, "cd": cd, "meta": meta}
+    return {"nbhd": nbhd, "csd": csd, "meta": meta}
 
 
 def main():
@@ -167,7 +224,16 @@ def main():
     print("by type:", dict(meta["counts_by_type"]))
     print("by region:", dict(meta["counts_by_region"]))
     print("approx:", meta["approx_n"])
-    print("poverty nbhd:", poverty["meta"]["n_nbhd"], "cd:", poverty["meta"]["n_cd"], "breaks:", poverty["meta"]["breaks"])
+    pm = poverty["meta"]
+    print(
+        "poverty nbhd:", pm["n_nbhd"],
+        "csd:", pm["n_csd"],
+        "nodata:", pm["n_csd_nodata"],
+        "classed:", pm["n_classed"],
+        "raw q:", pm["raw_quantiles"],
+        "breaks:", pm["breaks"],
+        "labels:", pm["labels"],
+    )
 
 
 if __name__ == "__main__":

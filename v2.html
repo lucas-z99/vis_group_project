@@ -116,7 +116,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-delivsw button+button{border-left:1px solid var(--line)}
 .q0-delivsw button.on{background:#2e7d32;color:#fff}
 /* Q0 UberCharity (fictional concept layer) */
-.q0-stage.uber-on #q0pts,.q0-stage.uber-on #q0donorlayer,.q0-stage.uber-on #q0povleg,.q0-stage.uber-on #q0sizeleg{display:none}
+.q0-stage.uber-on #q0povleg,.q0-stage.uber-on #q0sizeleg{display:none}
 #q0uber{display:none}
 .q0-stage.uber-on #q0uber{display:inline}
 .q0-upin{cursor:pointer}
@@ -337,7 +337,8 @@ function q0(t,a){
 const Q0_BALL_RMAX=36,Q0_BALL_RMIN=3.5,Q0_BALL_HOVER_R=100,Q0_BALL_MS=420,Q0_BALL_HOLE=.55,Q0_BALL_FILL='#f07a2a';
 const Q0_BASIS={total_rescued_lb:'rescued',total_distributed_lb:'distributed',donated_lb:'donated',total_received_lb:'received',program_or_source_lb:'recovered','sum of published donor lb':'donated (itemized)'};
 /* Remember Q0 controls (+ map view) across refresh. Dev URL params override. */
-const Q0_STORE='vis_v2_q0';
+const Q0_STORE='vis_v2_q0_s2',Q0_STORE_OLD=['vis_v2_q0'];
+try{Q0_STORE_OLD.forEach(_k=>localStorage.removeItem(_k))}catch(_e){}
 let q0SavedView=null,q0SaveTimer=null;
 try{
   const _st=JSON.parse(localStorage.getItem(Q0_STORE)||'null');
@@ -347,7 +348,7 @@ try{
     if(typeof _st.donors==='boolean')Q0.donors=_st.donors;
     if(_st.zone==='demand'||_st.zone==='poverty'||_st.zone==='delivery'||_st.zone==='uber'){Q0.zone=_st.zone;Q0.poverty=_st.zone==='poverty'}
     if(_st.deliv==='dots'||_st.deliv==='reach')Q0.deliv=_st.deliv;
-    if(_st.view&&isFinite(_st.view.wx)&&isFinite(_st.view.wy)&&_st.view.scale>0)q0SavedView=_st.view;
+    const _v=_st.view;if(_v&&typeof _v==='object'&&[_v.wx,_v.wy,_v.scale].every(_n=>typeof _n==='number'&&isFinite(_n))&&_v.scale>1e-3&&_v.scale<Math.pow(2,22)&&_v.wx>=0&&_v.wx<=Q0_WORLD.S&&_v.wy>=0&&_v.wy<=Q0_WORLD.S)q0SavedView={wx:_v.wx,wy:_v.wy,scale:_v.scale};
   }
 }catch(_e){}
 function q0Save(){
@@ -631,13 +632,32 @@ function q0DeliveryLegend(){
     `<div class="q0-povrow"><i style="background:linear-gradient(90deg,rgba(46,125,50,.08),rgba(46,125,50,.55))"></i>more programs nearby</div>`+
     `<span class="q0-note">Reach per office is a randomised guess around 8 km (Toronto) / 15 km (elsewhere), ${q0DelivSites().length} program offices (211 Central 2020); no published service areas.</span>`;
 }
-function q0SyncDelivery(){
-  const on=Q0.zone==='delivery',dots=Q0.deliv==='dots';
-  const g=$('q0deliv');if(g){if(on&&!dots)g.removeAttribute('display');else g.setAttribute('display','none')}
-  const svg=$('q0map'),pts=svg&&svg.querySelector('[data-layer="food_delivery"]');
-  if(pts)pts.style.display=on&&dots?'':'none';
-  const sw=$('q0delivsw');if(sw){sw.hidden=!on;sw.querySelectorAll('[data-deliv]').forEach(_b=>_b.classList.toggle('on',_b.dataset.deliv===(dots?'dots':'reach')))}
+/* Single source of truth for layer visibility: every layer's display is derived
+   from Q0 state here, and the controls are set FROM the state. Groups are only
+   ever shown/hidden via the display attribute (never a mix of attribute and
+   inline style, which is what left toggled-on layers invisible before). */
+function q0Show(el,on){if(!el)return;el.style.removeProperty('display');if(on)el.removeAttribute('display');else el.setAttribute('display','none')}
+function q0ApplyLayers(){
+  const svg=$('q0map'),uber=Q0.zone==='uber',deliv=Q0.zone==='delivery',dots=Q0.deliv==='dots';
+  if(svg){
+    Q0_TYPES.forEach(t=>{
+      const g=svg.querySelector(`[data-layer="${t.id}"]`);
+      q0Show(g,t.id==='food_delivery'?deliv&&dots:!uber&&Q0.layers[t.id]!==false);
+    });
+    q0Show($('q0deliv'),deliv&&!dots);
+    q0Show($('q0donorlayer'),Q0.donors!==false&&!uber);
+  }
+  if((Q0.donors===false||uber)&&q0BallActive)q0BallLeave(q0BallActive);
+  const leg=$('q0sizeleg');if(leg)leg.hidden=Q0.donors===false;
+  const sw=$('q0delivsw');if(sw){sw.hidden=!deliv;sw.querySelectorAll('[data-deliv]').forEach(_b=>_b.classList.toggle('on',_b.dataset.deliv===(dots?'dots':'reach')))}
+  // controls from state
+  document.querySelectorAll('input[data-q0layer]').forEach(_b=>{_b.checked=Q0.layers[_b.dataset.q0layer]!==false});
+  const db=$('q0donors');if(db)db.checked=Q0.donors!==false;
+  const bm=$('q0basemap');if(bm)bm.checked=!!Q0.basemap;
+  document.querySelectorAll('input[name=q0zone]').forEach(_r=>{_r.checked=_r.value===Q0.zone});
+  const stage=$('q0stage');if(stage)stage.classList.toggle('basemap-off',!Q0.basemap);
 }
+function q0SyncDelivery(){q0ApplyLayers()}
 /* Q0 UberCharity: FICTIONAL concept layer with sample requests. Volunteer
    (Uber-certified) drivers deliver surplus food for free. Driver-app tone. */
 const Q0U={linked:false,sel:null,active:null,step:0,done:{},karma:0,code:'',confirmed:false,photo:false,t0:Date.now(),near:[]};
@@ -793,8 +813,8 @@ function q0UThanks(r){
 function q0ULinkModal(){
   q0UModal(`<div class="q0-ulinkt">Join UberCharity</div><div class="q0-ulinkb">Deliver surplus food for food banks, free. Link your Uber Driver account to get started.</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="link">Link Uber Driver account</button><button class="q0-ulink" data-uact="linkback">Back</button></div>`);
 }
-// next-step buttons are held (greyed, with a countdown) for 3 s after they appear
-const Q0U_HOLD=['arrived','picked','complete','photo','finish','done'],Q0U_HOLD_MS=3000;
+// next-step buttons are held (greyed, with a 0.5 s-step countdown) for 1.5 s after they appear
+const Q0U_HOLD=['arrived','picked','complete'],Q0U_HOLD_MS=1500;
 function q0UHoldApply(){
   const m=$('q0umodal'),pan=$('q0upanel');
   const root=m&&!m.hidden?m:pan&&!pan.hidden?pan:null;
@@ -803,11 +823,11 @@ function q0UHoldApply(){
   const act=b.dataset.uact;
   if(act!==Q0U.holdAct){Q0U.holdAct=act;Q0U.holdUntil=Q0U.skipHold?0:Date.now()+Q0U_HOLD_MS;Q0U.skipHold=false}
   if(!b.dataset.label)b.dataset.label=b.textContent;
-  const left=Math.ceil((Q0U.holdUntil-Date.now())/1000);
-  if(left>0){b.disabled=true;b.classList.add('held');b.textContent=b.dataset.label+' ('+left+')'}
+  const left=Math.ceil((Q0U.holdUntil-Date.now())/500)/2;
+  if(left>0){b.disabled=true;b.classList.add('held');b.textContent=b.dataset.label+' ('+left.toFixed(1)+')'}
   else if(b.disabled){b.disabled=false;b.classList.remove('held');b.textContent=b.dataset.label}
 }
-setInterval(()=>{if(Q0.zone==='uber')q0UHoldApply()},200);
+setInterval(()=>{if(Q0.zone==='uber')q0UHoldApply()},100);
 function q0UHeld(act){return Q0U_HOLD.includes(act)&&act===Q0U.holdAct&&Date.now()<Q0U.holdUntil}
 function q0UAct(act){
   if(q0UHeld(act))return;
@@ -1085,15 +1105,7 @@ function q0SyncPoverty(){
     });
   }
 }
-function q0SyncLayers(){
-  const svg=$('q0map'); if(!svg)return;
-  Q0_TYPES.forEach(t=>{
-    if(t.id==='food_delivery')return;
-    const g=svg.querySelector(`[data-layer="${t.id}"]`);
-    if(g) g.style.display=Q0.layers[t.id]===false?'none':'';
-  });
-  q0SyncDelivery();
-}
+function q0SyncLayers(){q0ApplyLayers()}
 function q0Draw(){
   let svg=$('q0map'), stage=$('q0stage');
   if(!svg||!stage||!GEO)return;
@@ -1207,11 +1219,7 @@ function bindQ0Map(){
       stage.classList.toggle('basemap-off',!Q0.basemap);
       q0UpdateTiles();
     }else if(t&&t.id==='q0donors'){
-      Q0.donors=t.checked;q0Save();
-      const g=$('q0donorlayer'),leg=$('q0sizeleg');
-      if(g)g.style.display=Q0.donors?'':'none';
-      if(leg)leg.hidden=!Q0.donors;
-      if(!Q0.donors&&q0BallActive)q0BallLeave(q0BallActive);
+      Q0.donors=t.checked;q0Save();q0ApplyLayers();
     }else if(t&&t.name==='q0deliv'&&t.checked){
       Q0.deliv=t.value==='dots'?'dots':'reach';q0Save();q0SyncDelivery();
     }else if(t&&t.name==='q0zone'&&t.checked){

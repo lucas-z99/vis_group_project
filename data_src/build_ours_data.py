@@ -32,6 +32,49 @@ TYPE_OVERRIDES = {
     "fp397": "food_bank",  # Sai Dham Food Bank
     "fp430": "food_bank",  # The Compass
 }
+
+# Sites removed from the map (hand-checked, see prototype-shots/other_remaining.csv):
+# 34 "other" points that duplicate an existing food bank / meal point (same name or same building),
+# plus 3 non-food-access stragglers (fp906 garden drop-off, fp1661 mobile market, fp1676 HIV nutrition support).
+SITE_DROPS = {
+    "fp297",
+    "fp472",
+    "fp503",
+    "fp556",
+    "fp557",
+    "fp602",
+    "fp611",
+    "fp714",
+    "fp727",
+    "fp767",
+    "fp773",
+    "fp839",
+    "fp840",
+    "fp849",
+    "fp856",
+    "fp863",
+    "fp903",
+    "fp906",
+    "fp938",
+    "fp950",
+    "fp1003",
+    "fp1084",
+    "fp1095",
+    "fp1112",
+    "fp1117",
+    "fp1121",
+    "fp1134",
+    "fp1241",
+    "fp1261",
+    "fp1276",
+    "fp1455",
+    "fp1474",
+    "fp1494",
+    "fp1507",
+    "fp1556",
+    "fp1661",
+    "fp1676",
+}
 REGION_ORDER = ("Toronto", "Peel", "York", "Durham", "Halton", "Other Ontario")
 
 # ColorBrewer Purples, lowest band only slightly darker than #f2f0f7 so it
@@ -562,6 +605,8 @@ def main():
     sites = []
     skipped = []
     _csv_type = {}
+    dropped = []
+    _uber_pool = []
     _reach_rng = random.Random(REACH_SEED)
     source_tokens = Counter()
     for row in rows:
@@ -572,6 +617,14 @@ def main():
                 "name": row.get("name"),
                 "reason": row.get("geocode") or "missing coordinates",
             })
+            continue
+        if "fp" + str(row["id"]) in SITE_DROPS:
+            dropped.append("fp" + str(row["id"]))
+            # still part of the frozen UberCharity draw pool (same order), just not on the map
+            _uber_pool.append({"name": (row.get("name") or "").strip(), "type": (row.get("type") or "").strip(),
+                               "lat": float(lat), "lon": float(lon), "region": (row.get("region") or "").strip(),
+                               "address": (row.get("address") or "").strip(),
+                               "approx": (row.get("geocode") or "") == "town_centroid"})
             continue
         sources = (row.get("sources") or "").strip()
         for tok in sources.split(";"):
@@ -590,6 +643,7 @@ def main():
             "approx": (row.get("geocode") or "") == "town_centroid",
         })
         _csv_type[sites[-1]["id"]] = (row.get("type") or "").strip()
+        _uber_pool.append(dict(sites[-1], type=_csv_type[sites[-1]["id"]]))
         if sites[-1]["type"] == "food_delivery":
             # No published service areas: a randomised guess per site ("guess ranged").
             _mu, _sd = REACH_GUESS.get(sites[-1]["region"], REACH_GUESS["_other"])
@@ -623,6 +677,7 @@ def main():
         "counts_by_type": type_counts,
         "counts_by_region": region_counts,
         "approx_n": sum(1 for s in sites if s["approx"]),
+        "dropped": "%d hand-checked site(s) removed via SITE_DROPS (duplicates / non-food-access)" % len(dropped),
         "reach": ("food_delivery only: reach_km is a guess (reach_src=guess_ranged), normal(8, 2) km in Toronto, "
                   "normal(15, 4) km elsewhere, clamped %g-%g km, random seed %d; no published service areas"
                   % (REACH_MIN_KM, REACH_MAX_KM, REACH_SEED)),
@@ -632,9 +687,9 @@ def main():
     poverty = load_poverty()
     donors = load_donors()
     demand = load_demand()
-    # UberCharity is an illustrative random sample: draw it from the CSV types (pre-override)
-    # so TYPE_OVERRIDES don't reshuffle the sample requests.
-    uber = load_uber([dict(_s, type=_csv_type[_s["id"]]) for _s in sites])
+    # UberCharity is an illustrative random sample: draw it from the CSV rows as-is (pre-override,
+    # pre-drop) so TYPE_OVERRIDES / SITE_DROPS don't reshuffle the sample requests.
+    uber = load_uber(_uber_pool)
     payload = {"sites": sites, "meta": meta, "poverty": poverty, "donors": donors, "demand": demand, "uber": uber}
     for _u in uber["requests"]:
         print("uber:", _u["id"], _u["pickup"]["name"][:30], "->", _u["dropoff"]["name"][:30], _u["item"], _u["amount_kg"], _u["tags"], _u["expires_in_min"], _u["distance_km"], _u["karma"])

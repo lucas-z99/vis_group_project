@@ -22,8 +22,18 @@ svg.q0map.dragging{cursor:grabbing}
 .q0-land{fill:#ececec;stroke:#9a9a9a;stroke-width:.7;vector-effect:non-scaling-stroke}
 .q0-nh{fill:#f4f4f4;stroke:#b3b3b3;stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
 .q0-city{fill:none;stroke:#333;stroke-width:1.8;vector-effect:non-scaling-stroke;pointer-events:none}
+.q0-gta{fill:none;stroke:#333;stroke-width:1.4;vector-effect:non-scaling-stroke;pointer-events:none}
+.q0-leg{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);flex:1;min-width:0}
+.q0-leg label{display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:650;color:var(--ink);cursor:pointer;font-size:12px;white-space:nowrap}
+.q0-leg input{margin:0}
+.q0-sw{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto;box-sizing:border-box}
+.q0-sw.diamond{border-radius:0;transform:rotate(45deg);width:9px;height:9px}
+.q0-sw.hollow{background:#fff;border:2px solid #555}
+.q0-note{font-size:11px;color:var(--muted);white-space:nowrap}
+
 </style></head><body><header><div class="wrap"><div class="eyebrow">Food Rescue Explorer / T7 <span class="badge">SIMULATED CASE STUDY</span></div><h1>Toronto Food Redistribution Explorer</h1><p class="subtitle">Explore where surplus food is available, where needs remain, and what a feasible redistribution could look like.</p></div></header><nav><div class="wrap" id="nav"></div></nav><main class="wrap"><div class="filters"><label>Food category<select id="cat"></select></label><label>Scenario date<select id="day"></select></label><button class="small" id="reset">Reset filters</button><div class="filter-note">October 1–30, 2026 · Hypothetical operations, historical site coordinates. Filters carry across screens.</div></div><div id="screen"></div><div class="footer-nav"><button class="small" id="prev">← Previous</button><span class="caption" id="progress"></span><button class="small primary" id="next">Next →</button></div><div class="foot">LIS 9721 / CS 9639 · Information Visualization · Standalone T7 · Version 2 · Source workbook unchanged</div></main><div id="tip" class="tooltip"></div><script src="data.js"></script>
 <script src="geo.js"></script>
+<script src="ours_data.js"></script>
 <script>
 const D = window.APP_DATA;
 const $=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString('en-CA'), sum=(a,k)=>a.reduce((s,r)=>s+(r[k]||0),0), catName=id=>D.cats.find(c=>c.id===id)?.name||id;
@@ -69,11 +79,20 @@ function q4(t){let offers=t.o.filter(o=>o.left>0&&(!state.offerDonor||o.donor===
 const course=[['Exploration','Locate and recognize sites; compare selected site attributes.','Coordinate + Token (Area as reference context)','Position encodes historical coordinates; shape and hue distinguish entity type; opacity indicates filtered activity.','Filtering, selecting, drilling; click and zoom/pan.','Spatial overview with linked details.'],['Diagnosis','Detect and compare spatial concentrations of remaining supply and need.','Coordinate + Cell + Spectrum; linked bars','Cell position encodes location; split cells encode two quantities using a shared fixed intensity scale. Paired bars share a kg scale within the selected view.','Filtering, selecting, comparing; click a cell, change layer.','Suppression and zoom/pan; linked detail.'],['Exploration / reasoning','Trace relationships and compare transfer quantities with remaining gaps.','Coordinate + Token + Link; optional Cell + Spectrum','Position, shape, link direction and width; user-controlled overlay combines grid and network.','Filtering, selecting, drilling, comparing and user-controlled blending; toggle the gap grid and select links.','Suppression via link limit; zoom/pan and linked detail.'],['Decision-making','Evaluate a possible additional trip against multiple constraints.','List + Coordinate + Track','Rows encode alternative matches; horizontal position and length encode time windows and trip duration.','Filtering, selecting, comparing, what-if examination; select offer and candidate.','Scrolling and linked detail; candidate time-window context.']];
 
 const GEO=window.GEO_DATA;
-const Q0={scale:1,tx:0,ty:0,w:0,h:0,ready:false};
+const Q0={scale:1,tx:0,ty:0,w:0,h:0,ready:false,layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true,donor:false,receiver:false}};
 const Q0_WORLD=(function(){
   const midLat=43.7,k=Math.cos(midLat*Math.PI/180),lon0=-79.3773,lat0=43.7182,S=10000;
   return {k,lon0,lat0,S,X:lon=>(lon-lon0)*k*S,Y:lat=>(lat0-lat)*S};
 })();
+const Q0_TYPES=[
+  {id:'food_bank',label:'Food bank',color:'#d62728',kind:'program'},
+  {id:'meal_program',label:'Meal program',color:'#1f77b4',kind:'program'},
+  {id:'food_delivery',label:'Food delivery',color:'#2ca02c',kind:'program'},
+  {id:'other_food_program',label:'Other program',color:'#ff7f0e',kind:'program'},
+  {id:'donor',label:'Donors (prototype)',color:'#2563b8',kind:'proto',shape:'circle'},
+  {id:'receiver',label:'Receivers (prototype)',color:'#bc582d',kind:'proto',shape:'diamond'}
+];
+const Q0_GTA_IDS={3518:1,3519:1,3520:1,3521:1,3524:1};
 function q0Pad(b,f){f=f||.08;let dx=(b[2]-b[0])*f,dy=(b[3]-b[1])*f;return [b[0]-dx,b[1]-dy,b[2]+dx,b[3]+dy]}
 function q0Fit(w,h,bbox){
   let X=Q0_WORLD.X,Y=Q0_WORLD.Y,x0=X(bbox[0]),x1=X(bbox[2]),y0=Y(bbox[1]),y1=Y(bbox[3]);
@@ -92,17 +111,54 @@ function q0Path(geom){
   return '';
 }
 function q0Esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
-function q0(t,a){
-  return `<div class="q0"><div class="q0-bar"><div class="legend"><span><i class="dot"></i>Donor</span><span><i class="square"></i>Receiver</span><span class="caption">Scroll to zoom · drag to pan</span></div><div class="toolbar"><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario census divisions and Toronto neighbourhoods with donor and receiver sites"></svg></div></div>`;
+function q0Counts(){
+  const c={food_bank:0,meal_program:0,food_delivery:0,other_food_program:0,donor:D.donors.length,receiver:D.receivers.length};
+  const ours=(window.OURS_DATA&&OURS_DATA.sites)||[];
+  for(const s of ours) if(c[s.type]!==undefined) c[s.type]++;
+  return c;
 }
-function q0Apply(){
+function q0Legend(){
+  const c=q0Counts();
+  const items=Q0_TYPES.map(t=>{
+    const on=Q0.layers[t.id]!==false?' checked':'';
+    const shape=t.shape==='diamond'?' diamond':'';
+    return `<label><input type="checkbox" data-q0layer="${t.id}"${on}><i class="q0-sw${shape}" style="background:${t.color}"></i>${t.label} (${c[t.id]||0})</label>`;
+  });
+  items.push(`<span class="q0-note"><i class="q0-sw hollow"></i>hollow = approx. town-centre geocode</span>`);
+  items.push(`<span class="caption">Scroll to zoom · drag to pan</span>`);
+  return items.join('');
+}
+function q0(t,a){
+  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg></div></div>`;
+}
+function q0Apply(scaleChanged){
   let g=$('q0cam'); if(!g)return;
   g.setAttribute('transform',`translate(${Q0.tx} ${Q0.ty}) scale(${Q0.scale})`);
+  if(scaleChanged===false)return;
   let inv=(1/Q0.scale).toFixed(5);
   $('q0map').querySelectorAll('[data-q0pt]').forEach(el=>el.setAttribute('transform',el.getAttribute('data-base')+' scale('+inv+')'));
 }
+function q0GtaBounds(){
+  if(GEO.meta.bounds.gta) return GEO.meta.bounds.gta;
+  let b=[180,90,-180,-90];
+  const walk=(c)=>{
+    if(typeof c[0]==='number'){b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[0]);b[3]=Math.max(b[3],c[1]);}
+    else c.forEach(walk);
+  };
+  (GEO.ontario.features||[]).forEach(ft=>{
+    if(!Q0_GTA_IDS[ft.properties.CDUID]||!ft.geometry)return;
+    const g=ft.geometry;
+    if(g.type==='GeometryCollection')(g.geometries||[]).forEach(x=>walk(x.coordinates));
+    else walk(g.coordinates);
+  });
+  if(b[0]>b[2]) b=[-80.3,43.25,-78.4,44.52];
+  GEO.meta.bounds.gta=b;
+  return b;
+}
 function q0FitTo(which){
-  let box=q0Pad(GEO.meta.bounds[which], which==='ontario'?.06:.08);
+  let raw=which==='gta'?q0GtaBounds():GEO.meta.bounds[which];
+  let pad=which==='ontario'?.06:which==='gta'?.05:.08;
+  let box=q0Pad(raw, pad);
   let f=q0Fit(Q0.w,Q0.h,box);
   Q0.scale=f.scale; Q0.tx=f.tx; Q0.ty=f.ty;
   q0Apply();
@@ -111,11 +167,48 @@ function q0ZoomAt(sx,sy,factor){
   let min=q0Fit(Q0.w,Q0.h,q0Pad(GEO.meta.bounds.ontario,.06)).scale*.95;
   let max=q0Fit(Q0.w,Q0.h,q0Pad(GEO.meta.bounds.toronto,.08)).scale*24;
   let next=Math.max(min,Math.min(max,Q0.scale*factor));
-  // keep (sx,sy) stable: sx = tx + scale * wx
   Q0.tx=sx-next/Q0.scale*(sx-Q0.tx);
   Q0.ty=sy-next/Q0.scale*(sy-Q0.ty);
   Q0.scale=next;
   q0Apply();
+}
+function q0TypeLabel(type){
+  const t=Q0_TYPES.find(x=>x.id===type);
+  return t?t.label:type;
+}
+function q0Mark(type,approx){
+  if(type==='donor') return `<circle r="5" fill="#2563b8" stroke="#fff" stroke-width="1.2"/>`;
+  if(type==='receiver') return `<path d="M0 -6L6 0L0 6L-6 0Z" fill="#bc582d" stroke="#fff" stroke-width="1.2"/>`;
+  const t=Q0_TYPES.find(x=>x.id===type);
+  const c=t?t.color:'#555';
+  if(approx) return `<circle r="5" fill="none" stroke="${c}" stroke-width="1.6"/>`;
+  return `<circle r="3.5" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
+}
+function q0Tip(s){
+  if(s.kind==='donor'||s.kind==='receiver'){
+    return s.kind==='donor'?`${s.id} · donor · ${s.type} · ${s.zone}`:`${s.id} · receiver · ${s.zone}`;
+  }
+  const bits=[s.name,q0TypeLabel(s.type)];
+  if(s.address) bits.push(s.address);
+  if(s.region) bits.push(s.region);
+  if(s.source) bits.push(s.source);
+  return bits.join(' · ');
+}
+function q0Point(s,type){
+  const x=Q0_WORLD.X(s.lon),y=Q0_WORLD.Y(s.lat);
+  const base=`translate(${x.toFixed(2)} ${y.toFixed(2)})`;
+  return `<g data-q0pt="1" data-base="${base}" data-tip="${q0Esc(q0Tip(s))}" transform="${base}">${q0Mark(type,!!s.approx)}</g>`;
+}
+function q0LayerGroup(type,list){
+  const hidden=Q0.layers[type]===false?' display="none"':'';
+  return `<g data-layer="${type}"${hidden}>${list.map(s=>q0Point(s,type)).join('')}</g>`;
+}
+function q0SyncLayers(){
+  const svg=$('q0map'); if(!svg)return;
+  Q0_TYPES.forEach(t=>{
+    const g=svg.querySelector(`[data-layer="${t.id}"]`);
+    if(g) g.style.display=Q0.layers[t.id]===false?'none':'';
+  });
 }
 function q0Draw(){
   let svg=$('q0map'), stage=$('q0stage');
@@ -130,23 +223,21 @@ function q0Draw(){
   svg.setAttribute('height',h);
   let cds=(GEO.ontario.features||[]).map(f=>`<path class="q0-land" data-tip="${q0Esc(f.properties.CDNAME)}" d="${q0Path(f.geometry)}"/>`).join('');
   let nhs=(GEO.neighbourhoods.features||[]).map(f=>`<path class="q0-nh" data-tip="${q0Esc(f.properties.AREA_NAME)}" d="${q0Path(f.geometry)}"/>`).join('');
+  let gta=(GEO.ontario.features||[]).filter(f=>Q0_GTA_IDS[f.properties.CDUID]).map(f=>`<path class="q0-gta" data-tip="${q0Esc(f.properties.CDNAME)}" d="${q0Path(f.geometry)}"/>`).join('');
   let city=`<path class="q0-city" d="${q0Path(GEO.toronto.geometry)}"/>`;
-  let pts=sites.map(s=>{
-    let x=Q0_WORLD.X(s.lon),y=Q0_WORLD.Y(s.lat);
-    let tip=s.kind==='donor'?`${s.id} · donor · ${s.type} · ${s.zone}`:`${s.id} · receiver · ${s.zone}`;
-    let base=`translate(${x.toFixed(2)} ${y.toFixed(2)})`;
-    let mark=s.kind==='donor'?`<circle r="5" fill="#2563b8" stroke="#fff" stroke-width="1.2"/>`:`<path d="M0 -6L6 0L0 6L-6 0Z" fill="#bc582d" stroke="#fff" stroke-width="1.2"/>`;
-    return `<g data-q0pt="1" data-base="${base}" data-tip="${q0Esc(tip)}" transform="${base}">${mark}</g>`;
-  }).join('');
-  svg.innerHTML=`<g id="q0cam">${cds}${nhs}${city}<g id="q0pts">${pts}</g></g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
+  const ours=(window.OURS_DATA&&OURS_DATA.sites)||[];
+  const byType={};
+  for(const s of ours){ (byType[s.type]||(byType[s.type]=[])).push(s) }
+  const programLayers=Q0_TYPES.filter(t=>t.kind==='program').map(t=>q0LayerGroup(t.id,byType[t.id]||[])).join('');
+  const protoLayers=q0LayerGroup('donor',D.donors)+q0LayerGroup('receiver',D.receivers);
+  svg.innerHTML=`<g id="q0cam">${cds}${nhs}${gta}${city}<g id="q0pts">${programLayers}${protoLayers}</g></g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
   if(keep && prevW){
-    // preserve geographic view across resize
     let cx=prevW/2,cy=prevH/2,wx=(cx-prevTx)/prevScale,wy=(cy-prevTy)/prevScale;
     Q0.scale=prevScale*Math.min(w/prevW,h/prevH);
     Q0.tx=w/2-Q0.scale*wx;
     Q0.ty=h/2-Q0.scale*wy;
   }else{
-    q0FitTo('toronto');
+    q0FitTo('gta');
     Q0.ready=true;
   }
   q0Apply();
@@ -169,7 +260,7 @@ function bindQ0Map(){
     let px=(e.clientX-start.x)*(Q0.w/r.width), py=(e.clientY-start.y)*(Q0.h/r.height);
     if(!moved&&Math.hypot(px,py)<4)return;
     if(!moved){svg.setPointerCapture(e.pointerId);svg.classList.add('dragging');moved=true}
-    Q0.tx=start.tx+px; Q0.ty=start.ty+py; q0Apply();
+    Q0.tx=start.tx+px; Q0.ty=start.ty+py; q0Apply(false);
   });
   function endPtr(){start=null;svg.classList.remove('dragging');if(moved){suppressMapClick=true;setTimeout(()=>suppressMapClick=false,100)}moved=false}
   svg.addEventListener('pointerup',endPtr);
@@ -184,8 +275,17 @@ function bindQ0Map(){
   },{passive:false});
   $('q0in').onclick=()=>q0ZoomAt(Q0.w/2,Q0.h/2,1.3);
   $('q0out').onclick=()=>q0ZoomAt(Q0.w/2,Q0.h/2,1/1.3);
-  $('q0reset').onclick=()=>q0FitTo('toronto');
+  $('q0tor').onclick=()=>q0FitTo('toronto');
   $('q0on').onclick=()=>q0FitTo('ontario');
+  $('q0reset').onclick=()=>q0FitTo('gta');
+  const root=stage.closest('.q0')||stage.parentElement;
+  root.addEventListener('change',e=>{
+    const t=e.target;
+    if(t&&t.dataset&&t.dataset.q0layer){
+      Q0.layers[t.dataset.q0layer]=t.checked;
+      q0SyncLayers();
+    }
+  });
   new ResizeObserver(()=>{if($('q0map'))q0Draw()}).observe(stage);
 }
 

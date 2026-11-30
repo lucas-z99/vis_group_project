@@ -16,6 +16,16 @@ body.tab-q0 .filters,body.tab-q0 .foot,body.tab-q0 .footer-nav{display:none}
 body.tab-q0 #screen{flex:1;min-height:0;display:flex;flex-direction:column}
 .q0{flex:1;min-height:0;display:flex;flex-direction:column}
 .q0-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;flex:0 0 auto}
+@media (min-width:1100px){
+.q0-bar,.q0-bar .toolbar,.q0-leg{flex-wrap:nowrap;align-items:center}
+.q0-bar{gap:8px;margin-bottom:4px}
+.q0-leg{flex:0 0 auto}
+.q0-leg .q0-note,.q0-leg .caption{display:none}
+.q0-bar .toolbar{flex:1 1 auto;min-width:0;gap:4px;justify-content:flex-end}
+.q0-zones{gap:5px;font-size:12px}
+.q0-bar .q0-toggle{font-size:12px;gap:3px}
+.q0-bar button.small{padding:4px 8px;font-size:12px}
+}
 .q0-stage{flex:1;min-height:0;position:relative;background:#d5dfe8;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 svg.q0map{width:100%;height:100%;display:block;background:transparent;touch-action:none;cursor:grab;overflow:hidden}
 svg.q0map.dragging{cursor:grabbing}
@@ -161,14 +171,14 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uroute{fill:none;stroke:#111;stroke-width:3;stroke-dasharray:7 5;vector-effect:non-scaling-stroke;pointer-events:none}
 .q0-ufloat{position:absolute;z-index:4}
 /* delivery card + karma: bottom-right. where-needs-me + progress: bottom centre. */
-.q0-udock{position:absolute;right:8px;bottom:124px;top:auto;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;zoom:1.4;pointer-events:none;width:300px;max-width:calc(100% - 40px);height:auto;overflow:visible}
+.q0-udock{position:absolute;right:8px;bottom:8px;top:auto;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;zoom:1.4;pointer-events:none;width:300px;max-width:calc(100% - 40px);height:auto;overflow:visible}
 .q0-udock .q0-ufloat{position:relative !important;left:auto;right:auto;top:auto;bottom:auto;margin:0;max-width:100%;flex:0 0 auto}
-.q0-udock .q0-upanel{flex:0 1 auto;min-height:0;overflow:auto;width:100%}
-.q0-udock .q0-upanel{pointer-events:auto}
-.q0-umid{position:absolute;left:0;right:0;bottom:36px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.q0-udock .q0-upanel{flex:0 1 auto;min-height:0;overflow:visible;width:100%;pointer-events:auto}
+.q0-umid{position:absolute;left:0;right:440px;bottom:36px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .q0-umid .q0-ufloat{position:relative !important;left:auto;right:auto;top:auto;bottom:auto;margin:0;flex:0 0 auto;zoom:1.4}
 .q0-umid .q0-unear,.q0-umid .q0-uroad{pointer-events:auto}
-.q0-umid .q0-uroad{width:max-content;max-width:min(520px,72vw)}
+.q0-umid .q0-uroad{width:max-content;max-width:min(480px,100%)}
+@media (min-width:1100px){.q0-umid .q0-uroad{flex-wrap:nowrap;max-width:none;font-size:11px;padding:6px 10px;gap:3px}.q0-umid .q0-uroad .sep{width:10px}.q0-umid .q0-uroad .st{gap:3px}.q0-umid .q0-uroad .st i{width:16px;height:16px;font-size:9px}.q0-umid .q0-uroad .lbl{margin-right:4px}}
 .q0-ucard.hover,.q0-utoast,.q0-umodal>.q0-ucard{zoom:1.4}
 .q0-ufloat[hidden]{display:none!important}
 .q0-ubadge{top:7px;left:7px;background:#111;color:#fff;font-size:12px;font-weight:600;padding:5px 10px;border-radius:14px;opacity:.85;pointer-events:none}
@@ -176,7 +186,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-ucard{background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.22);font-size:12px;line-height:1.4;color:#111;width:300px;max-width:100%;box-sizing:border-box;padding:12px 14px}
 .q0-ucard.hover{position:absolute;z-index:5;pointer-events:none;width:250px;padding:9px 11px}
 .q0-upanel{min-height:0;max-width:100%}
-.q0-upanel>.q0-ucard{max-height:inherit;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+.q0-upanel>.q0-ucard{max-height:none;overflow:visible;box-sizing:border-box}
 .q0-uitem{font-size:14px;font-weight:700;margin:0 0 6px}
 .q0-utags{display:flex;gap:5px;margin:6px 0}
 .q0-utag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;color:#fff}
@@ -191,7 +201,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uhow b{display:block}
 .q0-uproof{font-size:11px;color:#555}
 .q0-ubtns{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.q0-upanel .q0-ubtns{position:sticky;bottom:-12px;background:#fff;padding:6px 0 12px;margin-bottom:-12px}
+.q0-upanel .q0-ubtns{position:static;background:none;padding:0;margin-top:10px;margin-bottom:0}
 .q0-ubtn{border:0;border-radius:7px;padding:10px;font:700 14px/1 inherit;cursor:pointer;background:#111;color:#fff}
 .q0-ubtn.ghost{background:#eee;color:#111;font-weight:600;font-size:13px}
 .q0-ubtn.browse{background:#fff;color:#111;border:1.5px solid #ccc;font-weight:600;font-size:13px}
@@ -211,7 +221,8 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uroad .lbl{font-weight:800;color:#111;margin-right:6px}
 .q0-uroad.preview .st{color:#777}
 .q0-uboard{background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:7px 10px;font-size:11px;width:150px;pointer-events:none}
-.q0-uboard b{display:block;font-size:11px;margin-bottom:3px}
+.q0-uboard b{display:block;font-size:11px;margin-bottom:0;line-height:1.25}
+.q0-uboard-sub{display:block;font-size:10px;font-weight:600;color:#666;margin:1px 0 5px}
 .q0-uboard div{display:flex;justify-content:space-between}
 .q0-uboard .you{font-weight:800;color:#2e7d32}
 .q0-utoast{left:8px;right:auto;top:8px;width:max-content;background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;pointer-events:none}
@@ -224,8 +235,8 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uthanksub{font-size:12px;color:#888;margin:6px 0 4px}
 .q0-ulinkt{font-size:20px;font-weight:800;margin-top:2px}
 .q0-ulinkb{font-size:13px;line-height:1.45;color:#333;margin:8px 0 4px}
-.q0-ulocknote{font-size:12px;font-weight:700;color:#c62828;white-space:nowrap}
-.q0-ulocknote[hidden]{display:none}
+.q0-ulocknote{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:4;background:#fff;color:#c62828;font-size:12px;font-weight:700;white-space:nowrap;padding:4px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none}
+.q0-ulocknote[hidden]{display:none!important}
 .q0-bar.locked input{pointer-events:none}
 .q0-povleg,.q0-povleg.dark,.q0-sizeleg{background:rgba(28,32,36,.82);border-color:transparent;color:#fff;border-radius:10px;padding:9px 12px 8px}
 .q0-povleg{width:250px;max-width:none}
@@ -388,7 +399,7 @@ function q0(t,a){
   const pov=(q0IsRd()?' demand-on':'')+(Q0.zone==='need'?' need-on':'')+(Q0.poverty?' poverty-on':'');
   const bm=Q0.basemap?' checked':'';
   const povOn=Q0.poverty?' checked':'';
-  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><label class="q0-toggle"><input type="checkbox" id="q0donors"${Q0.donors!==false?' checked':''}>Donors</label><span class="q0-zones">Zones:<label><input type="radio" name="q0zone" value="poverty"${Q0.zone==='poverty'?' checked':''}>Low income</label><label><input type="radio" name="q0zone" value="demand"${Q0.zone==='demand'?' checked':''}>Food demand</label><label title="Modelled estimate: people in deep poverty (below half the LIM-AT line)"><input type="radio" name="q0zone" value="need"${Q0.zone==='need'?' checked':''}>In-demand (est.)</label><label><input type="radio" name="q0zone" value="delivery"${Q0.zone==='delivery'?' checked':''}>Food delivery</label><label><input type="radio" name="q0zone" value="uber"${Q0.zone==='uber'?' checked':''}>UberCharity</label><span class="q0-ulocknote" id="q0ulock" hidden>Finish or cancel the active delivery</span></span><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg>${q0GearHtml()}<div class="q0-dock" id="q0dock"><div class="q0-dock-row"><div class="q0-delivsw" id="q0delivsw"${Q0.zone==='delivery'?'':' hidden'} role="group" aria-label="Food delivery view"><button type="button" data-deliv="reach" class="${Q0.deliv!=='dots'?'on':''}">Reach</button><button type="button" data-deliv="dots" class="${Q0.deliv==='dots'?'on':''}">Dots</button></div><div class="q0-delivsw q0-needsw" id="q0needsw"${Q0.zone==='need'?'':' hidden'} role="group" aria-label="In-demand view"><button type="button" data-need="n" class="${Q0.needView!=='per1k'?'on':''}">Count</button><button type="button" data-need="per1k" class="${Q0.needView==='per1k'?'on':''}">Per 1,000</button></div><div class="q0-dock-col"><div class="q0-sizeleg" id="q0sizeleg"${Q0.donors!==false?'':' hidden'}>${q0SizeLegend()}</div><div class="q0-povleg" id="q0povleg"${Q0.zone==='uber'?' hidden':''}>${Q0.zone==='demand'?q0DemandLegend():Q0.zone==='need'?q0NeedLegend():Q0.zone==='delivery'?q0DeliveryLegend():q0PovertyLegend()}</div></div></div></div>${q0UFloatsHtml()}<div class="q0-dpanel" id="q0dpanel" hidden></div><div class="q0-rpanel" id="q0rpanel" hidden></div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
+  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><label class="q0-toggle"><input type="checkbox" id="q0donors"${Q0.donors!==false?' checked':''}>Donors</label><span class="q0-zones">Zones:<label><input type="radio" name="q0zone" value="poverty"${Q0.zone==='poverty'?' checked':''}>Low income</label><label><input type="radio" name="q0zone" value="demand"${Q0.zone==='demand'?' checked':''}>Food demand</label><label title="Modelled estimate: people in deep poverty (below half the LIM-AT line)"><input type="radio" name="q0zone" value="need"${Q0.zone==='need'?' checked':''}>In-demand (est.)</label><label><input type="radio" name="q0zone" value="delivery"${Q0.zone==='delivery'?' checked':''}>Food delivery</label><label><input type="radio" name="q0zone" value="uber"${Q0.zone==='uber'?' checked':''}>UberCharity</label></span><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-ulocknote" id="q0ulock" hidden>Finish or cancel the active delivery</div>${q0GearHtml()}<div class="q0-dock" id="q0dock"><div class="q0-dock-row"><div class="q0-delivsw" id="q0delivsw"${Q0.zone==='delivery'?'':' hidden'} role="group" aria-label="Food delivery view"><button type="button" data-deliv="reach" class="${Q0.deliv!=='dots'?'on':''}">Reach</button><button type="button" data-deliv="dots" class="${Q0.deliv==='dots'?'on':''}">Dots</button></div><div class="q0-delivsw q0-needsw" id="q0needsw"${Q0.zone==='need'?'':' hidden'} role="group" aria-label="In-demand view"><button type="button" data-need="n" class="${Q0.needView!=='per1k'?'on':''}">Count</button><button type="button" data-need="per1k" class="${Q0.needView==='per1k'?'on':''}">Per 1,000</button></div><div class="q0-dock-col"><div class="q0-sizeleg" id="q0sizeleg"${Q0.donors!==false?'':' hidden'}>${q0SizeLegend()}</div><div class="q0-povleg" id="q0povleg"${Q0.zone==='uber'?' hidden':''}>${Q0.zone==='demand'?q0DemandLegend():Q0.zone==='need'?q0NeedLegend():Q0.zone==='delivery'?q0DeliveryLegend():q0PovertyLegend()}</div></div></div></div>${q0UFloatsHtml()}<div class="q0-dpanel" id="q0dpanel" hidden></div><div class="q0-rpanel" id="q0rpanel" hidden></div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
 }
 /* Q0 donor balls: one solid circle per food bank (area ~ total food input, lb).
    Hover "breaks down" the ball into a donut of published donor categories. */
@@ -913,6 +924,7 @@ function q0SyncDelivery(){q0ApplyLayers()}
 const Q0U={linked:false,sel:null,active:null,step:0,done:{},karma:0,code:'',confirmed:false,photo:false,t0:Date.now(),near:[],sawJoin:false};
 const Q0U_Z=1.4;
 const Q0U_STEPS=['Accept','Arrive at pickup','Verify','Picked up','Deliver','Photo proof','Done'];
+const Q0U_STEPS_SHORT=['Accept','Arrive','Verify','Picked','Deliver','Proof','Done'];
 const Q0U_TAGICON={Frozen:'❄',Fridge:'🧊',Heavy:'🏋',Meat:'🥩',Fragile:'🥚'};
 function q0UReqs(){return (window.OURS_DATA&&OURS_DATA.uber&&OURS_DATA.uber.requests)||[]}
 function q0UReq(id){return q0UReqs().find(_r=>_r.id===id)}
@@ -977,7 +989,8 @@ function q0UPanelHtml(){
 function q0URoadHtml(){
   const cur=Q0U.active?Q0U.step:-1;
   let h=`<span class="lbl">${Q0U.active?'Your delivery':'How it works'}</span>`;
-  Q0U_STEPS.forEach((_s,i)=>{
+  const steps=Q0.w>=1100?Q0U_STEPS_SHORT:Q0U_STEPS;
+  steps.forEach((_s,i)=>{
     const cls=cur<0?'':i<cur?'past':i===cur?'cur':'';
     if(i)h+=`<span class="sep ${cur>=0&&i<=cur?'past':''}"></span>`;
     h+=`<span class="st ${cls}"><i>${cls==='past'?'✓':i+1}</i>${_s}</span>`;
@@ -986,7 +999,7 @@ function q0URoadHtml(){
 }
 function q0UBoardHtml(){
   const rows=((OURS_DATA.uber&&OURS_DATA.uber.meta.leaderboard)||[]).concat([{name:'You',karma:Q0U.karma,you:true}]).sort((_a,_b)=>_b.karma-_a.karma);
-  return `<b>Karma this month</b>`+rows.map(_r=>`<div class="${_r.you?'you':''}"><span>${q0Esc(_r.name)}</span><span>${_r.karma}</span></div>`).join('');
+  return `<b>Ontario thanks you</b><span class="q0-uboard-sub">top drivers this month</span>`+rows.map(_r=>`<div class="${_r.you?'you':''}"><span>${q0Esc(_r.name)}</span><span>${_r.karma}${_r.you?' Karma':''}</span></div>`).join('');
 }
 function q0UFloatsHtml(){
   const on=Q0.zone==='uber'?'':' hidden';
@@ -1009,7 +1022,26 @@ function q0USync(){
   const road=$('q0uroad');if(road){road.innerHTML=q0URoadHtml();road.classList.toggle('preview',!Q0U.active)}
   const board=$('q0uboard');if(board)board.innerHTML=q0UBoardHtml();
   const panel=$('q0upanel');
-  if(panel){panel.style.maxHeight=Math.min(210,Math.max(120,Q0.h/Q0U_Z-255))+'px';const show=on&&!!(Q0U.active||Q0U.sel)&&!(Q0U.active&&Q0U.step===6);panel.hidden=!show;if(show)panel.innerHTML=q0UPanelHtml()}
+  if(panel){
+    const show=on&&!!(Q0U.active||Q0U.sel)&&!(Q0U.active&&Q0U.step===6);
+    panel.hidden=!show;panel.style.maxHeight='';panel.style.overflow='visible';
+    if(show)panel.innerHTML=q0UPanelHtml();
+    const stage=$('q0stage'),gear=$('q0gear');
+    if(stage&&board){
+      const sb=stage.getBoundingClientRect(), gb=gear&&!gear.hidden?gear.getBoundingClientRect():null;
+      const topClear=(gb?Math.max(0,gb.bottom-sb.top):0)+8;
+      const avail=sb.height-topClear-8;
+      const ph=(!panel.hidden&&panel.offsetHeight)?panel.getBoundingClientRect().height:0;
+      const gap=8;
+      if(!board.hidden&&board.offsetHeight){
+        const need=ph?ph+gap:0;
+        const maxB=Math.max(48,avail-need);
+        const bh=board.getBoundingClientRect().height;
+        if(bh>maxB+1){board.style.maxHeight=(maxB/Q0U_Z)+'px';board.style.overflow='auto'}
+        else{board.style.maxHeight='';board.style.overflow=''}
+      }
+    }
+  }
   q0UHoldApply();
   document.querySelectorAll('#q0upins .q0-upin').forEach(_p=>{
     const id=_p.dataset.ureq;

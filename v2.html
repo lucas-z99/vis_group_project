@@ -38,7 +38,6 @@ svg.q0map.dragging{cursor:grabbing}
 .q0-leg label{display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:650;color:var(--ink);cursor:pointer;font-size:12px;white-space:nowrap}
 .q0-leg input{margin:0}
 .q0-sw{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto;box-sizing:border-box}
-.q0-sw.diamond{border-radius:0;transform:rotate(45deg);width:9px;height:9px}
 .q0-sw.hollow{background:#fff;border:2px solid #555}
 .q0-note{font-size:11px;color:var(--muted);white-space:nowrap}
 
@@ -288,7 +287,7 @@ function q4(t){let offers=t.o.filter(o=>o.left>0&&(!state.offerDonor||o.donor===
 const course=[['Exploration','Locate and recognize sites; compare selected site attributes.','Coordinate + Token (Area as reference context)','Position encodes historical coordinates; shape and hue distinguish entity type; opacity indicates filtered activity.','Filtering, selecting, drilling; click and zoom/pan.','Spatial overview with linked details.'],['Diagnosis','Detect and compare spatial concentrations of remaining supply and need.','Coordinate + Cell + Spectrum; linked bars','Cell position encodes location; split cells encode two quantities using a shared fixed intensity scale. Paired bars share a kg scale within the selected view.','Filtering, selecting, comparing; click a cell, change layer.','Suppression and zoom/pan; linked detail.'],['Exploration / reasoning','Trace relationships and compare transfer quantities with remaining gaps.','Coordinate + Token + Link; optional Cell + Spectrum','Position, shape, link direction and width; user-controlled overlay combines grid and network.','Filtering, selecting, drilling, comparing and user-controlled blending; toggle the gap grid and select links.','Suppression via link limit; zoom/pan and linked detail.'],['Decision-making','Evaluate a possible additional trip against multiple constraints.','List + Coordinate + Track','Rows encode alternative matches; horizontal position and length encode time windows and trip duration.','Filtering, selecting, comparing, what-if examination; select offer and candidate.','Scrolling and linked detail; candidate time-window context.']];
 
 const GEO=window.GEO_DATA;
-const Q0={focus:null,scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,zone:'poverty',deliv:'reach',layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true,donor:false,receiver:false},donors:true};
+const Q0={focus:null,scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,zone:'poverty',deliv:'reach',layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true},donors:true};
 const Q0_TILE_SIZE=256,Q0_TILE_MAXZ=16,Q0_TILE_MINZ=5;
 const Q0_PREFETCH_MAX=8,Q0_PREFETCH_IDLE=300;
 let q0TileGen=0,q0PrefetchTimer=null,q0PrefetchQueue=[],q0PrefetchInflight=0,q0PrefetchSeen=new Set(),q0FirstPrefetch=false,q0VisiblePending=0;
@@ -302,9 +301,7 @@ const Q0_TYPES=[
   {id:'food_bank',label:'Food bank',color:'#d62728',kind:'program'},
   {id:'meal_program',label:'Meal program',color:'#1f77b4',kind:'program'},
   {id:'food_delivery',label:'Food delivery',color:'#2ca02c',kind:'program'},
-  {id:'other_food_program',label:'Other program',color:'#ff7f0e',kind:'program'},
-  {id:'donor',label:'Donors (prototype)',color:'#2563b8',kind:'proto',shape:'circle'},
-  {id:'receiver',label:'Receivers (prototype)',color:'#bc582d',kind:'proto',shape:'diamond'}
+  {id:'other_food_program',label:'Other program',color:'#ff7f0e',kind:'program'}
 ];
 const Q0_GTA_IDS={3518:1,3519:1,3520:1,3521:1,3524:1};
 function q0Pad(b,f){f=f||.08;let dx=(b[2]-b[0])*f,dy=(b[3]-b[1])*f;return [b[0]-dx,b[1]-dy,b[2]+dx,b[3]+dy]}
@@ -358,7 +355,7 @@ function q0PovertyLegend(){
   return q0LegCard({title:'Low income',unit:'% of people (LIM-AT), 2021',stops:Q0_POV_STOPS,ticks:['5%','10%','15%','20%+'],sw:[{cls:'na',style:'',label:'no data'}]});
 }
 function q0Counts(){
-  const c={food_bank:0,meal_program:0,food_delivery:0,other_food_program:0,donor:D.donors.length,receiver:D.receivers.length};
+  const c={food_bank:0,meal_program:0,food_delivery:0,other_food_program:0};
   const ours=(window.OURS_DATA&&OURS_DATA.sites)||[];
   for(const s of ours) if(c[s.type]!==undefined) c[s.type]++;
   return c;
@@ -367,8 +364,7 @@ function q0Legend(){
   const c=q0Counts();
   const items=Q0_TYPES.filter(t=>t.id!=='food_delivery').map(t=>{
     const on=Q0.layers[t.id]!==false?' checked':'';
-    const shape=t.shape==='diamond'?' diamond':'';
-    return `<label><input type="checkbox" data-q0layer="${t.id}"${on}><i class="q0-sw${shape}" style="background:${t.color}"></i>${t.label} (${c[t.id]||0})</label>`;
+    return `<label><input type="checkbox" data-q0layer="${t.id}"${on}><i class="q0-sw" style="background:${t.color}"></i>${t.label} (${c[t.id]||0})</label>`;
   });
   const hollow=q0ShowApproxHollow();
   items.push(`<span class="q0-note q0-approx-note"${hollow?'':' hidden'}><i class="q0-sw hollow"></i>hollow = approx. town-centre geocode</span>`);
@@ -1056,7 +1052,6 @@ function q0Sources(){
     {name:'Boundaries',what:'census subdivisions/divisions 2021; Toronto neighbourhoods',links:[{t:'Statistics Canada boundary files',u:'https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/index2021-eng.cfm'},{t:'Toronto neighbourhoods',u:'https://open.toronto.ca/dataset/neighbourhoods/'}]},
     {name:'Food delivery reach',what:'sites from 211 Central (2020); reach radius is a randomised guess (8 km Toronto / 15 km elsewhere), no published service areas',ill:true,links:[{t:'211 Central',u:'https://211central.ca/'}]},
     {name:'UberCharity requests',what:'fictional concept; 16 sample requests generated with a fixed seed',ill:true,links:[]},
-    {name:'Donors / Receivers (prototype)',what:'team prototype data (hypothetical operations)',ill:true,links:[]},
     {name:'Basemap tiles',what:'Esri World Light Gray',links:[{t:'Esri',u:'https://www.esri.com/'},{t:'OpenStreetMap contributors',u:'https://www.openstreetmap.org/copyright'}]}
   ].map(_s=>`<div class="it"><b>${q0Esc(_s.name)}${_s.ill?'<span class="ill">illustrative</span>':''}</b><div>${q0Esc(_s.what)}</div>${_s.links.length?`<div class="links">${_s.links.map(_k=>_l(_k.t,_k.u)).join(' ')}</div>`:''}</div>`).join('');
 }
@@ -1244,17 +1239,12 @@ function q0TypeLabel(type){
   return t?t.label:type;
 }
 function q0Mark(type,approx){
-  if(type==='donor') return `<circle r="5" fill="#2563b8" stroke="#fff" stroke-width="1.2"/>`;
-  if(type==='receiver') return `<path d="M0 -6L6 0L0 6L-6 0Z" fill="#bc582d" stroke="#fff" stroke-width="1.2"/>`;
   const t=Q0_TYPES.find(x=>x.id===type);
   const c=t?t.color:'#555';
   if(approx) return `<circle class="q0-approx" style="--c:${c}" r="3.5" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
   return `<circle r="3.5" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
 }
 function q0Tip(s){
-  if(s.kind==='donor'||s.kind==='receiver'){
-    return s.kind==='donor'?`${s.id} · donor · ${s.type} · ${s.zone}`:`${s.id} · receiver · ${s.zone}`;
-  }
   const bits=[s.name,q0TypeLabel(s.type)];
   if(s.address) bits.push(s.address);
   if(s.approx) bits.push('approximate location');
@@ -1329,10 +1319,9 @@ function q0Draw(){
   const byType={};
   for(const s of ours){ (byType[s.type]||(byType[s.type]=[])).push(s) }
   const programLayers=Q0_TYPES.filter(t=>t.kind==='program').map(t=>q0LayerGroup(t.id,byType[t.id]||[])).join('');
-  const protoLayers=q0LayerGroup('donor',D.donors)+q0LayerGroup('receiver',D.receivers);
   const tilesKeep=$('q0tiles');
   if(tilesKeep&&tilesKeep.parentNode)tilesKeep.parentNode.removeChild(tilesKeep);
-  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g>${csds}${nhs}${q0RidingLayer()}${cds}${gta}${city}${q0RidingTopLayer()}${q0DeliveryLayer()}${q0ULayer()}<g id="q0pts">${programLayers}${protoLayers}</g>${q0DonorLayer()}</g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
+  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g>${csds}${nhs}${q0RidingLayer()}${cds}${gta}${city}${q0RidingTopLayer()}${q0DeliveryLayer()}${q0ULayer()}<g id="q0pts">${programLayers}</g>${q0DonorLayer()}</g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
   if(tilesKeep){const stub=$('q0tiles'),cam=$('q0cam');if(stub&&cam)cam.replaceChild(tilesKeep,stub)}
   if(keep && prevW){
     let cx=prevW/2,cy=prevH/2,wx=(cx-prevTx)/prevScale,wy=(cy-prevTy)/prevScale;

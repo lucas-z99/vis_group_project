@@ -126,7 +126,14 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-tankleg-row{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:1.3}
 .q0-tankleg-row svg{flex:0 0 auto;width:auto!important;height:22px!important;max-width:40px;display:block;overflow:visible}
 .q0-tankleg-row.q0-tankleg-scale svg{height:56px!important;max-width:72px}
-.q0-rpanel .q0-tankline{font-size:12px;font-weight:700;line-height:1.35;margin:2px 0 2px}
+.q0-rpanel .q0-tankline{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 6px;font-size:12px;font-weight:650;line-height:1.35;margin:2px 0 2px;position:relative}
+.q0-rpanel .q0-tankpct{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.q0-rpanel .q0-tankrest{color:var(--ink)}
+.q0-tankinfo{position:relative;display:inline-flex;align-self:center;flex:0 0 auto}
+.q0-tanki{width:15px;height:15px;border-radius:50%;border:1px solid #8aa3b3;background:#f4f7fa;color:#3a5a6a;font-size:10px;font-weight:800;font-style:italic;font-family:Georgia,serif;line-height:1;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.q0-tanki:hover,.q0-tanki:focus-visible{background:#e6eef3;border-color:#5e7a8a}
+.q0-tankipop{display:none;position:absolute;z-index:8;top:calc(100% + 6px);right:0;width:214px;padding:8px 9px;background:#1c2024;color:#fff;font-size:10.5px;font-weight:500;font-style:normal;line-height:1.4;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:normal;text-align:left}
+.q0-tankinfo:hover .q0-tankipop,.q0-tankinfo.is-open .q0-tankipop{display:block}
 
 .q0-rpanel .q0-rest{margin-top:6px;padding-top:5px;border-top:1px dashed #cfd8d6}
 .q0-rpanel .q0-rest .q0-rnote{display:block;font-size:9.5px;color:#777;margin-top:2px}
@@ -705,11 +712,30 @@ function q0TankParts(ratio){
   const extra=ratio>1?(frac<1e-9?` (x${Math.max(1,bars)})`:` (x${bars} + ${Math.round(frac*100)}%)`):'';
   return {pct,bars,frac,over,tag,extra};
 }
-function q0TankLine(info){
+function q0TankPctFill(ratio,onMap){
+  if(onMap)return ratio>1?Q0_TANK_OVER:Q0_TANK_WATER;
+  /* slightly darker, same hue, so the % stays readable on the white panel */
+  return ratio>1?'#0b86b8':'#2d7a9a';
+}
+function q0TankFmt(info){
   const n=v=>v==null?'n/a':Math.round(v).toLocaleString('en-CA');
-  if(info.kind!=='ok')return (info.need!=null?`No client data · est. in need ${n(info.need)}`:'No client data');
-  const p=q0TankParts(info.ratio);
-  return `Clients ${n(info.clients)} vs est. in need ${n(info.need)} → ${p.pct}%${p.extra}`;
+  if(info.kind!=='ok'){
+    const text=info.need!=null?`No client data · ${n(info.need)} in need`:'No client data';
+    return {ok:false,pct:null,rest:'',text,color:null};
+  }
+  const pct=q0TankParts(info.ratio).pct+'%';
+  const rest=` ← ${n(info.clients)} clients / ${n(info.need)} in need`;
+  return {ok:true,pct,rest,text:pct+rest,color:q0TankPctFill(info.ratio,false),ratio:info.ratio};
+}
+function q0TankLine(info){return q0TankFmt(info).text}
+function q0TankInfoBtn(){
+  const tip='Clients are unique people who used a food bank over the year; need is an estimated, modelled point-in-time count of people below 50% of the LIM-AT line.';
+  return `<span class="q0-tankinfo"><button type="button" class="q0-tanki" aria-label="About this ratio" aria-expanded="false">i</button><span class="q0-tankipop" role="tooltip">${q0Esc(tip)}</span></span>`;
+}
+function q0TankLineHtml(info){
+  const f=q0TankFmt(info);
+  if(!f.ok)return `<span class="q0-tankrest">${q0Esc(f.text)}</span>${q0TankInfoBtn()}`;
+  return `<span class="q0-tankpct" style="color:${f.color}">${q0Esc(f.pct)}</span><span class="q0-tankrest">${q0Esc(f.rest)}</span>${q0TankInfoBtn()}`;
 }
 function q0TankIcon(fill,over,tag,na){
   const w=16,h=22,x=1,y=1,iw=w-2,ih=h-2;
@@ -747,10 +773,10 @@ function q0TankLegend(){
     `<span class="q0-note">clients = unique people at a food bank over the year; need = modelled point-in-time count below 50% of LIM-AT</span>`;
 }
 function q0TankPanelHtml(id,cid){
-  const info=q0TankInfo(id),line=q0TankLine(info);
+  const info=q0TankInfo(id);
   let vs='';
-  if(cid&&cid!==id){const b=q0TankInfo(cid),nm=(q0Demand().ridings||{})[cid];vs=`<div class="q0-rvs" style="height:auto;margin-top:2px">vs ${q0Esc((nm&&nm.name)||cid)}: ${q0Esc(q0TankLine(b))}</div>`}
-  return `<div class="q0-rest"><div class="q0-tankline">${q0Esc(line)}</div>${vs}<span class="q0-rnote">Clients are unique people who used a food bank over the year; need is a modelled point-in-time count of people below 50% of the LIM-AT line.</span></div>`;
+  if(cid&&cid!==id){const b=q0TankInfo(cid),nm=(q0Demand().ridings||{})[cid];vs=`<div class="q0-rvs q0-tankline" style="height:auto;margin-top:2px"><span class="q0-tankrest">vs ${q0Esc((nm&&nm.name)||cid)}:</span> ${q0TankLineHtml(b)}</div>`}
+  return `<div class="q0-rest"><div class="q0-tankline">${q0TankLineHtml(info)}</div>${vs}</div>`;
 }
 function q0TankPaint(){
   const g=$('q0tanks');if(!g)return;
@@ -796,6 +822,19 @@ function q0TankPaint(){
     }
   });
   g.innerHTML=`<defs>${hatch}${clips}</defs>${body}`;
+  q0TankSelLabel();
+}
+function q0TankSelLabel(){
+  const g=$('q0tanksel');if(!g)return;
+  if(Q0.zone!=='tank'){g.innerHTML='';return}
+  const id=q0RidingSel,info=id&&q0TankInfo(id),p=id&&q0RidingPath(id);
+  if(!info||info.kind!=='ok'||!p){g.innerHTML='';return}
+  let bb;try{bb=p.getBBox()}catch(_e){g.innerHTML='';return}
+  const inv=1/Math.max(Q0.scale,1e-9),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
+  const pct=q0TankParts(info.ratio).pct+'%',fill=q0TankPctFill(info.ratio,true);
+  g.innerHTML=`<g pointer-events="none" transform="translate(${cx} ${cy}) scale(${inv.toFixed(5)})">`+
+    `<text data-tank-sel-pct="${q0Esc(pct)}" text-anchor="middle" dy=".35em" font-size="16" font-weight="800" fill="${fill}" stroke="#fff" stroke-width="3.8" paint-order="stroke">${q0Esc(pct)}</text>`+
+    `</g>`;
 }
 function q0RidingFill(p){
   if(Q0.zone==='tank')return 'none';
@@ -946,7 +985,7 @@ function q0RidingSync(){
   const panel=$('q0rpanel'),hl=$('q0rdhl');
   const id=q0IsRd()?q0RidingSel:null,p=id&&q0RidingPath(id);
   const lift=$('q0rdlift');q0RidingHovCls();
-  if(!p){q0RidingCmp=null;if(!q0IsRd())q0RidingSel=null;if(Q0.focus&&Q0.focus.kind==='riding')Q0.focus=null;if(panel)panel.hidden=true;if(lift){lift.setAttribute('display','none');lift.dataset.ed=''}return}
+  if(!p){q0RidingCmp=null;if(!q0IsRd())q0RidingSel=null;if(Q0.focus&&Q0.focus.kind==='riding')Q0.focus=null;if(panel)panel.hidden=true;if(lift){lift.setAttribute('display','none');lift.dataset.ed=''}q0TankSelLabel();return}
   if(hl&&lift&&lift.dataset.ed!==id){
     hl.setAttribute('d',p.getAttribute('d'));$('q0rdrim').setAttribute('d',p.getAttribute('d'));
     hl.style.setProperty('--lc',q0RidingFill(p));
@@ -958,6 +997,7 @@ function q0RidingSync(){
     if(panel.dataset.ed!==id||panel.dataset.cmp!==cmp){const _st=panel.dataset.ed===id?panel.scrollTop:0;panel.innerHTML=`<button type="button" class="q0-rclose" data-rclose="1" aria-label="Close">×</button>`+q0RidingPanelHtml(id,cmp);panel.dataset.ed=id;panel.dataset.cmp=cmp;panel.scrollTop=_st}
     panel.hidden=false;panel.style.maxHeight='';
   }
+  q0TankSelLabel();
 }
 function q0RidingHovCls(){
   const hv=$('q0rdhov');if(!hv||!q0RidingActive)return;
@@ -1603,7 +1643,7 @@ function q0Draw(){
   const programLayers=Q0_TYPES.filter(t=>t.kind==='program').map(t=>q0LayerGroup(t.id,byType[t.id]||[])).join('');
   const tilesKeep=$('q0tiles');
   if(tilesKeep&&tilesKeep.parentNode)tilesKeep.parentNode.removeChild(tilesKeep);
-  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g><g id="q0zone-census">${csds}${nhs}${cds}${gta}${city}</g><g id="q0zone-ridings"><g id="q0tanks" pointer-events="none"></g>${q0RidingLayer()}${q0RidingTopLayer()}</g>${q0DeliveryLayer()}${q0ULayer()}<g id="q0pts">${programLayers}</g>${q0DonorLayer()}</g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
+  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g><g id="q0zone-census">${csds}${nhs}${cds}${gta}${city}</g><g id="q0zone-ridings"><g id="q0tanks" pointer-events="none"></g>${q0RidingLayer()}${q0RidingTopLayer()}<g id="q0tanksel" pointer-events="none"></g></g>${q0DeliveryLayer()}${q0ULayer()}<g id="q0pts">${programLayers}</g>${q0DonorLayer()}</g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
   if(tilesKeep){const stub=$('q0tiles'),cam=$('q0cam');if(stub&&cam)cam.replaceChild(tilesKeep,stub)}
   if(keep && prevW){
     let cx=prevW/2,cy=prevH/2,wx=(cx-prevTx)/prevScale,wy=(cy-prevTy)/prevScale;
@@ -1665,7 +1705,19 @@ function bindQ0Map(){
     if(!t.closest('#q0gear'))q0Menu(false);
     const src=$('q0src');if(src&&!src.hidden&&(t.closest('[data-srcclose]')||!t.closest('.q0-srccard')))q0SrcOpen(false);
   },true);
-  stage.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-rclose]')){e.stopPropagation();q0RidingSelect(null)}});
+  stage.addEventListener('click',e=>{
+    const info=e.target.closest&&e.target.closest('.q0-tankinfo');
+    const btn=e.target.closest&&e.target.closest('.q0-tanki');
+    if(btn&&info){
+      e.stopPropagation();
+      const open=!info.classList.contains('is-open');
+      stage.querySelectorAll('.q0-tankinfo.is-open').forEach(el=>{el.classList.remove('is-open');const b=el.querySelector('.q0-tanki');if(b)b.setAttribute('aria-expanded','false')});
+      info.classList.toggle('is-open',open);
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      return;
+    }
+    if(e.target.closest&&e.target.closest('[data-rclose]')){e.stopPropagation();q0RidingSelect(null)}
+  });
   svg.addEventListener('wheel',e=>{
     e.preventDefault();
     q0HoverCollapse();

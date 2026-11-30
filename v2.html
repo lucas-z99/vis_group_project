@@ -126,12 +126,15 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-upin.done{opacity:.35;pointer-events:none}
 .q0-uroute{fill:none;stroke:#111;stroke-width:3;stroke-dasharray:7 5;vector-effect:non-scaling-stroke;pointer-events:none}
 .q0-ufloat{position:absolute;z-index:4}
+/* 1.4x like the legends; offsets below are in zoomed px (x1.4 on screen) */
+.q0-ubadge,.q0-unear,.q0-upanel,.q0-ucard.hover,.q0-uroad,.q0-uboard,.q0-utoast,.q0-umodal>.q0-ucard{zoom:1.4}
 .q0-ufloat[hidden]{display:none!important}
-.q0-ubadge{top:10px;left:10px;background:#111;color:#fff;font-size:12px;font-weight:600;padding:5px 10px;border-radius:14px;opacity:.85;pointer-events:none}
-.q0-unear{top:28px;right:10px;background:#111;color:#fff;border:0;border-radius:20px;padding:8px 14px;font:600 13px/1 inherit;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
+.q0-ubadge{top:7px;left:7px;background:#111;color:#fff;font-size:12px;font-weight:600;padding:5px 10px;border-radius:14px;opacity:.85;pointer-events:none}
+.q0-unear{top:20px;right:7px;background:#111;color:#fff;border:0;border-radius:20px;padding:8px 14px;font:600 13px/1 inherit;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
 .q0-ucard{background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.22);font-size:12px;line-height:1.4;color:#111;width:300px;padding:12px 14px}
 .q0-ucard.hover{position:absolute;z-index:5;pointer-events:none;width:250px;padding:9px 11px}
-.q0-upanel{top:68px;right:10px;max-height:calc(100% - 140px);overflow:auto}
+.q0-upanel{top:56px;right:7px}
+.q0-upanel>.q0-ucard{max-height:inherit;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
 .q0-uexp{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
 .q0-uexp.r{color:#d32f2f}.q0-uexp.a{color:#e08a00}.q0-uexp.g{color:#2e7d32}
 .q0-uexp small{display:block;font-size:11px;font-weight:600;color:#666;letter-spacing:0}
@@ -149,6 +152,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uhow b{display:block}
 .q0-uproof{font-size:11px;color:#555}
 .q0-ubtns{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.q0-upanel .q0-ubtns{position:sticky;bottom:-12px;background:#fff;padding:6px 0 12px;margin-bottom:-12px}
 .q0-ubtn{border:0;border-radius:7px;padding:10px;font:700 14px/1 inherit;cursor:pointer;background:#111;color:#fff}
 .q0-ubtn.ghost{background:#eee;color:#111;font-weight:600;font-size:13px}
 .q0-ubtn.ok{background:#2e7d32}
@@ -156,7 +160,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-ucode{font-size:30px;font-weight:800;letter-spacing:6px;text-align:center;margin:6px 0;background:#f4f4f4;border-radius:6px;padding:6px}
 .q0-uwait{text-align:center;color:#666;font-size:12px}
 .q0-uwait.ok{color:#2e7d32;font-weight:700}
-.q0-uroad{left:50%;bottom:26px;transform:translateX(-50%);background:#fff;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:7px 14px;display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap;pointer-events:none}
+.q0-uroad{left:0;right:0;margin:0 auto;width:max-content;bottom:18px;background:#fff;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:7px 14px;display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap;pointer-events:none}
 .q0-uroad .st{display:flex;align-items:center;gap:5px;color:#999;font-weight:600}
 .q0-uroad .st i{width:18px;height:18px;border-radius:50%;border:2px solid #ccc;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800;box-sizing:border-box}
 .q0-uroad .st.past{color:#2e7d32}.q0-uroad .st.past i{background:#2e7d32;border-color:#2e7d32;color:#fff}
@@ -165,11 +169,11 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uroad .sep.past{background:#2e7d32}
 .q0-uroad .lbl{font-weight:800;color:#111;margin-right:6px}
 .q0-uroad.preview .st{color:#777}
-.q0-uboard{left:10px;bottom:26px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:7px 10px;font-size:11px;width:150px;pointer-events:none}
+.q0-uboard{left:7px;bottom:56px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:7px 10px;font-size:11px;width:150px;pointer-events:none}
 .q0-uboard b{display:block;font-size:11px;margin-bottom:3px}
 .q0-uboard div{display:flex;justify-content:space-between}
 .q0-uboard .you{font-weight:800;color:#2e7d32}
-.q0-utoast{left:50%;bottom:76px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;pointer-events:none}
+.q0-utoast{left:0;right:0;margin:0 auto;width:max-content;bottom:56px;background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;pointer-events:none}
 .q0-umodal{inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:6}
 .q0-umodal .q0-ucard{width:300px;text-align:center}
 .q0-uthumb{width:200px;height:130px;margin:10px auto;border-radius:6px;background:repeating-linear-gradient(45deg,#ddd 0 10px,#eee 10px 20px);display:flex;align-items:center;justify-content:center;color:#666;font-size:12px}
@@ -177,6 +181,8 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uflash.on{opacity:.95;transition:none}
 .q0-uthanks{font-size:24px;font-weight:800;line-height:1.25;color:#2e7d32;margin-top:4px}
 .q0-uthanksub{font-size:12px;color:#888;margin:6px 0 4px}
+.q0-ulinkt{font-size:20px;font-weight:800;margin-top:2px}
+.q0-ulinkb{font-size:13px;line-height:1.45;color:#333;margin:8px 0 4px}
 .q0-ulocknote{font-size:12px;font-weight:700;color:#c62828;white-space:nowrap}
 .q0-ulocknote[hidden]{display:none}
 .q0-bar.locked input{pointer-events:none}
@@ -633,7 +639,8 @@ function q0SyncDelivery(){
 }
 /* Q0 UberCharity: FICTIONAL concept layer with sample requests. Volunteer
    (Uber-certified) drivers deliver surplus food for free. Driver-app tone. */
-const Q0U={sel:null,active:null,step:0,done:{},karma:0,code:'',confirmed:false,photo:false,t0:Date.now(),near:[]};
+const Q0U={linked:false,sel:null,active:null,step:0,done:{},karma:0,code:'',confirmed:false,photo:false,t0:Date.now(),near:[]};
+const Q0U_Z=1.4;
 const Q0U_STEPS=['Accept','Arrive at pickup','Verify','Picked up','Deliver','Photo proof','Done'];
 const Q0U_TAGICON={Frozen:'❄',Fridge:'🧊',Heavy:'🏋'};
 function q0UReqs(){return (window.OURS_DATA&&OURS_DATA.uber&&OURS_DATA.uber.requests)||[]}
@@ -729,7 +736,7 @@ function q0USync(){
   const road=$('q0uroad');if(road){road.innerHTML=q0URoadHtml();road.classList.toggle('preview',!Q0U.active)}
   const board=$('q0uboard');if(board)board.innerHTML=q0UBoardHtml();
   const panel=$('q0upanel');
-  if(panel){const show=on&&!!(Q0U.active||Q0U.sel)&&!(Q0U.active&&Q0U.step===6);panel.hidden=!show;if(show)panel.innerHTML=q0UPanelHtml()}
+  if(panel){panel.style.maxHeight=Math.max(200,Q0.h-78-90)/Q0U_Z+'px';const show=on&&!!(Q0U.active||Q0U.sel)&&!(Q0U.active&&Q0U.step===6);panel.hidden=!show;if(show)panel.innerHTML=q0UPanelHtml()}
   document.querySelectorAll('#q0upins .q0-upin').forEach(_p=>{
     const id=_p.dataset.ureq;
     _p.style.display=Q0U.active&&Q0U.active!==id?'none':'';
@@ -750,9 +757,9 @@ function q0UHoverShow(id,sx,sy){
   if(el.dataset.req!==id){el.innerHTML=q0UCardBody(r,false);el.dataset.req=id}
   el.hidden=false;
   if(!Q0U.sel)q0URoute(id);
-  const pw=el.offsetWidth,ph=el.offsetHeight;
-  let left=sx+16;if(left+pw>Q0.w-320)left=sx-16-pw;
-  el.style.left=Math.max(6,left)+'px';el.style.top=Math.max(50,Math.min(Q0.h-ph-70,sy-ph/2))+'px';
+  const Z=Q0U_Z,_b=el.getBoundingClientRect(),pw=_b.width,ph=_b.height;
+  let left=sx+20;if(left+pw>Q0.w-440)left=sx-20-pw;
+  el.style.left=Math.max(8,left)/Z+'px';el.style.top=Math.max(70,Math.min(Q0.h-ph-90,sy-ph/2))/Z+'px';
 }
 function q0UHoverHide(){
   const el=$('q0uhover');if(el&&!el.hidden){el.hidden=true;el.dataset.req=''}
@@ -780,11 +787,19 @@ function q0UThanks(r){
   const m=q0UPeopleFed(r.amount_kg);
   q0UModal(`<div class="q0-uthanks">Thank you!<br>You fed ${m} ${m===1?'person':'people'} today!</div><div class="q0-uthanksub">and earned ${r.karma} karma</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="done">Done</button></div>`);
 }
+// shown once per page load (in-memory flag), on the first Accept only
+function q0ULinkModal(){
+  q0UModal(`<div class="q0-ulinkt">Join UberCharity</div><div class="q0-ulinkb">Deliver surplus food for food banks, free. Link your Uber Driver account to get started.</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="link">Link Uber Driver account</button><button class="q0-ulink" data-uact="linkback">Back</button></div>`);
+}
 function q0UAct(act){
   const id=Q0U.active||Q0U.sel,r=id&&q0UReq(id);
   if(act==='near'){q0UNear();return}
   if(act==='issue'){q0UToast('Support has been notified (demo)');return}
   if(act==='close'){Q0U.sel=null}
+  else if(act==='accept'&&r&&!Q0U.linked){q0ULinkModal();return}
+  else if(act==='linkback'){q0UModal(null);return}
+  else if(act==='link'&&r){const _m=$('q0umodal');if(_m)_m.querySelector('.q0-ucard').innerHTML='<div class="q0-uthanks">✓ Linked (demo)</div>';
+    Q0U.linked=true;setTimeout(()=>{q0UModal(null);q0UAct('accept')},900);return}
   else if(act==='accept'&&r){Q0U.active=r.id;Q0U.step=1;Q0U.near=[];q0UHoverHide()}
   else if(act==='arrived'){Q0U.step=2;Q0U.confirmed=false;Q0U.code=String(1000+Math.floor(Math.random()*9000));
     clearTimeout(Q0U._tm);Q0U._tm=setTimeout(()=>{if(Q0U.step===2&&!Q0U.confirmed){Q0U.confirmed=true;q0USync()}},2500)}
@@ -800,7 +815,7 @@ function q0UAct(act){
 }
 function q0UFit(reqs){
   const pts=[];reqs.forEach(_r=>{pts.push(_r.pickup);if(reqs.length<3)pts.push(_r.dropoff)});
-  const lons=pts.map(_p=>_p.lon),lats=pts.map(_p=>_p.lat),W=Q0.w-330,H=Q0.h-110;
+  const lons=pts.map(_p=>_p.lon),lats=pts.map(_p=>_p.lat),W=Q0.w-450,H=Q0.h-150;
   const f=q0Fit(W,H,q0Pad([Math.min(...lons),Math.min(...lats),Math.max(...lons),Math.max(...lats)],.3));
   const max=Math.pow(2,Q0_TILE_MAXZ-2);
   if(f.scale>max){const k=max/f.scale;f.tx=W/2-k*(W/2-f.tx);f.ty=H/2-k*(H/2-f.ty);f.scale=max}
@@ -820,7 +835,8 @@ function q0UDevHooks(){
   if(q0UrlParams.get('q0zone')==='uber'&&!q0UrlParams.get('q0view'))q0UFit(id&&q0UReq(id)?[q0UReq(id)]:q0UReqs());
   if(id&&q0UReq(id)){
     Q0U.sel=id;
-    if(st>=1){Q0U.active=id;Q0U.step=st>=4?4:st>=3?4:st;if(st===2){Q0U.code='4821';Q0U.confirmed=false}
+    if(q0UrlParams.get('q0link')==='1'&&!st)q0ULinkModal();
+    if(st>=1){Q0U.linked=true;Q0U.active=id;Q0U.step=st>=4?4:st>=3?4:st;if(st===2){Q0U.code='4821';Q0U.confirmed=false}
       if(st===3){Q0U.step=2;Q0U.code='4821';Q0U.confirmed=true}
       if(st>=5){Q0U.step=5;Q0U.photo=st>=6;q0UPhotoModal()}
       if(st>=7){Q0U.step=6;Q0U.karma+=q0UReq(id).karma;Q0U.done[id]=true;q0UThanks(q0UReq(id))}}

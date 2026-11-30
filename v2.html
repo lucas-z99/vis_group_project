@@ -118,13 +118,13 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-stage.need-on.basemap-off .q0-rd{fill-opacity:.9}
 .q0-delivsw.q0-needsw button.on{background:#01665e}
 /* Supply vs need (test): riding border = empty tank; fill = clients ÷ est. need */
-.q0-stage.tank-on .q0-rd{pointer-events:all;fill:#e8eef2;fill-opacity:.2;stroke:#2c4a5c;stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke}
-.q0-stage.tank-on .q0-rd.q0-tank-na{fill:#c8c8c8;fill-opacity:.2;stroke:#777;stroke-dasharray:4 3}
+.q0-stage.tank-on .q0-rd{pointer-events:all;fill:#e8eef2;fill-opacity:.2;stroke:none}
+.q0-stage.tank-on .q0-rd.q0-tank-na{fill:#c8c8c8;fill-opacity:.2;stroke:none}
 .q0-stage.tank-on.basemap-off .q0-rd{fill-opacity:.28}
-.q0-stage.tank-on .q0-csd,.q0-stage.tank-on .q0-nh{pointer-events:none;stroke-opacity:.35}
-.q0-stage.tank-on .q0-gta{stroke:rgba(30,40,40,.3);stroke-width:1}
-.q0-stage.tank-on .q0-city{stroke:rgba(30,40,40,.38);stroke-width:1.1}
-.q0-stage.tank-on .q0-land{stroke-opacity:.6}
+.q0-stage.tank-on .q0-csd,.q0-stage.tank-on .q0-nh,.q0-stage.tank-on .q0-land,.q0-stage.tank-on .q0-gta,.q0-stage.tank-on .q0-city{stroke:none;stroke-opacity:0;pointer-events:none}
+#q0rdoutlines{pointer-events:none}
+#q0rdoutlines .q0-rdout{fill:none;stroke:#2c4a5c;stroke-opacity:.9;stroke-width:1.15;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#q0rdoutlines .q0-rdout.na{stroke:#777;stroke-dasharray:4 3}
 .q0-stage.tank-on #q0rdhl{fill:none;stroke:#1d2b2b;stroke-width:2.4;stroke-opacity:.9;fill-opacity:0}
 .q0-tankleg{display:flex;flex-direction:column;gap:5px;margin:2px 0 4px}
 .q0-tankleg-row{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:1.3}
@@ -735,10 +735,10 @@ function q0TankPanelHtml(id,cid){
   return `<div class="q0-rest"><div class="q0-tankline">${q0Esc(line)}</div>${vs}<span class="q0-rnote">Clients are unique people who used a food bank over the year; need is a modelled point-in-time count of people below 50% of the LIM-AT line.</span></div>`;
 }
 function q0TankPaint(){
-  const g=$('q0tanks');if(!g)return;
+  const g=$('q0tanks'),out=$('q0rdoutlines');if(!g)return;
   const on=Q0.zone==='tank';
-  if(!on){g.setAttribute('display','none');g.innerHTML='';return}
-  g.removeAttribute('display');
+  if(!on){g.setAttribute('display','none');g.innerHTML='';if(out){out.setAttribute('display','none');out.innerHTML=''}return}
+  g.removeAttribute('display');if(out)out.removeAttribute('display');
   const inv=1/Math.max(Q0.scale,1e-9),D=q0Demand().ridings||{};
   let clips='',body='';
   const hatch=`<pattern id="q0tankhatch" patternUnits="userSpaceOnUse" width="${(7*inv).toFixed(5)}" height="${(7*inv).toFixed(5)}" patternTransform="rotate(45)"><path d="M0 0H${(7*inv).toFixed(5)}" stroke="#6a6a6a" stroke-width="${Math.max(.4,1.1*inv)}" stroke-opacity=".8"/></pattern>`;
@@ -752,19 +752,20 @@ function q0TankPaint(){
     clips+=`<clipPath id="${clip}"><path d="${d}"/></clipPath>`;
     const sw=bb.width*Q0.scale,sh=bb.height*Q0.scale,area=sw*sh;
     if(info.kind!=='ok'){
-      body+=`<path d="${d}" fill="url(#q0tankhatch)" fill-opacity=".7" pointer-events="none"/>`;
+      body+=`<path d="${d}" fill="url(#q0tankhatch)" fill-opacity=".7" stroke="none" pointer-events="none"/>`;
     }else{
       const pt=q0TankParts(info.ratio),x=bb.x,y=bb.y,w=bb.width,h=bb.height;
       body+=`<g clip-path="url(#${clip})" pointer-events="none">`;
-      body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dce6ee" fill-opacity=".78"/>`;
+      body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dce6ee" fill-opacity=".78" stroke="none"/>`;
       if(info.ratio>1){
-        body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${Q0_TANK_WATER}" fill-opacity=".7"/>`;
-        if(pt.over>0){const oh=h*pt.over,oy=y+h-oh;body+=`<rect x="${x}" y="${oy}" width="${w}" height="${oh}" fill="${Q0_TANK_OVER}" fill-opacity=".86"/>`;
-          body+=`<line x1="${x}" x2="${x+w}" y1="${oy}" y2="${oy}" stroke="#d4f3fc" stroke-width="1.2" stroke-opacity=".85" vector-effect="non-scaling-stroke"/>`}
+        body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${Q0_TANK_WATER}" fill-opacity=".7" stroke="none"/>`;
+        if(pt.over>0){const oh=h*pt.over,oy=y+h-oh,lh=Math.max(oh*0.002,1.2*inv);
+          body+=`<rect x="${x}" y="${oy}" width="${w}" height="${oh}" fill="${Q0_TANK_OVER}" fill-opacity=".86" stroke="none"/>`;
+          body+=`<rect x="${x}" y="${oy}" width="${w}" height="${lh}" fill="#d4f3fc" fill-opacity=".85" stroke="none"/>`}
       }else{
         const fh=h*Math.max(0,Math.min(1,info.ratio)),oy=y+h-fh;
-        if(fh>0)body+=`<rect x="${x}" y="${oy}" width="${w}" height="${fh}" fill="${Q0_TANK_WATER}" fill-opacity=".8"/>`;
-        if(fh>0&&fh<h)body+=`<line x1="${x}" x2="${x+w}" y1="${oy}" y2="${oy}" stroke="#d7f0fa" stroke-width="1.2" stroke-opacity=".9" vector-effect="non-scaling-stroke"/>`;
+        if(fh>0)body+=`<rect x="${x}" y="${oy}" width="${w}" height="${fh}" fill="${Q0_TANK_WATER}" fill-opacity=".8" stroke="none"/>`;
+        if(fh>0&&fh<h){const lh=Math.max(fh*0.002,1.2*inv);body+=`<rect x="${x}" y="${oy}" width="${w}" height="${lh}" fill="#d7f0fa" fill-opacity=".9" stroke="none"/>`}
       }
       body+=`</g>`;
     }
@@ -804,6 +805,14 @@ function q0TankPaint(){
     }
   });
   g.innerHTML=`<defs>${hatch}${clips}</defs>${body}`;
+  if(out){
+    let ol='';
+    document.querySelectorAll('#q0ridings [data-ed]').forEach(p=>{
+      const id=p.dataset.ed,d=p.getAttribute('d'),na=q0TankInfo(id).kind!=='ok';
+      ol+=`<path class="q0-rdout${na?' na':''}" data-ed="${id}" d="${d}"/>`;
+    });
+    out.innerHTML=ol;
+  }
 }
 function q0RidingFill(p){
   if(Q0.zone==='tank')return 'none';
@@ -1043,6 +1052,10 @@ function q0ApplyLayers(){
     });
     q0Show($('q0deliv'),deliv&&!dots);
     q0Show($('q0donorlayer'),Q0.donors!==false&&!uber);
+    const tank=Q0.zone==='tank';
+    svg.querySelectorAll('.q0-csd,.q0-nh,.q0-land,.q0-gta,.q0-city').forEach(_el=>q0Show(_el,!tank));
+    q0Show($('q0tanks'),tank);
+    q0Show($('q0rdoutlines'),tank);
   }
   if(Q0.focus&&!q0FocusOk(Q0.focus))q0SetFocus(null);
   if((Q0.donors===false||uber)&&q0BallActive)q0BallLeave(q0BallActive);
@@ -1608,7 +1621,7 @@ function q0Draw(){
   const programLayers=Q0_TYPES.filter(t=>t.kind==='program').map(t=>q0LayerGroup(t.id,byType[t.id]||[])).join('');
   const tilesKeep=$('q0tiles');
   if(tilesKeep&&tilesKeep.parentNode)tilesKeep.parentNode.removeChild(tilesKeep);
-  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g>${csds}${nhs}${q0RidingLayer()}<g id="q0tanks" pointer-events="none"></g>${cds}${gta}${city}${q0RidingTopLayer()}${q0DeliveryLayer()}${q0ULayer()}<g id="q0pts">${programLayers}</g>${q0DonorLayer()}</g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
+  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g>${csds}${nhs}${q0RidingLayer()}<g id="q0tanks" pointer-events="none"></g>${cds}${gta}${city}<g id="q0rdoutlines" pointer-events="none"></g>${q0RidingTopLayer()}${q0DeliveryLayer()}${q0ULayer()}<g id="q0pts">${programLayers}</g>${q0DonorLayer()}</g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
   if(tilesKeep){const stub=$('q0tiles'),cam=$('q0cam');if(stub&&cam)cam.replaceChild(tilesKeep,stub)}
   if(keep && prevW){
     let cx=prevW/2,cy=prevH/2,wx=(cx-prevTx)/prevScale,wy=(cy-prevTy)/prevScale;

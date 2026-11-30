@@ -126,9 +126,15 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-tankleg-row{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:1.3}
 .q0-tankleg-row svg{flex:0 0 auto;width:auto!important;height:22px!important;max-width:40px;display:block;overflow:visible}
 .q0-tankleg-row.q0-tankleg-scale svg{height:56px!important;max-width:72px}
-.q0-rpanel .q0-tankline{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 6px;font-size:12px;font-weight:650;line-height:1.35;margin:2px 0 2px;position:relative}
-.q0-rpanel .q0-tankpct{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.q0-rpanel .q0-tankrest{color:var(--ink)}
+.q0-rpanel .q0-tankblock{display:grid;grid-template-columns:22px minmax(0,1fr) 16px;grid-template-rows:24px 18px;column-gap:8px;align-items:center;height:42px;margin:2px 0 0;position:relative}
+.q0-rpanel .q0-tanksw{grid-column:1;grid-row:1 / span 2;display:flex;align-items:center;justify-content:center}
+.q0-rpanel .q0-tanksw svg{width:18px!important;height:24px!important;max-width:18px;display:block;overflow:visible}
+.q0-rpanel .q0-tankhead{grid-column:2;grid-row:1;display:flex;align-items:baseline;gap:7px;min-width:0;overflow:hidden;white-space:nowrap}
+.q0-rpanel .q0-tankpct{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:24px;width:4em;min-width:4em;overflow:hidden}
+.q0-rpanel .q0-tankgap{font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:18px;width:5.8em;min-width:5.8em;overflow:hidden}
+.q0-rpanel .q0-tankpct[aria-hidden="true"],.q0-rpanel .q0-tankgap[aria-hidden="true"]{visibility:hidden}
+.q0-rpanel .q0-tankrest{grid-column:2;grid-row:2;font-size:11.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.q0-rpanel .q0-tankinfo{grid-column:3;grid-row:1;align-self:center}
 .q0-tankinfo{position:relative;display:inline-flex;align-self:center;flex:0 0 auto}
 .q0-tanki{width:15px;height:15px;border-radius:50%;border:1px solid #8aa3b3;background:#f4f7fa;color:#3a5a6a;font-size:10px;font-weight:800;font-style:italic;font-family:Georgia,serif;line-height:1;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .q0-tanki:hover,.q0-tanki:focus-visible{background:#e6eef3;border-color:#5e7a8a}
@@ -154,8 +160,8 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-rpanel .q0-rk{display:grid;grid-template-columns:82px 90px 1fr;column-gap:6px;margin:8px 0 4px}
 .q0-rpanel .q0-rk div{min-width:0}
 .q0-rpanel .q0-rk .q0-rn{display:flex;align-items:baseline;gap:4px;height:19px;line-height:19px;white-space:nowrap;overflow:hidden}
-.q0-rpanel .q0-rk strong{font-size:13.5px;flex:none}
-.q0-rpanel .q0-rk .q0-dlt{font-size:9.5px}
+.q0-rpanel .q0-rk strong{font-size:13.5px;flex:none;min-width:4.6em;font-variant-numeric:tabular-nums}
+.q0-rpanel .q0-rk .q0-dlt{font-size:9.5px;min-width:3.4em;font-variant-numeric:tabular-nums}
 .q0-rpanel .q0-rk span{display:block;color:var(--muted);font-size:10px;line-height:13px}
 .q0-rpanel .q0-rsec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:9px;margin-bottom:2px;height:14px;line-height:14px;font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap}
 .q0-rpanel .q0-rbar{display:flex;align-items:center;gap:6px;font-size:11px;height:19px}
@@ -163,7 +169,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-rpanel .q0-rbt{position:relative;width:56px;flex:none}
 .q0-rpanel .q0-rbt i{display:block;height:7px;background:#807dba;border-radius:2px}
 .q0-rpanel .q0-rbt u{position:absolute;top:-2px;width:2px;height:11px;background:#555;border-radius:1px;margin-left:-1px}
-.q0-rpanel .q0-rbar em{font-style:normal;color:var(--muted);width:30px;flex:none;text-align:right}
+.q0-rpanel .q0-rbar em{font-style:normal;color:var(--muted);width:30px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
 .q0-rpanel .q0-dlt{font-style:normal;font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
 .q0-rpanel .q0-dlt.up{color:#c62828}.q0-rpanel .q0-dlt.dn{color:#1b8a3a}
 .q0-rpanel .q0-dlt.off{visibility:hidden}
@@ -720,12 +726,14 @@ function q0TankPctFill(ratio,onMap){
 function q0TankFmt(info){
   const n=v=>v==null?'n/a':Math.round(v).toLocaleString('en-CA');
   if(info.kind!=='ok'){
+    const counts=info.need!=null?`${n(info.need)} in need`:'';
     const text=info.need!=null?`No client data · ${n(info.need)} in need`:'No client data';
-    return {ok:false,pct:null,rest:'',text,color:null};
+    return {ok:false,pct:null,gap:'',counts,text,ratio:null};
   }
-  const pct=q0TankParts(info.ratio).pct+'%';
-  const rest=` ← ${n(info.clients)} clients / ${n(info.need)} in need`;
-  return {ok:true,pct,rest,text:pct+rest,color:q0TankPctFill(info.ratio,false),ratio:info.ratio};
+  const raw=q0TankParts(info.ratio).pct,pct=raw+'%',g=raw-100;
+  const gap=`(${g>0?'+':g<0?'−':'±'}${Math.abs(g)}%)`;
+  const counts=`${n(info.clients)} clients / ${n(info.need)} in need`;
+  return {ok:true,pct,gap,counts,text:`${pct} ${gap} · ${counts}`,ratio:info.ratio};
 }
 function q0TankLine(info){return q0TankFmt(info).text}
 function q0TankInfoBtn(){
@@ -734,13 +742,15 @@ function q0TankInfoBtn(){
 }
 function q0TankLineHtml(info){
   const f=q0TankFmt(info);
-  if(!f.ok)return `<span class="q0-tankrest">${q0Esc(f.text)}</span>${q0TankInfoBtn()}`;
-  return `<span class="q0-tankpct" style="color:${f.color}">${q0Esc(f.pct)}</span><span class="q0-tankrest">${q0Esc(f.rest)}</span>${q0TankInfoBtn()}`;
+  const sw=!f.ok?q0TankIcon(0,0,'',true,'q0thp'):info.ratio>1?q0TankIcon(1,q0TankOverFrac(info.ratio),'',false):q0TankIcon(info.ratio,0,'',false);
+  const head=f.ok?`<span class="q0-tankpct">${q0Esc(f.pct)}</span><span class="q0-tankgap">${q0Esc(f.gap)}</span>`:`<span class="q0-tankpct" aria-hidden="true">000%</span><span class="q0-tankgap" aria-hidden="true">(+000%)</span>`;
+  const rest=f.ok?f.counts:(f.counts?`No client data · ${f.counts}`:'No client data');
+  return `<span class="q0-tanksw" aria-hidden="true">${sw}</span><span class="q0-tankhead">${head}</span>${q0TankInfoBtn()}<span class="q0-tankrest">${q0Esc(rest)}</span>`;
 }
-function q0TankIcon(fill,over,tag,na){
-  const w=16,h=22,x=1,y=1,iw=w-2,ih=h-2;
+function q0TankIcon(fill,over,tag,na,pid){
+  const w=16,h=22,x=1,y=1,iw=w-2,ih=h-2,pat=pid||'q0thl';
   let water='';
-  if(na)water=`<defs><pattern id="q0thl" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><path d="M0 0H4" stroke="#9a9a9a" stroke-width="1.2"/></pattern></defs><rect x="${x}" y="${y}" width="${iw}" height="${ih}" fill="url(#q0thl)" fill-opacity=".85"/>`;
+  if(na)water=`<defs><pattern id="${pat}" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><path d="M0 0H4" stroke="#9a9a9a" stroke-width="1.2"/></pattern></defs><rect x="${x}" y="${y}" width="${iw}" height="${ih}" fill="url(#${pat})" fill-opacity=".85"/>`;
   else{
     const fh=ih*Math.max(0,Math.min(1,fill||0)),oy=y+ih-fh;
     if(fill>=1||fh>0)water+=`<rect x="${x}" y="${oy}" width="${iw}" height="${fh}" fill="${Q0_TANK_WATER}"/>`;
@@ -773,10 +783,7 @@ function q0TankLegend(){
     `<span class="q0-note">clients = unique people at a food bank over the year; need = modelled point-in-time count below 50% of LIM-AT</span>`;
 }
 function q0TankPanelHtml(id,cid){
-  const info=q0TankInfo(id);
-  let vs='';
-  if(cid&&cid!==id){const b=q0TankInfo(cid),nm=(q0Demand().ridings||{})[cid];vs=`<div class="q0-rvs q0-tankline" style="height:auto;margin-top:2px"><span class="q0-tankrest">vs ${q0Esc((nm&&nm.name)||cid)}:</span> ${q0TankLineHtml(b)}</div>`}
-  return `<div class="q0-rest"><div class="q0-tankline">${q0TankLineHtml(info)}</div>${vs}</div>`;
+  return `<div class="q0-rest"><div class="q0-tankblock">${q0TankLineHtml(q0TankInfo(id))}</div></div>`;
 }
 function q0TankPaint(){
   const g=$('q0tanks');if(!g)return;
@@ -895,8 +902,12 @@ function q0SparkYMax(){
 }
 /* Shared 0..yMax scale (clients per 1,000). vals are already per 1,000. */
 function q0Spark(vals,years,cmp){
+  const yrs=years||[];
+  vals=yrs.map((_,i)=>vals&&vals[i]!=null?vals[i]:null);
+  cmp=cmp?yrs.map((_,i)=>cmp[i]!=null?cmp[i]:null):null;
   const w=260,h=88,padL=20,padR=3,padB=14,padT=6,yMax=q0SparkYMax();
-  const X=i=>padL+i*(w-padL-padR)/(vals.length-1),Y=v=>padT+(1-(v||0)/yMax)*(h-padT-padB);
+  const denom=Math.max(vals.length-1,1);
+  const X=i=>padL+i*(w-padL-padR)/denom,Y=v=>padT+(1-(v||0)/yMax)*(h-padT-padB);
   let d='',pts='',bridge='';
   let lastI=null;
   vals.forEach((v,i)=>{
@@ -910,8 +921,8 @@ function q0Spark(vals,years,cmp){
   let cd='';
   (cmp||[]).forEach((v,i)=>{if(v==null)return;cd+=(i===0||cmp[i-1]==null?'M':'L')+X(i).toFixed(1)+' '+Y(v).toFixed(1)});
   let gaps=cd?`<path class="q0-rshadow" d="${cd}" fill="none" stroke="#888" stroke-width="1.4" stroke-dasharray="3 2" stroke-opacity=".75"/>`:'';
-  vals.forEach((v,i)=>{if(v==null)gaps+=`<text x="${X(i).toFixed(1)}" y="${h-padB+2}" text-anchor="middle" font-size="8" fill="#999">${years[i]} n/a</text>`});
-  const axis=`<text x="0" y="${padT+7}" font-size="8" fill="#777">${yMax}</text><text x="${padL}" y="${h-1}" font-size="9" fill="#777">${years[0]}</text><text x="${w-padR}" y="${h-1}" font-size="9" fill="#777" text-anchor="end">${years[years.length-1]}</text>`;
+  vals.forEach((v,i)=>{if(v==null)gaps+=`<text x="${X(i).toFixed(1)}" y="${h-padB+2}" text-anchor="middle" font-size="8" fill="#999">${yrs[i]||''} n/a</text>`});
+  const axis=`<text x="0" y="${padT+7}" font-size="8" fill="#777">${yMax}</text><text x="${padL}" y="${h-1}" font-size="9" fill="#777">${yrs[0]||''}</text><text x="${w-padR}" y="${h-1}" font-size="9" fill="#777" text-anchor="end">${yrs[yrs.length-1]||''}</text>`;
   return `<svg width="${w}" height="${h}">${bridge}<path d="${d}" fill="none" stroke="#54278f" stroke-width="1.6"/>${pts}${gaps}${axis}</svg>`;
 }
 /* cid = hovered riding to compare against (B − A): demand numbers red when B
@@ -928,11 +939,8 @@ function q0RidingPanelHtml(id,cid){
   const dl=(a,b,dec)=>{if(!cok)return `<em class="q0-dlt off">+0</em>`;const _d=b-a;return `<em class="q0-dlt ${_d>0?'up':_d<0?'dn':''}">${sg(_d)}${fmtD(Math.abs(_d),dec)}</em>`};
   /* fixed-height subtitle: region normally, "vs <name>" while comparing */
   let html=`<b title="${q0Esc(r.name)}">${q0Esc(r.name)}</b><div class="q0-rvs">${c?`vs <span>${q0Esc(c.name)}</span>${c.per1k==null?' · no data':''}`:q0Esc(r.region||'')}</div>`;
-  if(r.per1k==null){
-    return html+(Q0.zone==='need'?q0NeedPanelHtml(id,cid):'')+(Q0.zone==='tank'?q0TankPanelHtml(id,cid):'')+`<div style="margin-top:6px">No 2024 Feed Ontario data</div>`;
-  }
   const k=(v,b,lab,dec,txt)=>`<div><div class="q0-rn"><strong>${txt}</strong>${dl(v,b,dec)}</div><span>${lab}</span></div>`;
-  html+=`<div class="q0-rk">${k(r.clients,cok&&c.clients,'clients 2024',0,fmtN(r.clients))}${k(r.visits,cok&&c.visits,'visits',0,fmtN(r.visits))}${k(r.per1k,cok&&c.per1k,'per 1,000',1,r.per1k)}</div>`;
+  html+=`<div class="q0-rk">${k(r.clients,cok&&c.clients,'clients 2024',0,fmtN(r.clients))}${k(r.visits,cok&&c.visits,'visits',0,fmtN(r.visits))}${k(r.per1k,cok&&c.per1k,'per 1,000',1,r.per1k==null?'n/a':r.per1k)}</div>`;
   if(Q0.zone==='need')html+=q0NeedPanelHtml(id,cid);
   if(Q0.zone==='tank')html+=q0TankPanelHtml(id,cid);
   html+=`<div class="q0-rsec"><span>Clients per 1,000, ${m.years[0]}–${m.years[m.years.length-1]}</span><span class="q0-rleg${cok?'':' off'}">— this · <i>- -</i> ${cok?q0Esc(c.name):'—'}</span></div>`+q0Spark(q0SparkPer1k(r.spark,r.pop),m.years,cok?q0SparkPer1k(c.spark,c.pop):null);

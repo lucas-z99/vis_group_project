@@ -156,6 +156,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-ubtn{border:0;border-radius:7px;padding:10px;font:700 14px/1 inherit;cursor:pointer;background:#111;color:#fff}
 .q0-ubtn.ghost{background:#eee;color:#111;font-weight:600;font-size:13px}
 .q0-ubtn.ok{background:#2e7d32}
+.q0-ubtn.held,.q0-ubtn:disabled{background:#bbb;color:#fff;cursor:not-allowed}
 .q0-ulink{background:none;border:0;color:#666;text-decoration:underline;font:12px inherit;cursor:pointer;padding:2px;margin-top:4px}
 .q0-ucode{font-size:30px;font-weight:800;letter-spacing:6px;text-align:center;margin:6px 0;background:#f4f4f4;border-radius:6px;padding:6px}
 .q0-uwait{text-align:center;color:#666;font-size:12px}
@@ -737,6 +738,7 @@ function q0USync(){
   const board=$('q0uboard');if(board)board.innerHTML=q0UBoardHtml();
   const panel=$('q0upanel');
   if(panel){panel.style.maxHeight=Math.max(200,Q0.h-78-90)/Q0U_Z+'px';const show=on&&!!(Q0U.active||Q0U.sel)&&!(Q0U.active&&Q0U.step===6);panel.hidden=!show;if(show)panel.innerHTML=q0UPanelHtml()}
+  q0UHoldApply();
   document.querySelectorAll('#q0upins .q0-upin').forEach(_p=>{
     const id=_p.dataset.ureq;
     _p.style.display=Q0U.active&&Q0U.active!==id?'none':'';
@@ -775,7 +777,7 @@ function q0UToast(msg){
   const t=$('q0utoast');if(!t)return;t.textContent=msg;t.hidden=false;
   clearTimeout(t._tm);t._tm=setTimeout(()=>{t.hidden=true},2200);
 }
-function q0UModal(html){const m=$('q0umodal');if(!m)return;if(html==null){m.hidden=true;m.innerHTML='';return}m.innerHTML=`<div class="q0-ucard">${html}</div>`;m.hidden=false}
+function q0UModal(html){const m=$('q0umodal');if(!m)return;if(html==null){m.hidden=true;m.innerHTML='';return}m.innerHTML=`<div class="q0-ucard">${html}</div>`;m.hidden=false;q0UHoldApply()}
 function q0UPhotoModal(){
   q0UModal(Q0U.photo?
     `<div class="q0-uitem">Photo captured</div><div class="q0-uthumb">📷 drop-off photo (demo)</div><div class="q0-uwait ok">✓ Receiver confirmed</div><div class="q0-ubtns"><button class="q0-ubtn ok" data-uact="finish">Submit</button></div>`:
@@ -791,7 +793,24 @@ function q0UThanks(r){
 function q0ULinkModal(){
   q0UModal(`<div class="q0-ulinkt">Join UberCharity</div><div class="q0-ulinkb">Deliver surplus food for food banks, free. Link your Uber Driver account to get started.</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="link">Link Uber Driver account</button><button class="q0-ulink" data-uact="linkback">Back</button></div>`);
 }
+// next-step buttons are held (greyed, with a countdown) for 3 s after they appear
+const Q0U_HOLD=['arrived','picked','complete','photo','finish','done'],Q0U_HOLD_MS=3000;
+function q0UHoldApply(){
+  const m=$('q0umodal'),pan=$('q0upanel');
+  const root=m&&!m.hidden?m:pan&&!pan.hidden?pan:null;
+  const b=root&&[...root.querySelectorAll('[data-uact]')].find(_b=>Q0U_HOLD.includes(_b.dataset.uact));
+  if(!b){if(!Q0U.active)Q0U.holdAct=null;return}
+  const act=b.dataset.uact;
+  if(act!==Q0U.holdAct){Q0U.holdAct=act;Q0U.holdUntil=Q0U.skipHold?0:Date.now()+Q0U_HOLD_MS;Q0U.skipHold=false}
+  if(!b.dataset.label)b.dataset.label=b.textContent;
+  const left=Math.ceil((Q0U.holdUntil-Date.now())/1000);
+  if(left>0){b.disabled=true;b.classList.add('held');b.textContent=b.dataset.label+' ('+left+')'}
+  else if(b.disabled){b.disabled=false;b.classList.remove('held');b.textContent=b.dataset.label}
+}
+setInterval(()=>{if(Q0.zone==='uber')q0UHoldApply()},200);
+function q0UHeld(act){return Q0U_HOLD.includes(act)&&act===Q0U.holdAct&&Date.now()<Q0U.holdUntil}
 function q0UAct(act){
+  if(q0UHeld(act))return;
   const id=Q0U.active||Q0U.sel,r=id&&q0UReq(id);
   if(act==='near'){q0UNear();return}
   if(act==='issue'){q0UToast('Support has been notified (demo)');return}
@@ -834,7 +853,7 @@ function q0UDevHooks(){
   const id=q0UrlParams.get('q0uber'),st=+(q0UrlParams.get('q0step')||0);
   if(q0UrlParams.get('q0zone')==='uber'&&!q0UrlParams.get('q0view'))q0UFit(id&&q0UReq(id)?[q0UReq(id)]:q0UReqs());
   if(id&&q0UReq(id)){
-    Q0U.sel=id;
+    Q0U.sel=id;Q0U.skipHold=st>=1;
     if(q0UrlParams.get('q0link')==='1'&&!st)q0ULinkModal();
     if(st>=1){Q0U.linked=true;Q0U.active=id;Q0U.step=st>=4?4:st>=3?4:st;if(st===2){Q0U.code='4821';Q0U.confirmed=false}
       if(st===3){Q0U.step=2;Q0U.code='4821';Q0U.confirmed=true}

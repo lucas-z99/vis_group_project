@@ -170,11 +170,12 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-upin.done{opacity:.35;pointer-events:none}
 .q0-uroute{fill:none;stroke:#111;stroke-width:3;stroke-dasharray:7 5;vector-effect:non-scaling-stroke;pointer-events:none}
 .q0-ufloat{position:absolute;z-index:4}
-/* delivery card + karma: bottom-right. where-needs-me + progress: bottom centre. */
-.q0-udock{position:absolute;right:8px;bottom:8px;top:auto;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;zoom:1.4;pointer-events:none;width:300px;max-width:calc(100% - 40px);height:auto;overflow:visible}
-.q0-udock .q0-ufloat{position:relative !important;left:auto;right:auto;top:auto;bottom:auto;margin:0;max-width:100%;flex:0 0 auto}
-.q0-udock .q0-upanel{flex:0 1 auto;min-height:0;overflow:visible;width:100%;pointer-events:auto}
-.q0-umid{position:absolute;left:0;right:440px;bottom:36px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+/* delivery card: top-right under the gear. karma: bottom-left above attribution. mid: bottom centre. */
+.q0-udock{position:absolute;right:8px;top:52px;bottom:auto;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;width:auto;max-width:calc(100% - 40px);height:auto;overflow:visible}
+.q0-udock .q0-upanel{position:relative !important;left:auto;right:auto;top:auto;bottom:auto;margin:0;flex:0 1 auto;min-height:0;overflow:visible;width:300px;max-width:100%;pointer-events:auto;zoom:1.4}
+.q0-uleft{position:absolute;left:8px;bottom:44px;z-index:4;pointer-events:none;width:auto;height:auto}
+.q0-uleft .q0-uboard{position:relative !important;left:auto;right:auto;top:auto;bottom:auto;margin:0;zoom:1.4}
+.q0-umid{position:absolute;left:0;right:0;bottom:36px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .q0-umid .q0-ufloat{position:relative !important;left:auto;right:auto;top:auto;bottom:auto;margin:0;flex:0 0 auto;zoom:1.4}
 .q0-umid .q0-unear,.q0-umid .q0-uroad{pointer-events:auto}
 .q0-umid .q0-uroad{width:max-content;max-width:min(480px,100%)}
@@ -186,7 +187,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-ucard{background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.22);font-size:12px;line-height:1.4;color:#111;width:300px;max-width:100%;box-sizing:border-box;padding:12px 14px}
 .q0-ucard.hover{position:absolute;z-index:5;pointer-events:none;width:250px;padding:9px 11px}
 .q0-upanel{min-height:0;max-width:100%}
-.q0-upanel>.q0-ucard{max-height:none;overflow:visible;box-sizing:border-box}
+.q0-upanel>.q0-ucard{max-height:inherit;overflow:visible;box-sizing:border-box}
 .q0-uitem{font-size:14px;font-weight:700;margin:0 0 6px}
 .q0-utags{display:flex;gap:5px;margin:6px 0}
 .q0-utag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;color:#fff}
@@ -527,7 +528,7 @@ function q0DonorPanelPos(){
     const sb=stage.getBoundingClientRect();
     const hit=id=>{const el=$(id);if(!el||el.hidden||getComputedStyle(el).display==='none')return null;const b=el.getBoundingClientRect();return {l:b.left-sb.left,t:b.top-sb.top,r:b.right-sb.left,b:b.bottom-sb.top}};
     const overlaps=(a,l,t)=>(l<a.r&&l+pw>a.l&&t<a.b&&t+ph>a.t);
-    for(const id of ['q0dock','q0udock','q0umid','q0gear']){
+    for(const id of ['q0dock','q0udock','q0uleft','q0uboard','q0umid','q0gear']){
       const a=hit(id);if(!a)continue;
       if(overlaps(a,left,top)){
         const up=a.t-ph-8;
@@ -1005,7 +1006,9 @@ function q0UFloatsHtml(){
   const on=Q0.zone==='uber'?'':' hidden';
   return `<div class="q0-udock" id="q0udock">`+
     `<div class="q0-ufloat q0-upanel" id="q0upanel" hidden></div>`+
-    `<div class="q0-ufloat q0-uboard" id="q0uboard"${on}></div>`+
+    `</div>`+
+    `<div class="q0-uleft" id="q0uleft">`+
+    `<div class="q0-ufloat q0-uboard" id="q0uboard" hidden></div>`+
     `</div>`+
     `<div class="q0-umid" id="q0umid">`+
     `<button type="button" class="q0-ufloat q0-unear" id="q0unear" data-uact="near"${on}>◎ Where needs me</button>`+
@@ -1017,29 +1020,35 @@ function q0UFloatsHtml(){
 }
 function q0USync(){
   const on=Q0.zone==='uber';
-  ['q0ubadge','q0unear','q0uroad','q0uboard'].forEach(_i=>{const e=$(_i);if(e)e.hidden=!on});
+  ['q0ubadge','q0unear','q0uroad'].forEach(_i=>{const e=$(_i);if(e)e.hidden=!on});
   if($('q0unear'))$('q0unear').hidden=!on||!!Q0U.active;
   const road=$('q0uroad');if(road){road.innerHTML=q0URoadHtml();road.classList.toggle('preview',!Q0U.active)}
-  const board=$('q0uboard');if(board)board.innerHTML=q0UBoardHtml();
-  const panel=$('q0upanel');
+  const board=$('q0uboard');
+  if(board){
+    const showBoard=on&&Q0U.karma>0;
+    board.hidden=!showBoard;board.style.maxHeight='';board.style.overflow='';
+    if(showBoard)board.innerHTML=q0UBoardHtml();
+  }
+  const panel=$('q0upanel'),dock=$('q0udock'),stage=$('q0stage'),gear=$('q0gear'),mid=$('q0umid');
   if(panel){
     const show=on&&!!(Q0U.active||Q0U.sel)&&!(Q0U.active&&Q0U.step===6);
     panel.hidden=!show;panel.style.maxHeight='';panel.style.overflow='visible';
     if(show)panel.innerHTML=q0UPanelHtml();
-    const stage=$('q0stage'),gear=$('q0gear');
-    if(stage&&board){
-      const sb=stage.getBoundingClientRect(), gb=gear&&!gear.hidden?gear.getBoundingClientRect():null;
-      const topClear=(gb?Math.max(0,gb.bottom-sb.top):0)+8;
-      const avail=sb.height-topClear-8;
-      const ph=(!panel.hidden&&panel.offsetHeight)?panel.getBoundingClientRect().height:0;
-      const gap=8;
-      if(!board.hidden&&board.offsetHeight){
-        const need=ph?ph+gap:0;
-        const maxB=Math.max(48,avail-need);
-        const bh=board.getBoundingClientRect().height;
-        if(bh>maxB+1){board.style.maxHeight=(maxB/Q0U_Z)+'px';board.style.overflow='auto'}
-        else{board.style.maxHeight='';board.style.overflow=''}
-      }
+  }
+  if(stage){
+    const sb=stage.getBoundingClientRect(), gb=gear&&!gear.hidden?gear.getBoundingClientRect():null;
+    const topClear=(gb?Math.max(0,gb.bottom-sb.top):0)+8;
+    if(dock){dock.style.top=topClear+'px';dock.style.bottom='auto'}
+    if(panel&&!panel.hidden){
+      const maxVis=Math.max(80,sb.height-topClear-8);
+      const ph=panel.getBoundingClientRect().height;
+      if(ph>maxVis+1){panel.style.maxHeight=(maxVis/Q0U_Z)+'px';panel.style.overflow='auto'}
+    }
+    if(mid){
+      if(board&&!board.hidden){
+        const bb=board.getBoundingClientRect();
+        mid.style.left=Math.max(0,bb.right-sb.left+8)+'px';
+      }else mid.style.left='';
     }
   }
   q0UHoldApply();
@@ -1509,7 +1518,7 @@ function bindQ0Map(){
   svg.addEventListener('pointercancel',endPtr);
   stage.addEventListener('pointerleave',()=>q0HoverCollapse());
   // floating Reach|Dots switch (sits over the map but outside the svg, so it never starts a drag or a map click)
-  stage.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#q0dock,#q0udock,#q0umid,#q0delivsw,#q0unear,#q0uroad,#q0upanel,#q0umodal,#q0rpanel,#q0gear,#q0src'))e.stopPropagation()});
+  stage.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#q0dock,#q0udock,#q0uleft,#q0uboard,#q0umid,#q0delivsw,#q0unear,#q0uroad,#q0upanel,#q0umodal,#q0rpanel,#q0gear,#q0src'))e.stopPropagation()});
   stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('[data-uact]');if(!_b)return;e.stopPropagation();q0UAct(_b.dataset.uact)});
   stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('#q0needsw [data-need]');if(!_b)return;e.stopPropagation();Q0.needView=_b.dataset.need==='per1k'?'per1k':'n';q0Save();q0NeedPaint();q0ApplyLayers();const _lg=$('q0povleg');if(_lg&&Q0.zone==='need')_lg.innerHTML=q0NeedLegend()});
   stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('#q0delivsw [data-deliv]');if(!_b)return;e.stopPropagation();Q0.deliv=_b.dataset.deliv==='dots'?'dots':'reach';q0Save();q0SyncDelivery()});

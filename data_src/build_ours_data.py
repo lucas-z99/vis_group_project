@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ours_data.js from the canonical food-program CSV, poverty tables and donor mix."""
+"""Build ours_data.js from the canonical food-program CSV, poverty tables, donor mix and Feed Ontario demand (+ geo_ridings.js)."""
 import csv
 import json
 from collections import Counter
@@ -333,6 +333,104 @@ def load_donors():
     return {"list": donors, "meta": meta}
 
 
+# ---------------------------------------------------------------------------
+# Food demand (Feed Ontario Hunger Report) per provincial riding (ED_ID).
+# Counted by the client's home location; Feed Ontario members only; it is
+# food bank use, not food insecurity. Geometry: ontario_ridings_simplified.geojson,
+# made with mapshaper from food_rescue/demand/ontario_ridings_boundaries.geojson:
+#   mapshaper ontario_ridings_boundaries.geojson -simplify 6% weighted keep-shapes \
+#     -o ontario_ridings_simplified.geojson precision=0.0001 format=geojson
+# (no -clean: it dropped features before). Written to geo_ridings.js.
+PANEL_SRC = HERE / "feedontario_riding_panel_2016_2024.csv"
+PROFILE_SRC = HERE / "feedontario_riding_profile_2024.csv"
+RIDINGS_SRC = HERE / "ontario_ridings_simplified.geojson"
+RIDINGS_OUT = ROOT / "geo_ridings.js"
+DEMAND_YEARS = (2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024)  # 2020 absent in source
+DEMAND_BREAKS = [30, 45, 65, 90]  # clients per 1,000 residents, 2024 (nice quantile-ish bins)
+DEMAND_COLORS = ["#edf8fb", "#b2e2e2", "#66c2a4", "#2ca25f", "#006d2c"]  # ColorBrewer BuGn
+# profile columns (truncated ArcGIS names) -> readable labels; shares are of
+# households with a known value (unknown excluded).
+HH_COLS = [("single", "Single adults"), ("tw_prn_", "Two-parent families"),
+           ("cpls___", "Couples, no children"), ("sngl_p_", "Single parents"), ("other_x", "Other")]
+INC_COLS = [("scl_sss", "Social assistance"), ("disblty", "Disability support"),
+            ("emplym_", "Employment"), ("pension", "Pension"), ("EI", "EI"),
+            ("stdnt_l", "Student loans"), ("no_incm", "No income"), ("other", "Other")]
+
+
+def _top_shares(row, cols, n=3):
+    _vals = [(lab, _num(row.get(col)) or 0) for col, lab in cols]
+    _tot = sum(v for _, v in _vals)
+    if not _tot:
+        return []
+    _vals.sort(key=lambda x: -x[1])
+    return [{"label": lab, "pct": round(100.0 * v / _tot, 1)} for lab, v in _vals[:n] if v > 0]
+
+
+def load_demand():
+    geo = json.loads(RIDINGS_SRC.read_text(encoding="utf-8"))
+    pops = {int(f["properties"]["ED_ID"]): f["properties"].get("population") for f in geo["features"]}
+    with PANEL_SRC.open(newline="", encoding="utf-8") as f:
+        panel = list(csv.DictReader(f))
+    with PROFILE_SRC.open(newline="", encoding="utf-8") as f:
+        profile = {int(r["ED_ID"]): r for r in csv.DictReader(f)}
+
+    ridings = {}
+    for r in panel:
+        _id = int(r["ED_ID"])
+        rec = ridings.setdefault(_id, {"name": r["riding"], "region": r["region"], "series": {}})
+        rec["series"][int(r["year"])] = {"clients": _num(r["clients"]), "visits": _num(r["visits"])}
+
+    out = {}
+    missing = []
+    for _id, rec in sorted(ridings.items()):
+        pop = pops.get(_id)
+        cur = rec["series"].get(2024, {})
+        clients, visits = cur.get("clients"), cur.get("visits")
+        # 0 clients in 2024 (and blank in 2018/2021) = no member data, not zero use.
+        has = bool(clients) and bool(pop)
+        per1k = round(1000.0 * clients / pop, 1) if has else None
+        if not has:
+            missing.append("%s (ED %d): clients=%s, population=%s" % (rec["name"], _id, clients, pop))
+        bin_ = None
+        if per1k is not None:
+            bin_ = sum(1 for b in DEMAND_BREAKS if per1k >= b)
+        spark = [(rec["series"].get(y) or {}).get("clients") or None for y in DEMAND_YEARS]
+        prof = profile.get(_id)
+        out[str(_id)] = {
+            "name": rec["name"],
+            "region": rec["region"],
+            "pop": pop,
+            "clients": clients if has else None,
+            "visits": visits if has else None,
+            "per1k": per1k,
+            "bin": bin_,
+            "spark": spark,
+            "hh": _top_shares(prof, HH_COLS) if prof and has else [],
+            "inc": _top_shares(prof, INC_COLS) if prof and has else [],
+        }
+    labels = ["< %d" % DEMAND_BREAKS[0]] + ["%d–%d" % (a, b) for a, b in zip(DEMAND_BREAKS, DEMAND_BREAKS[1:])] + ["≥ %d" % DEMAND_BREAKS[-1]]
+    meta = {
+        "source": "Feed Ontario, Hunger Report (ArcGIS layers)",
+        "files": ["data_src/feedontario_riding_panel_2016_2024.csv", "data_src/feedontario_riding_profile_2024.csv"],
+        "metric": "2024 food bank clients per 1,000 residents (riding population from boundary file)",
+        "years": list(DEMAND_YEARS),
+        "breaks": DEMAND_BREAKS,
+        "labels": labels,
+        "colors": DEMAND_COLORS,
+        "missing": missing,
+        "note": "Counted by client home location; Feed Ontario members only; food bank use, not food insecurity.",
+    }
+    # geometry file
+    feats = [{"type": "Feature", "properties": {"ED_ID": int(f["properties"]["ED_ID"]), "riding": f["properties"]["riding"]},
+              "geometry": f["geometry"]} for f in geo["features"]]
+    gj = {"type": "FeatureCollection", "features": feats,
+          "meta": {"source": "Ontario provincial electoral districts via Feed Ontario Hunger Report layers (food_rescue/demand)",
+                   "note": "Simplified with mapshaper (6% weighted, keep-shapes); display only.", "count": len(feats)}}
+    RIDINGS_OUT.write_text("/* Ontario provincial ridings (124) for the Q0 food-demand layer. */\nwindow.GEO_RIDINGS=" +
+                           json.dumps(gj, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    return {"ridings": out, "meta": meta}
+
+
 def main():
     with SRC.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -398,7 +496,8 @@ def main():
 
     poverty = load_poverty()
     donors = load_donors()
-    payload = {"sites": sites, "meta": meta, "poverty": poverty, "donors": donors}
+    demand = load_demand()
+    payload = {"sites": sites, "meta": meta, "poverty": poverty, "donors": donors, "demand": demand}
     text = "window.OURS_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
     OUT.write_text(text, encoding="utf-8")
     print("wrote %s (%d bytes, %d sites, skipped %d)" % (OUT, OUT.stat().st_size, len(sites), len(skipped)))
@@ -407,6 +506,8 @@ def main():
     print("approx:", meta["approx_n"])
     for _d in donors["list"]:
         print("donor:", _d["name"], _d["year"], _d["total_lb"], _d["total_basis"], len(_d["parts"]), "parts", _d["where"])
+    _dv = [r["bin"] for r in demand["ridings"].values()]
+    print("demand ridings:", len(_dv), "bins:", [_dv.count(i) for i in range(5)], "missing:", demand["meta"]["missing"])
     pm = poverty["meta"]
     print(
         "poverty nbhd:", pm["n_nbhd"],

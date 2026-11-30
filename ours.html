@@ -79,9 +79,37 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-sizeleg strong{display:block;font-size:11px;margin-bottom:2px}
 .q0-sizeleg svg{display:block}
 .q0-sizeleg .q0-note{display:block;font-size:10px}
+/* Q0 zone selector + food demand (riding) layer */
+.q0-zones{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--ink);white-space:nowrap}
+.q0-zones label{display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;font-weight:600}
+.q0-zones input{margin:0}
+.q0-rd{fill:none;stroke:none;pointer-events:none}
+.q0-stage.demand-on .q0-rd{pointer-events:all;stroke:#4d7f74;stroke-width:.5;vector-effect:non-scaling-stroke;fill-opacity:.62}
+.q0-stage.demand-on .q0-rd.q0-dem-0{fill:#edf8fb}
+.q0-stage.demand-on .q0-rd.q0-dem-1{fill:#b2e2e2}
+.q0-stage.demand-on .q0-rd.q0-dem-2{fill:#66c2a4}
+.q0-stage.demand-on .q0-rd.q0-dem-3{fill:#2ca25f;fill-opacity:.65}
+.q0-stage.demand-on .q0-rd.q0-dem-4{fill:#006d2c;fill-opacity:.68}
+.q0-stage.demand-on .q0-rd.q0-dem-na{fill:#c8c8c8;fill-opacity:.6}
+.q0-stage.demand-on.basemap-off .q0-rd{fill-opacity:.9}
+.q0-stage.demand-on .q0-csd,.q0-stage.demand-on .q0-nh{pointer-events:none;stroke-opacity:.35}
+#q0rdhl{fill:none;stroke:#111;stroke-width:2.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.q0-rpanel{position:absolute;z-index:3;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:11px;line-height:1.4;color:var(--ink);pointer-events:none;width:230px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.q0-rpanel[hidden]{display:none}
+.q0-rpanel b{display:block;font-size:13px}
+.q0-rpanel .q0-rk{display:flex;gap:10px;margin:3px 0}
+.q0-rpanel .q0-rk div{flex:1}
+.q0-rpanel .q0-rk strong{display:block;font-size:13px}
+.q0-rpanel .q0-rk span{color:var(--muted);font-size:10px}
+.q0-rpanel .q0-rsec{margin-top:5px;font-size:10px;color:var(--muted);font-weight:700}
+.q0-rpanel .q0-rbar{display:flex;align-items:center;gap:6px;font-size:11px}
+.q0-rpanel .q0-rbar span{width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q0-rpanel .q0-rbar i{display:block;height:7px;background:#2ca25f;border-radius:2px}
+.q0-rpanel .q0-rbar em{font-style:normal;color:var(--muted);margin-left:auto}
 </style></head><body><nav><div class="wrap" id="nav"></div></nav><main class="wrap"><div class="filters"><label>Food category<select id="cat"></select></label><label>Scenario date<select id="day"></select></label><button class="small" id="reset">Reset filters</button><div class="filter-note">October 1–30, 2026 · Hypothetical operations, historical site coordinates. Filters carry across screens.</div></div><div id="screen"></div><div class="footer-nav"><button class="small" id="prev">← Previous</button><span class="caption" id="progress"></span><button class="small primary" id="next">Next →</button></div><div class="foot">LIS 9721 / CS 9639 · Information Visualization · Standalone T7 · Version 2 · Source workbook unchanged</div></main><div id="tip" class="tooltip"></div><script src="data.js"></script>
 <script src="geo.js"></script>
 <script src="ours_data.js"></script>
+<script src="geo_ridings.js"></script>
 <script>
 const D = window.APP_DATA;
 const $=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString('en-CA'), sum=(a,k)=>a.reduce((s,r)=>s+(r[k]||0),0), catName=id=>D.cats.find(c=>c.id===id)?.name||id;
@@ -127,7 +155,7 @@ function q4(t){let offers=t.o.filter(o=>o.left>0&&(!state.offerDonor||o.donor===
 const course=[['Exploration','Locate and recognize sites; compare selected site attributes.','Coordinate + Token (Area as reference context)','Position encodes historical coordinates; shape and hue distinguish entity type; opacity indicates filtered activity.','Filtering, selecting, drilling; click and zoom/pan.','Spatial overview with linked details.'],['Diagnosis','Detect and compare spatial concentrations of remaining supply and need.','Coordinate + Cell + Spectrum; linked bars','Cell position encodes location; split cells encode two quantities using a shared fixed intensity scale. Paired bars share a kg scale within the selected view.','Filtering, selecting, comparing; click a cell, change layer.','Suppression and zoom/pan; linked detail.'],['Exploration / reasoning','Trace relationships and compare transfer quantities with remaining gaps.','Coordinate + Token + Link; optional Cell + Spectrum','Position, shape, link direction and width; user-controlled overlay combines grid and network.','Filtering, selecting, drilling, comparing and user-controlled blending; toggle the gap grid and select links.','Suppression via link limit; zoom/pan and linked detail.'],['Decision-making','Evaluate a possible additional trip against multiple constraints.','List + Coordinate + Track','Rows encode alternative matches; horizontal position and length encode time windows and trip duration.','Filtering, selecting, comparing, what-if examination; select offer and candidate.','Scrolling and linked detail; candidate time-window context.']];
 
 const GEO=window.GEO_DATA;
-const Q0={scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true,donor:false,receiver:false},donors:true};
+const Q0={scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,zone:'poverty',layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true,donor:false,receiver:false},donors:true};
 const Q0_TILE_SIZE=256,Q0_TILE_MAXZ=16,Q0_TILE_MINZ=5;
 const Q0_PREFETCH_MAX=8,Q0_PREFETCH_IDLE=300;
 let q0TileGen=0,q0PrefetchTimer=null,q0PrefetchQueue=[],q0PrefetchInflight=0,q0PrefetchSeen=new Set(),q0FirstPrefetch=false,q0VisiblePending=0;
@@ -218,15 +246,16 @@ function q0Legend(){
 }
 function q0(t,a){
   const off=Q0.basemap?'':' basemap-off';
-  const pov=Q0.poverty?' poverty-on':'';
+  const pov=(Q0.zone==='demand'?' demand-on':'')+(Q0.poverty?' poverty-on':'');
   const bm=Q0.basemap?' checked':'';
   const povOn=Q0.poverty?' checked':'';
-  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><label class="q0-toggle"><input type="checkbox" id="q0donors"${Q0.donors!==false?' checked':''}>Donors</label><label class="q0-toggle"><input type="checkbox" id="q0poverty"${povOn}>Low income % (LIM-AT, 2021)</label><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-povleg" id="q0povleg"${Q0.poverty?'':' hidden'}>${q0PovertyLegend()}</div><div class="q0-sizeleg" id="q0sizeleg"${Q0.donors!==false?'':' hidden'}>${q0SizeLegend()}</div><div class="q0-dpanel" id="q0dpanel" hidden></div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
+  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><label class="q0-toggle"><input type="checkbox" id="q0donors"${Q0.donors!==false?' checked':''}>Donors</label><span class="q0-zones">Zones:<label><input type="radio" name="q0zone" value="poverty"${Q0.zone!=='demand'?' checked':''}>Low income</label><label><input type="radio" name="q0zone" value="demand"${Q0.zone==='demand'?' checked':''}>Food demand</label></span><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-povleg" id="q0povleg">${Q0.zone==='demand'?q0DemandLegend():q0PovertyLegend()}</div><div class="q0-sizeleg" id="q0sizeleg"${Q0.donors!==false?'':' hidden'}>${q0SizeLegend()}</div><div class="q0-dpanel" id="q0dpanel" hidden></div><div class="q0-rpanel" id="q0rpanel" hidden></div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
 }
 /* Q0 donor balls: one solid circle per food bank (area ~ total food input, lb).
    Hover "breaks down" the ball into a donut of published donor categories. */
 const Q0_BALL_RMAX=36,Q0_BALL_RMIN=3.5,Q0_BALL_HOVER_R=100,Q0_BALL_MS=420,Q0_BALL_HOLE=.55,Q0_BALL_FILL='#f07a2a';
 const Q0_BASIS={total_rescued_lb:'rescued',total_distributed_lb:'distributed',donated_lb:'donated',total_received_lb:'received',program_or_source_lb:'recovered','sum of published donor lb':'donated (itemized)'};
+if(new URLSearchParams(location.search).get('q0zone')==='demand'){Q0.zone='demand';Q0.poverty=false}
 const q0HoverParam=new URLSearchParams(location.search).get('q0hover');
 let q0BallActive=null,q0BallTimer=null;
 function q0Donors(){return (window.OURS_DATA&&OURS_DATA.donors&&OURS_DATA.donors.list)||[]}
@@ -362,8 +391,9 @@ function q0BallHit(sx,sy){
 function q0BallPointer(sx,sy){
   const el=q0BallHit(sx,sy),svg=$('q0map');
   if(svg)svg.classList.toggle('over-ball',!!el);
-  if(el){q0BallEnter(el);return}
+  if(el){q0BallEnter(el);return true}
   if(q0BallActive&&!q0BallTimer)q0BallTimer=setTimeout(()=>{q0BallTimer=null;q0BallCollapse()},150);
+  return false;
 }
 function q0BindDonors(){
   const g=$('q0donorlayer');
@@ -380,6 +410,94 @@ function q0SizeLegend(){
   const cx=rs[0]+2,by=h-2;
   const circ=vals.map((v,i)=>`<circle cx="${cx}" cy="${(by-rs[i]).toFixed(1)}" r="${rs[i].toFixed(1)}" fill="none" stroke="#7a3300" stroke-width="1"/><line x1="${cx}" x2="${cx+rs[0]+8}" y1="${(by-2*rs[i]).toFixed(1)}" y2="${(by-2*rs[i]).toFixed(1)}" stroke="#999" stroke-width=".6" stroke-dasharray="2 2"/><text x="${cx+rs[0]+10}" y="${(by-2*rs[i]+3).toFixed(1)}" font-size="10" fill="#333">${v/1e6}M lb</text>`).join('');
   return `<strong>Food in (lb/yr)</strong><svg width="${w}" height="${h}">${circ}</svg><span class="q0-note">hover a ball for its donor mix</span>`;
+}
+/* Q0 zone layers (exactly one active) and the Feed Ontario food-demand layer. */
+const q0UrlParams=new URLSearchParams(location.search);
+const q0RidingParam=q0UrlParams.get('q0riding');
+let q0RidingActive=null,q0RidingTimer=null;
+function q0Demand(){return (window.OURS_DATA&&OURS_DATA.demand)||{ridings:{},meta:{}}}
+function q0DemandLegend(){
+  const m=q0Demand().meta||{},colors=m.colors||[],labels=m.labels||[];
+  let rows=labels.map((lb,i)=>`<div class="q0-povrow"><i style="background:${colors[i]}"></i>${lb}</div>`).join('');
+  const na=(m.missing||[]).length;
+  if(na) rows+=`<div class="q0-povrow"><i style="background:#c8c8c8"></i>No data (${na})</div>`;
+  return `<strong>Food bank clients per 1,000 residents (2024)</strong>${rows}<span class="q0-note">Source: Feed Ontario · by client's home riding · hover a riding</span>`;
+}
+function q0RidingLayer(){
+  const R=window.GEO_RIDINGS;if(!R)return '';
+  const dem=q0Demand().ridings||{};
+  return `<g id="q0ridings">`+R.features.map(f=>{
+    const id=String(f.properties.ED_ID),rec=dem[id];
+    const cls=rec&&rec.bin!=null?'q0-dem-'+rec.bin:'q0-dem-na';
+    return `<path class="q0-rd ${cls}" data-ed="${id}" d="${q0Path(f.geometry)}"/>`;
+  }).join('')+`</g><path id="q0rdhl" d="" display="none"/>`;
+}
+function q0Spark(vals,years){
+  const w=206,h=40,pad=3,nums=vals.filter(v=>v!=null),max=Math.max(1,...nums),min=Math.min(...nums,max);
+  const lo=min*.9,X=i=>pad+i*(w-2*pad)/(vals.length-1),Y=v=>h-12-(v-lo)/(max-lo||1)*(h-18);
+  let d='',pts='';
+  vals.forEach((v,i)=>{
+    if(v==null)return;
+    const prevNull=i===0||vals[i-1]==null;
+    d+=(prevNull?'M':'L')+X(i).toFixed(1)+' '+Y(v).toFixed(1);
+    pts+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="1.8" fill="#1b7a4a"/>`;
+  });
+  let gaps='';
+  vals.forEach((v,i)=>{if(v==null)gaps+=`<text x="${X(i).toFixed(1)}" y="${h-14}" text-anchor="middle" font-size="8" fill="#999">${years[i]} n/a</text>`});
+  return `<svg width="${w}" height="${h}"><path d="${d}" fill="none" stroke="#1b7a4a" stroke-width="1.6"/>${pts}${gaps}<text x="${pad}" y="${h-1}" font-size="9" fill="#777">${years[0]}</text><text x="${w-pad}" y="${h-1}" font-size="9" fill="#777" text-anchor="end">${years[years.length-1]}</text></svg>`;
+}
+function q0RidingPanelHtml(id){
+  const r=(q0Demand().ridings||{})[id],m=q0Demand().meta||{};
+  if(!r)return '';
+  const fmtN=v=>v==null?'n/a':Math.round(v).toLocaleString('en-CA');
+  let html=`<b>${q0Esc(r.name)}</b>`;
+  if(r.per1k==null){
+    return html+`<div style="margin-top:3px">No 2024 Feed Ontario data</div>`;
+  }
+  html+=`<div class="q0-rk"><div><strong>${fmtN(r.clients)}</strong><span>clients 2024</span></div><div><strong>${fmtN(r.visits)}</strong><span>visits</span></div><div><strong>${r.per1k}</strong><span>per 1,000</span></div></div>`;
+  html+=`<div class="q0-rsec">Clients ${m.years[0]}–${m.years[m.years.length-1]}</div>`+q0Spark(r.spark,m.years);
+  const bars=(title,list)=>list.length?`<div class="q0-rsec">${title}</div>`+list.map(_x=>`<div class="q0-rbar"><span>${q0Esc(_x.label)}</span><i style="width:${Math.max(2,_x.pct*.6).toFixed(0)}px"></i><em>${Math.round(_x.pct)}%</em></div>`).join(''):'';
+  html+=bars('Households (top 3)',r.hh||[])+bars('Main income (top 3)',r.inc||[]);
+  return html;
+}
+function q0RidingShow(id,sx,sy){
+  if(q0RidingTimer){clearTimeout(q0RidingTimer);q0RidingTimer=null}
+  const panel=$('q0rpanel'),hl=$('q0rdhl');if(!panel||!hl)return;
+  if(q0RidingActive!==id){
+    const p=document.querySelector(`#q0ridings [data-ed="${id}"]`);if(!p)return;
+    hl.setAttribute('d',p.getAttribute('d'));hl.removeAttribute('display');
+    panel.innerHTML=q0RidingPanelHtml(id);panel.hidden=false;q0RidingActive=id;
+  }
+  const pw=panel.offsetWidth,ph=panel.offsetHeight;
+  let left=sx+18;if(left+pw>Q0.w-6)left=sx-18-pw;
+  panel.style.left=Math.max(6,left)+'px';panel.style.top=Math.max(6,Math.min(Q0.h-ph-6,sy-ph/2))+'px';
+}
+function q0RidingHide(){
+  if(q0RidingTimer){clearTimeout(q0RidingTimer);q0RidingTimer=null}
+  q0RidingActive=null;
+  const panel=$('q0rpanel'),hl=$('q0rdhl');
+  if(panel)panel.hidden=true;if(hl)hl.setAttribute('display','none');
+}
+function q0RidingPointer(target,sx,sy){
+  const p=Q0.zone==='demand'&&target&&target.closest?target.closest('#q0ridings [data-ed]'):null;
+  if(p){q0RidingShow(p.dataset.ed,sx,sy);return}
+  if(q0RidingActive&&!q0RidingTimer)q0RidingTimer=setTimeout(()=>{q0RidingTimer=null;q0RidingHide()},150);
+}
+function q0HoverCollapse(){q0BallCollapse();q0RidingHide()}
+function q0SyncZone(){
+  Q0.poverty=Q0.zone==='poverty';
+  const stage=$('q0stage');
+  if(stage)stage.classList.toggle('demand-on',Q0.zone==='demand');
+  q0SyncPoverty();
+  const leg=$('q0povleg');
+  if(leg){leg.innerHTML=Q0.zone==='demand'?q0DemandLegend():q0PovertyLegend();leg.hidden=false}
+  if(Q0.zone!=='demand')q0RidingHide();
+}
+function q0ForceRiding(){
+  if(!q0RidingParam||Q0.zone!=='demand')return;
+  const p=document.querySelector(`#q0ridings [data-ed="${q0RidingParam}"]`);if(!p)return;
+  const b=p.getBBox(),sx=Q0.tx+Q0.scale*(b.x+b.width/2),sy=Q0.ty+Q0.scale*(b.y+b.height/2);
+  q0RidingShow(q0RidingParam,sx,sy);
 }
 function q0TileZoom(){
   return Math.max(Q0_TILE_MINZ,Math.min(Q0_TILE_MAXZ,Math.round(Math.log2(Math.max(Q0.scale,1e-6)))));
@@ -648,7 +766,7 @@ function q0Draw(){
   const protoLayers=q0LayerGroup('donor',D.donors)+q0LayerGroup('receiver',D.receivers);
   const tilesKeep=$('q0tiles');
   if(tilesKeep&&tilesKeep.parentNode)tilesKeep.parentNode.removeChild(tilesKeep);
-  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g>${csds}${nhs}${cds}${gta}${city}<g id="q0pts">${programLayers}${protoLayers}</g>${q0DonorLayer()}</g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
+  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g>${csds}${nhs}${q0RidingLayer()}${cds}${gta}${city}<g id="q0pts">${programLayers}${protoLayers}</g>${q0DonorLayer()}</g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
   if(tilesKeep){const stub=$('q0tiles'),cam=$('q0cam');if(stub&&cam)cam.replaceChild(tilesKeep,stub)}
   if(keep && prevW){
     let cx=prevW/2,cy=prevH/2,wx=(cx-prevTx)/prevScale,wy=(cy-prevTy)/prevScale;
@@ -656,12 +774,14 @@ function q0Draw(){
     Q0.tx=w/2-Q0.scale*wx;
     Q0.ty=h/2-Q0.scale*wy;
   }else{
-    q0FitTo('gta');
+    q0FitTo(q0UrlParams.get('q0view')==='ontario'?'ontario':'gta');
     Q0.ready=true;
   }
-  q0SyncPoverty();
+  q0RidingActive=null;
+  q0SyncZone();
   q0Apply();
   q0BindDonors();
+  q0ForceRiding();
 }
 function bindQ0Map(){
   let svg=$('q0map'), stage=$('q0stage');
@@ -677,23 +797,23 @@ function bindQ0Map(){
   });
   const toMap=e=>{const r=svg.getBoundingClientRect();return [(e.clientX-r.left)*(Q0.w/r.width),(e.clientY-r.top)*(Q0.h/r.height)]};
   svg.addEventListener('pointermove',e=>{
-    if(!start||!moved){const [mx,my]=toMap(e);if(!start)q0BallPointer(mx,my)}
+    if(!start){const [mx,my]=toMap(e);if(q0BallPointer(mx,my))q0RidingHide();else q0RidingPointer(e.target,mx,my)}
     if(!start)return;
     let r=svg.getBoundingClientRect();
     let px=(e.clientX-start.x)*(Q0.w/r.width), py=(e.clientY-start.y)*(Q0.h/r.height);
     if(!moved&&Math.hypot(px,py)<4)return;
-    if(!moved){svg.setPointerCapture(e.pointerId);svg.classList.add('dragging');moved=true;q0BallCollapse()}
+    if(!moved){svg.setPointerCapture(e.pointerId);svg.classList.add('dragging');moved=true;q0HoverCollapse()}
     Q0.tx=start.tx+px; Q0.ty=start.ty+py; q0Apply(false);
   });
   function endPtr(){start=null;svg.classList.remove('dragging');if(moved){suppressMapClick=true;setTimeout(()=>suppressMapClick=false,100)}moved=false}
   svg.addEventListener('pointerup',endPtr);
   svg.addEventListener('pointercancel',endPtr);
-  stage.addEventListener('pointerleave',()=>q0BallCollapse());
-  svg.addEventListener('click',e=>{if(suppressMapClick)return;const [mx,my]=toMap(e);if(!q0BallHit(mx,my))q0BallCollapse()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')q0BallCollapse()});
+  stage.addEventListener('pointerleave',()=>q0HoverCollapse());
+  svg.addEventListener('click',e=>{if(suppressMapClick)return;const [mx,my]=toMap(e);if(!q0BallHit(mx,my))q0BallCollapse();if(!(e.target.closest&&e.target.closest('#q0ridings [data-ed]')))q0RidingHide()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')q0HoverCollapse()});
   svg.addEventListener('wheel',e=>{
     e.preventDefault();
-    q0BallCollapse();
+    q0HoverCollapse();
     let r=svg.getBoundingClientRect();
     let sx=(e.clientX-r.left)*(Q0.w/r.width), sy=(e.clientY-r.top)*(Q0.h/r.height);
     let f=e.deltaY>0?1/1.18:1.18;
@@ -718,9 +838,9 @@ function bindQ0Map(){
       if(g)g.style.display=Q0.donors?'':'none';
       if(leg)leg.hidden=!Q0.donors;
       if(!Q0.donors&&q0BallActive)q0BallLeave(q0BallActive);
-    }else if(t&&t.id==='q0poverty'){
-      Q0.poverty=t.checked;
-      q0SyncPoverty();
+    }else if(t&&t.name==='q0zone'&&t.checked){
+      Q0.zone=t.value==='demand'?'demand':'poverty';
+      q0SyncZone();
     }else if(t&&t.dataset&&t.dataset.q0layer){
       Q0.layers[t.dataset.q0layer]=t.checked;
       q0SyncLayers();

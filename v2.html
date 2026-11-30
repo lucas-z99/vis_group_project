@@ -106,6 +106,10 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-rpanel .q0-rbar span{width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q0-rpanel .q0-rbar i{display:block;height:7px;background:#2ca25f;border-radius:2px}
 .q0-rpanel .q0-rbar em{font-style:normal;color:var(--muted);margin-left:auto}
+/* corner legends at ~140% (fonts, swatches, padding, circles scale together; offsets divided so they stay in their corners) */
+.q0-povleg,.q0-sizeleg{zoom:1.4}
+.q0-povleg{left:6px;bottom:4px}
+.q0-sizeleg{right:6px;bottom:20px}
 </style></head><body><nav><div class="wrap" id="nav"></div></nav><main class="wrap"><div class="filters"><label>Food category<select id="cat"></select></label><label>Scenario date<select id="day"></select></label><button class="small" id="reset">Reset filters</button><div class="filter-note">October 1–30, 2026 · Hypothetical operations, historical site coordinates. Filters carry across screens.</div></div><div id="screen"></div><div class="footer-nav"><button class="small" id="prev">← Previous</button><span class="caption" id="progress"></span><button class="small primary" id="next">Next →</button></div><div class="foot">LIS 9721 / CS 9639 · Information Visualization · Standalone T7 · Version 2 · Source workbook unchanged</div></main><div id="tip" class="tooltip"></div><script src="data.js"></script>
 <script src="geo.js"></script>
 <script src="ours_data.js"></script>
@@ -255,7 +259,27 @@ function q0(t,a){
    Hover "breaks down" the ball into a donut of published donor categories. */
 const Q0_BALL_RMAX=36,Q0_BALL_RMIN=3.5,Q0_BALL_HOVER_R=100,Q0_BALL_MS=420,Q0_BALL_HOLE=.55,Q0_BALL_FILL='#f07a2a';
 const Q0_BASIS={total_rescued_lb:'rescued',total_distributed_lb:'distributed',donated_lb:'donated',total_received_lb:'received',program_or_source_lb:'recovered','sum of published donor lb':'donated (itemized)'};
-if(new URLSearchParams(location.search).get('q0zone')==='demand'){Q0.zone='demand';Q0.poverty=false}
+/* Remember Q0 controls (+ map view) across refresh. Dev URL params override. */
+const Q0_STORE='vis_v2_q0';
+let q0SavedView=null,q0SaveTimer=null;
+try{
+  const _st=JSON.parse(localStorage.getItem(Q0_STORE)||'null');
+  if(_st&&typeof _st==='object'){
+    if(_st.layers&&typeof _st.layers==='object')for(const _k in Q0.layers)if(typeof _st.layers[_k]==='boolean')Q0.layers[_k]=_st.layers[_k];
+    if(typeof _st.basemap==='boolean')Q0.basemap=_st.basemap;
+    if(typeof _st.donors==='boolean')Q0.donors=_st.donors;
+    if(_st.zone==='demand'||_st.zone==='poverty'){Q0.zone=_st.zone;Q0.poverty=_st.zone==='poverty'}
+    if(_st.view&&isFinite(_st.view.wx)&&isFinite(_st.view.wy)&&_st.view.scale>0)q0SavedView=_st.view;
+  }
+}catch(_e){}
+function q0Save(){
+  try{
+    const _view=Q0.w&&Q0.scale>0?{wx:(Q0.w/2-Q0.tx)/Q0.scale,wy:(Q0.h/2-Q0.ty)/Q0.scale,scale:Q0.scale}:null;
+    localStorage.setItem(Q0_STORE,JSON.stringify({layers:Q0.layers,basemap:Q0.basemap,donors:Q0.donors,zone:Q0.zone,view:_view}));
+  }catch(_e){}
+}
+function q0SaveSoon(){if(q0SaveTimer)clearTimeout(q0SaveTimer);q0SaveTimer=setTimeout(()=>{q0SaveTimer=null;q0Save()},300)}
+{const _z=new URLSearchParams(location.search).get('q0zone');if(_z==='demand'||_z==='poverty'){Q0.zone=_z;Q0.poverty=_z==='poverty'}}
 const q0HoverParam=new URLSearchParams(location.search).get('q0hover');
 let q0BallActive=null,q0BallTimer=null;
 function q0Donors(){return (window.OURS_DATA&&OURS_DATA.donors&&OURS_DATA.donors.list)||[]}
@@ -626,6 +650,7 @@ function q0Apply(scaleChanged){
   q0SyncApprox();
   q0DonorPanelPos();
   q0UpdateTiles();
+  if(Q0.ready)q0SaveSoon();
 }
 function q0Focus(lon,lat,z){
   Q0.scale=Math.pow(2,z==null?15:z);
@@ -774,7 +799,9 @@ function q0Draw(){
     Q0.tx=w/2-Q0.scale*wx;
     Q0.ty=h/2-Q0.scale*wy;
   }else{
-    q0FitTo(q0UrlParams.get('q0view')==='ontario'?'ontario':'gta');
+    const _qv=q0UrlParams.get('q0view');
+    if(!_qv&&q0SavedView){Q0.scale=q0SavedView.scale;Q0.tx=w/2-Q0.scale*q0SavedView.wx;Q0.ty=h/2-Q0.scale*q0SavedView.wy}
+    else q0FitTo(_qv==='ontario'?'ontario':'gta');
     Q0.ready=true;
   }
   q0RidingActive=null;
@@ -829,20 +856,20 @@ function bindQ0Map(){
   root.addEventListener('change',e=>{
     const t=e.target;
     if(t&&t.id==='q0basemap'){
-      Q0.basemap=t.checked;
+      Q0.basemap=t.checked;q0Save();
       stage.classList.toggle('basemap-off',!Q0.basemap);
       q0UpdateTiles();
     }else if(t&&t.id==='q0donors'){
-      Q0.donors=t.checked;
+      Q0.donors=t.checked;q0Save();
       const g=$('q0donorlayer'),leg=$('q0sizeleg');
       if(g)g.style.display=Q0.donors?'':'none';
       if(leg)leg.hidden=!Q0.donors;
       if(!Q0.donors&&q0BallActive)q0BallLeave(q0BallActive);
     }else if(t&&t.name==='q0zone'&&t.checked){
-      Q0.zone=t.value==='demand'?'demand':'poverty';
+      Q0.zone=t.value==='demand'?'demand':'poverty';q0Save();
       q0SyncZone();
     }else if(t&&t.dataset&&t.dataset.q0layer){
-      Q0.layers[t.dataset.q0layer]=t.checked;
+      Q0.layers[t.dataset.q0layer]=t.checked;q0Save();
       q0SyncLayers();
     }
   });

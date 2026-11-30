@@ -1047,7 +1047,6 @@ function q0SyncZone(){
   q0RidingSync();
   q0SyncDelivery();
   q0USync();
-  q0UMaybeWelcome();
 }
 function q0ForceRiding(){
   if(q0ForceRiding._done)return;q0ForceRiding._done=true;
@@ -1111,6 +1110,7 @@ function q0ApplyLayers(){
   const bm=$('q0basemap');if(bm)bm.checked=!!Q0.basemap;
   document.querySelectorAll('input[name=q0zone]').forEach(_r=>{_r.checked=_r.value===Q0.zone});
   const stage=$('q0stage');if(stage)stage.classList.toggle('basemap-off',!Q0.basemap);
+  q0UWelcomeSync();
 }
 function q0SyncDelivery(){q0ApplyLayers()}
 /* Q0 UberCharity: FICTIONAL concept layer with sample requests. Volunteer
@@ -1300,10 +1300,17 @@ function q0UThanks(r){
 function q0ULinkModal(){
   q0UModal(`<div class="q0-ulinkt">Join UberCharity</div><div class="q0-ulinkb">Deliver surplus food for food banks, free. Link your Uber Driver account to get started.</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="link">Link Uber Driver account</button><button class="q0-ubtn browse" data-uact="browse">I'm just browsing</button></div>`);
 }
+function q0UWelcomeSync(){
+  /* Hide the join modal whenever UberCharity is not the active zone, but do
+     not mark it answered — it comes back if the user returns this page load
+     without having clicked Link or I'm just browsing. */
+  if(Q0.zone!=='uber'){const m=$('q0umodal');if(m&&!m.hidden)q0UModal(null);return}
+  q0UMaybeWelcome();
+}
 function q0UMaybeWelcome(){
   if(Q0.zone!=='uber'||Q0U.sawJoin)return;
-  Q0U.sawJoin=true;
   if(Q0U.linked||Q0U.active||+(q0UrlParams.get('q0step')||0))return;
+  const m=$('q0umodal');if(m&&!m.hidden)return;
   q0ULinkModal();
 }
 // next-step buttons are held (greyed, with a 0.5 s-step countdown) for 1.5 s after they appear
@@ -1329,8 +1336,8 @@ function q0UAct(act){
   if(act==='issue'){q0UToast('Support has been notified (demo)');return}
   if(act==='close'){Q0U.sel=null}
   else if(act==='accept'&&r&&!Q0U.linked){q0ULinkModal();return}
-  else if(act==='linkback'||act==='browse'){q0UModal(null);return}
-  else if(act==='link'){const _m=$('q0umodal');if(_m)_m.querySelector('.q0-ucard').innerHTML='<div class="q0-uthanks">✓ Linked (demo)</div>';
+  else if(act==='linkback'||act==='browse'){Q0U.sawJoin=true;q0UModal(null);return}
+  else if(act==='link'){Q0U.sawJoin=true;const _m=$('q0umodal');if(_m)_m.querySelector('.q0-ucard').innerHTML='<div class="q0-uthanks">✓ Linked (demo)</div>';
     Q0U.linked=true;setTimeout(()=>{q0UModal(null);if(r)q0UAct('accept')},900);return}
   else if(act==='accept'&&r){Q0U.active=r.id;Q0U.step=1;Q0U.near=[];q0UHoverHide()}
   else if(act==='arrived'){Q0U.step=2;Q0U.confirmed=false;Q0U.code=String(1000+Math.floor(Math.random()*9000));

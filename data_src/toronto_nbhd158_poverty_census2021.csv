@@ -1,0 +1,159 @@
+AREA_SHORT_CODE,AREA_NAME,median_hh_total_income_2020,median_hh_aftertax_income_2020,lim_at_count,lim_at_pct
+174,South Eglinton-Davisville,80000,68500,3485,15.3
+173,North Toronto,70000,61200,2940,18.5
+172,Dovercourt Village,87000,77000,1230,10.0
+171,Junction-Wallace Emerson,84000,75000,2590,11.2
+170,Yonge-Bay Corridor,68500,60400,3070,24.3
+169,Bay-Cloverhill,58400,52400,4835,29.0
+156,Bendale-Glen Andrew,74500,67000,3175,17.0
+155,Downsview,82000,73500,1725,9.6
+154,Oakdale-Beverley Heights,71500,66000,3095,14.4
+153,Avondale,84000,72000,2565,18.6
+152,East Willowdale,95000,84000,2620,16.9
+151,Yonge-Doris,73000,64500,4530,22.5
+150,Fenside-Parkwoods,78000,70500,2705,13.2
+149,Parkwoods-O'Connor Hills,98000,86000,1490,10.7
+148,East L'Amoreaux,85000,76000,2910,13.5
+147,L'Amoreaux West,72500,66000,3395,15.8
+146,Malvern East,85000,77500,3065,11.7
+145,Malvern West,88000,80000,1680,9.7
+144,Morningside Heights,117000,105000,1425,5.7
+143,West Rouge,108000,95000,1280,6.2
+142,Woburn North,74500,68500,4110,15.5
+141,Golfdale-Cedarbrae-Woburn,77000,71000,4340,16.0
+140,Guildwood,102000,87000,555,5.8
+139,Scarborough Village,71500,65500,2830,17.1
+138,Eglinton East,73500,67500,3140,13.9
+136,West Hill,76000,69000,4290,15.2
+135,Morningside,85000,76500,2185,12.4
+134,Highland Creek,120000,105000,810,6.4
+133,Centennial Scarborough,134000,115000,590,4.4
+130,Milliken,81000,74000,3505,14.6
+129,Agincourt North,84000,76500,3400,12.4
+128,Agincourt South-Malvern West,79500,71500,3150,13.0
+126,Dorset Park,79000,71500,3160,13.0
+125,Ionview,74500,67500,1840,13.8
+124,Kennedy Park,69000,62800,2905,17.0
+123,Cliffcrest,92000,82000,1780,11.1
+122,Birchcliffe-Cliffside,90000,79000,2190,9.7
+168,Downtown Yonge East,69500,61600,3955,22.4
+167,Church-Wellesley,60400,53600,5210,23.3
+166,St Lawrence-East Bayfront-The Islands,87000,73500,4780,15.3
+165,Harbourfront-CityPlace,90000,75500,4040,14.4
+164,Wellington Place,90000,75000,3580,14.0
+163,Fort York-Liberty Village,94000,78000,2050,10.3
+162,West Queen West,101000,84000,1430,10.9
+161,Humber Bay Shores,85000,71500,3050,13.5
+160,Mimico-Queensway,84000,73500,2105,12.4
+159,Etobicoke City Centre,83000,71500,3205,13.6
+158,Islington,102000,88000,2000,8.5
+157,Bendale South,90000,81000,1035,9.7
+109,Caledonia-Fairbank,87000,76000,1065,10.6
+108,Briar Hill-Belgravia,81000,72500,1670,11.5
+107,Oakwood Village,77000,69000,2495,12.0
+106,Humewood-Cedarvale,83000,72500,1550,11.2
+105,Lawrence Park North,168000,138000,820,5.6
+103,Lawrence Park South,162000,129000,1070,7.2
+102,Forest Hill North,90000,79000,1330,10.8
+101,Forest Hill South,109000,90000,1065,9.8
+100,Yonge-Eglinton,94000,80000,1300,10.5
+99,Mount Pleasant East,110000,92000,1365,8.3
+98,Rosedale-Moore Park,122000,98000,1755,8.8
+97,Yonge-St.Clair,94000,79000,1265,9.8
+96,Casa Loma,103000,87000,1215,10.7
+95,Annex,85000,72000,4235,14.4
+94,Wychwood,86000,74500,1440,11.2
+92,Corso Italia-Davenport,94000,82000,1160,8.8
+91,Weston-Pelham Park,81000,72000,1405,13.1
+90,Junction Area,96000,83000,1230,8.8
+121,Oakridge,60000,56400,3080,22.5
+120,Clairlea-Birchmount,90000,80000,3075,11.5
+119,Wexford/Maryvale,82000,74000,3280,11.6
+118,Tam O'Shanter-Sullivan,76500,68500,3925,14.4
+116,Steeles,80000,73000,3365,14.8
+115,Mount Dennis,70500,64000,1945,14.9
+114,Lambton Baby Point,103000,87000,955,12.0
+113,Weston,64500,58800,3470,18.6
+112,Beechborough-Greenbrook,62400,56800,1130,18.0
+111,Rockcliffe-Smythe,69000,63200,3505,15.8
+110,Keelesdale-Eglinton West,77000,69500,1420,12.5
+80,Palmerston-Little Italy,88000,76500,1425,10.9
+79,University,80000,68500,940,14.6
+78,Kensington-Chinatown,62000,56400,4160,23.0
+74,North St.James Town,59200,54000,4055,21.9
+73,Moss Park,65000,57600,5000,23.3
+72,Regent Park,65500,60000,2915,22.9
+71,Cabbagetown-South St.James Town,76500,67000,1660,15.0
+70,South Riverdale,100000,85000,3245,11.7
+69,Blake-Jones,86000,77500,1135,15.2
+68,North Riverdale,108000,93000,935,8.3
+67,Playter Estates-Danforth,87000,75000,820,10.7
+66,Danforth,98000,84000,960,10.3
+65,Greenwood-Coxwell,93000,81000,1695,12.0
+64,Woodbine Corridor,97000,83000,1350,11.1
+63,The Beaches,116000,96000,1705,7.9
+62,East End-Danforth,90000,78500,2600,11.9
+61,Taylor-Massey,68500,62800,2675,17.8
+60,Woodbine-Lumsden,96000,84000,785,10.0
+59,Danforth East York,101000,86000,1595,9.3
+58,Old East York,96000,84000,755,8.3
+89,Runnymede-Bloor West Village,138000,115000,520,5.1
+88,High Park North,83000,71500,2600,11.9
+87,High Park-Swansea,101000,85000,1920,8.5
+86,Roncesvalles,88000,77000,1830,12.5
+85,South Parkdale,57200,52000,4135,20.2
+84,Little Portugal,86000,73500,1680,10.8
+83,Dufferin Grove,78000,69500,1305,11.7
+81,Trinity-Bellwoods,92000,79500,1685,11.0
+47,Don Valley Village,83000,75000,3615,13.5
+46,Pleasant View,89000,79500,1535,10.1
+44,Flemingdon Park,70000,64500,4490,19.9
+43,Victoria Village,68000,61600,3050,17.6
+42,Banbury-Don Mills,91000,78000,3010,11.1
+41,Bridle Path-Sunnybrook-York Mills,222000,164000,820,9.1
+40,St.Andrew-Windfields,118000,99000,2200,13.0
+39,Bedford Park-Nortown,135000,113000,1605,7.2
+38,Lansing-Westgate,98000,83000,1870,11.8
+37,Willowdale West,76500,68000,3295,19.2
+36,Newtonbrook West,79000,71000,3645,15.3
+35,Westminster-Branson,76000,68500,3530,13.7
+34,Bathurst Manor,92000,81000,1815,11.4
+33,Clanton Park,88000,76500,1865,10.6
+32,Englemount-Lawrence,78000,70000,2860,13.4
+31,Yorkdale-Glen Park,79000,70500,2030,12.2
+30,Brookhaven-Amesbury,73000,67000,2405,13.8
+29,Maple Leaf,82000,74000,890,9.0
+28,Rustic,64000,59600,1795,19.1
+27,York University Heights,76000,69000,3890,13.8
+25,Glenfield-Jane Heights,70500,65000,4475,14.9
+57,Broadview North,68500,61200,1605,14.6
+56,Leaside-Bennington,148000,123000,960,5.8
+55,Thorncliffe Park,67000,62400,4930,24.2
+54,O'Connor-Parkview,77000,69500,2495,13.6
+53,Henry Farm,79500,69000,3410,17.2
+52,Bayview Village,83000,72500,3665,16.4
+50,Newtonbrook East,80000,72000,2715,17.7
+49,Bayview Woods-Steeles,93000,81000,1440,11.9
+48,Hillcrest Village,86000,77500,2550,15.6
+20,Alderwood,106000,92000,775,6.2
+19,Long Branch,83000,71500,1265,11.2
+18,New Toronto,68500,61600,1795,15.8
+16,Stonegate-Queensway,104000,88000,2190,8.5
+15,Kingsway South,184000,144000,385,4.3
+13,Etobicoke West Mall,84000,74500,1310,11.0
+12,Markland Wood,105000,90000,620,6.0
+11,Eringate-Centennial-West Deane,108000,93000,1030,5.6
+10,Princess-Rosethorn,162000,133000,625,5.6
+9,Edenbridge-Humber Valley,100000,86000,1250,8.2
+8,Humber Heights-Westmount,85000,74000,1020,10.2
+7,Willowridge-Martingrove-Richview,92000,81000,2120,9.5
+6,Kingsview Village-The Westway,79000,72000,3225,14.7
+5,Elms-Old Rexdale,82000,74500,1160,12.4
+4,Rexdale-Kipling,77000,71000,1395,13.5
+3,Thistletown-Beaumond Heights,86000,78000,1160,11.8
+2,Mount Olive-Silverstone-Jamestown,76500,70500,4880,15.6
+1,West Humber-Clairville,92000,83000,2915,8.7
+24,Black Creek,65000,61200,4105,19.4
+23,Pelmo Park-Humberlea,100000,88000,865,7.7
+22,Humbermede,77500,70500,2250,13.3
+21,Humber Summit,80000,73500,1485,12.2

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ours_data.js from the canonical food-program CSV."""
+"""Build ours_data.js from the canonical food-program CSV and poverty tables."""
 import csv
 import json
 from collections import Counter
@@ -9,10 +9,91 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SRC = HERE / "food_programs.csv"
+NBHD_SRC = HERE / "toronto_nbhd158_poverty_census2021.csv"
+CD_SRC = HERE / "ontario_cd_poverty_census2021.csv"
 OUT = ROOT / "ours_data.js"
 
 TYPE_ORDER = ("food_bank", "meal_program", "food_delivery", "other_food_program")
 REGION_ORDER = ("Toronto", "Peel", "York", "Durham", "Halton", "Other Ontario")
+
+# Rounded 5-class breaks near quintiles of neighbourhood + non-Toronto CD rates.
+# Classes: <9, 9–11, 11–13, 13–16, ≥16 (% LIM-AT).
+POVERTY_BREAKS = [9, 11, 13, 16]
+POVERTY_COLORS = ["#f2f0f7", "#cbc9e2", "#9e9ac8", "#756bb1", "#54278f"]
+TORONTO_CDUID = "3520"
+
+
+def _num(v):
+    if v is None or v == "":
+        return None
+    try:
+        x = float(v)
+    except ValueError:
+        return None
+    if x != x:  # NaN
+        return None
+    if x == int(x):
+        return int(x)
+    return x
+
+
+def load_poverty():
+    nbhd = {}
+    with NBHD_SRC.open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            code = str(int(row["AREA_SHORT_CODE"]))
+            nbhd[code] = {
+                "name": (row.get("AREA_NAME") or "").strip(),
+                "med_total": _num(row.get("median_hh_total_income_2020")),
+                "med_aftertax": _num(row.get("median_hh_aftertax_income_2020")),
+                "lim_count": _num(row.get("lim_at_count")),
+                "lim_pct": _num(row.get("lim_at_pct")),
+            }
+
+    cd = {}
+    with CD_SRC.open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            cduid = (row.get("CDUID") or "").strip()
+            cd[cduid] = {
+                "name": (row.get("GEO") or "").strip(),
+                "gta_region": (row.get("gta_region") or "").strip() or None,
+                "households": _num(row.get("households_2021")),
+                "med_total": _num(row.get("median_hh_total_income_2020")),
+                "med_aftertax": _num(row.get("median_hh_aftertax_income_2020")),
+                "lim_universe": _num(row.get("lim_universe")),
+                "lim_count": _num(row.get("lim_at_count")),
+                "lim_pct": _num(row.get("lim_at_pct")),
+            }
+
+    meta = {
+        "generated": date.today().isoformat(),
+        "measure": "Prevalence of low income, LIM-AT, % of people in private households",
+        "census": "Census 2021",
+        "income_year": 2020,
+        "note": "Income figures are for 2020 and were boosted by pandemic benefits (CERB). This is the newest small-area data.",
+        "breaks": POVERTY_BREAKS,
+        "colors": POVERTY_COLORS,
+        "labels": ["< 9%", "9–11%", "11–13%", "13–16%", "≥ 16%"],
+        "toronto_cduid": TORONTO_CDUID,
+        "n_nbhd": len(nbhd),
+        "n_cd": len(cd),
+        "sources": [
+            {
+                "name": "City of Toronto Neighbourhood Profiles 2021",
+                "url": "https://open.toronto.ca/dataset/neighbourhood-profiles/",
+                "licence": "Open Government Licence – Toronto",
+                "file": "data_src/toronto_nbhd158_poverty_census2021.csv",
+            },
+            {
+                "name": "Statistics Canada tables 98-10-0057-01 and 98-10-0103-01",
+                "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810005701",
+                "licence": "Statistics Canada Open Licence",
+                "file": "data_src/ontario_cd_poverty_census2021.csv",
+            },
+        ],
+        "notes_file": "data_src/SOURCES_income.md",
+    }
+    return {"nbhd": nbhd, "cd": cd, "meta": meta}
 
 
 def main():
@@ -78,13 +159,15 @@ def main():
         "sources": dict(source_tokens.most_common()),
     }
 
-    payload = {"sites": sites, "meta": meta}
+    poverty = load_poverty()
+    payload = {"sites": sites, "meta": meta, "poverty": poverty}
     text = "window.OURS_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
     OUT.write_text(text, encoding="utf-8")
     print("wrote %s (%d bytes, %d sites, skipped %d)" % (OUT, OUT.stat().st_size, len(sites), len(skipped)))
     print("by type:", dict(meta["counts_by_type"]))
     print("by region:", dict(meta["counts_by_region"]))
     print("approx:", meta["approx_n"])
+    print("poverty nbhd:", poverty["meta"]["n_nbhd"], "cd:", poverty["meta"]["n_cd"], "breaks:", poverty["meta"]["breaks"])
 
 
 if __name__ == "__main__":

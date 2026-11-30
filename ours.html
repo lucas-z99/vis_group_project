@@ -41,6 +41,22 @@ svg.q0map.dragging{cursor:grabbing}
 .q0-sw.hollow{background:#fff;border:2px solid #555}
 .q0-note{font-size:11px;color:var(--muted);white-space:nowrap}
 
+
+/* Q0 poverty choropleth (LIM-AT) and zoom-dependent approx marks. */
+.q0-stage.poverty-on path.q0-pov-0{fill:#f2f0f7;fill-opacity:.62}
+.q0-stage.poverty-on path.q0-pov-1{fill:#cbc9e2;fill-opacity:.62}
+.q0-stage.poverty-on path.q0-pov-2{fill:#9e9ac8;fill-opacity:.62}
+.q0-stage.poverty-on path.q0-pov-3{fill:#756bb1;fill-opacity:.65}
+.q0-stage.poverty-on path.q0-pov-4{fill:#54278f;fill-opacity:.68}
+.q0-stage.poverty-on.basemap-off path.q0-pov-0,.q0-stage.poverty-on.basemap-off path.q0-pov-1,.q0-stage.poverty-on.basemap-off path.q0-pov-2{fill-opacity:.88}
+.q0-stage.poverty-on.basemap-off path.q0-pov-3,.q0-stage.poverty-on.basemap-off path.q0-pov-4{fill-opacity:.9}
+.q0-povleg{position:absolute;left:8px;bottom:6px;z-index:2;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;padding:7px 9px 6px;font-size:11px;color:var(--ink);line-height:1.3;max-width:220px;pointer-events:none}
+.q0-povleg[hidden]{display:none}
+.q0-povleg strong{display:block;font-size:11px;margin:0 0 5px;font-weight:700}
+.q0-povleg .q0-povrow{display:flex;align-items:center;gap:6px;margin:2px 0}
+.q0-povleg i{display:inline-block;width:12px;height:12px;border-radius:2px;flex:0 0 auto;border:1px solid rgba(0,0,0,.15)}
+.q0-povleg .q0-note{display:block;white-space:normal;margin-top:5px;font-size:10px;line-height:1.35}
+svg.q0map.show-approx .q0-approx{fill:none;stroke:var(--c);stroke-width:1.6;r:5px}
 </style></head><body><nav><div class="wrap" id="nav"></div></nav><main class="wrap"><div class="filters"><label>Food category<select id="cat"></select></label><label>Scenario date<select id="day"></select></label><button class="small" id="reset">Reset filters</button><div class="filter-note">October 1–30, 2026 · Hypothetical operations, historical site coordinates. Filters carry across screens.</div></div><div id="screen"></div><div class="footer-nav"><button class="small" id="prev">← Previous</button><span class="caption" id="progress"></span><button class="small primary" id="next">Next →</button></div><div class="foot">LIS 9721 / CS 9639 · Information Visualization · Standalone T7 · Version 2 · Source workbook unchanged</div></main><div id="tip" class="tooltip"></div><script src="data.js"></script>
 <script src="geo.js"></script>
 <script src="ours_data.js"></script>
@@ -89,8 +105,10 @@ function q4(t){let offers=t.o.filter(o=>o.left>0&&(!state.offerDonor||o.donor===
 const course=[['Exploration','Locate and recognize sites; compare selected site attributes.','Coordinate + Token (Area as reference context)','Position encodes historical coordinates; shape and hue distinguish entity type; opacity indicates filtered activity.','Filtering, selecting, drilling; click and zoom/pan.','Spatial overview with linked details.'],['Diagnosis','Detect and compare spatial concentrations of remaining supply and need.','Coordinate + Cell + Spectrum; linked bars','Cell position encodes location; split cells encode two quantities using a shared fixed intensity scale. Paired bars share a kg scale within the selected view.','Filtering, selecting, comparing; click a cell, change layer.','Suppression and zoom/pan; linked detail.'],['Exploration / reasoning','Trace relationships and compare transfer quantities with remaining gaps.','Coordinate + Token + Link; optional Cell + Spectrum','Position, shape, link direction and width; user-controlled overlay combines grid and network.','Filtering, selecting, drilling, comparing and user-controlled blending; toggle the gap grid and select links.','Suppression via link limit; zoom/pan and linked detail.'],['Decision-making','Evaluate a possible additional trip against multiple constraints.','List + Coordinate + Track','Rows encode alternative matches; horizontal position and length encode time windows and trip duration.','Filtering, selecting, comparing, what-if examination; select offer and candidate.','Scrolling and linked detail; candidate time-window context.']];
 
 const GEO=window.GEO_DATA;
-const Q0={scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true,donor:false,receiver:false}};
+const Q0={scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true,donor:false,receiver:false}};
 const Q0_TILE_SIZE=256,Q0_TILE_MAXZ=16,Q0_TILE_MINZ=5;
+const Q0_PREFETCH_MAX=8,Q0_PREFETCH_IDLE=300;
+let q0TileGen=0,q0PrefetchTimer=null,q0PrefetchQueue=[],q0PrefetchInflight=0,q0PrefetchSeen=new Set(),q0FirstPrefetch=false,q0VisiblePending=0;
 const Q0_WORLD=(function(){
   const S=Q0_TILE_SIZE,maxLat=85.05112878;
   const X=lon=>(lon+180)/360*S;
@@ -124,6 +142,34 @@ function q0Path(geom){
   return '';
 }
 function q0Esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+
+const Q0_APPROX_Z=11;
+function q0ShowApproxHollow(){return Math.log2(Math.max(Q0.scale,1e-6))>=Q0_APPROX_Z}
+function q0Poverty(){return (window.OURS_DATA&&OURS_DATA.poverty)||{nbhd:{},cd:{},meta:{}}}
+function q0PovertyBin(pct){
+  if(pct==null||pct!==pct)return -1;
+  const breaks=(q0Poverty().meta&&q0Poverty().meta.breaks)||[9,11,13,16];
+  let i=0;while(i<breaks.length&&pct>=breaks[i])i++;
+  return i;
+}
+function q0FmtMoney(n){return n==null?'n/a':'$'+Math.round(n).toLocaleString('en-CA')}
+function q0FmtPct(n){return n==null?'n/a':(Math.round(n*10)/10).toFixed(1)+'%'}
+function q0PovertyTip(name,rec){
+  const bits=[name];
+  if(rec){
+    bits.push('Low income (LIM-AT): '+q0FmtPct(rec.lim_pct));
+    bits.push('Median household income (after tax, 2020): '+q0FmtMoney(rec.med_aftertax));
+    bits.push('Census 2021 · income year 2020 (CERB-boosted)');
+  }else bits.push('No low-income data');
+  return bits.join(' · ');
+}
+function q0PovertyLegend(){
+  const meta=q0Poverty().meta||{};
+  const colors=meta.colors||['#f2f0f7','#cbc9e2','#9e9ac8','#756bb1','#54278f'];
+  const labels=meta.labels||['< 9%','9–11%','11–13%','13–16%','≥ 16%'];
+  const rows=labels.map((lb,i)=>`<div class="q0-povrow"><i style="background:${colors[i]}"></i>${lb}</div>`).join('');
+  return `<strong>Low income % (LIM-AT)</strong>${rows}<span class="q0-note">Census 2021 · income year 2020 (CERB-boosted)</span>`;
+}
 function q0Counts(){
   const c={food_bank:0,meal_program:0,food_delivery:0,other_food_program:0,donor:D.donors.length,receiver:D.receivers.length};
   const ours=(window.OURS_DATA&&OURS_DATA.sites)||[];
@@ -137,14 +183,17 @@ function q0Legend(){
     const shape=t.shape==='diamond'?' diamond':'';
     return `<label><input type="checkbox" data-q0layer="${t.id}"${on}><i class="q0-sw${shape}" style="background:${t.color}"></i>${t.label} (${c[t.id]||0})</label>`;
   });
-  items.push(`<span class="q0-note"><i class="q0-sw hollow"></i>hollow = approx. town-centre geocode</span>`);
+  const hollow=q0ShowApproxHollow();
+  items.push(`<span class="q0-note q0-approx-note"${hollow?'':' hidden'}><i class="q0-sw hollow"></i>hollow = approx. town-centre geocode</span>`);
   items.push(`<span class="caption">Scroll to zoom · drag to pan</span>`);
   return items.join('');
 }
 function q0(t,a){
   const off=Q0.basemap?'':' basemap-off';
+  const pov=Q0.poverty?' poverty-on':'';
   const bm=Q0.basemap?' checked':'';
-  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
+  const povOn=Q0.poverty?' checked':'';
+  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><label class="q0-toggle"><input type="checkbox" id="q0poverty"${povOn}>Low income % (LIM-AT, 2021)</label><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-povleg" id="q0povleg"${Q0.poverty?'':' hidden'}>${q0PovertyLegend()}</div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
 }
 function q0TileZoom(){
   return Math.max(Q0_TILE_MINZ,Math.min(Q0_TILE_MAXZ,Math.round(Math.log2(Math.max(Q0.scale,1e-6)))));
@@ -154,49 +203,114 @@ function q0TileUrl(z,x,y,kind){
   const layer=kind==='ref'?'World_Light_Gray_Reference':'World_Light_Gray_Base';
   return `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${layer}/MapServer/tile/${z}/${y}/${x}`;
 }
+function q0EnsureTileGroups(root){
+  const NS='http://www.w3.org/2000/svg';
+  const ens=id=>{let g=$(id);if(!g){g=document.createElementNS(NS,'g');g.id=id}return g};
+  const heldBase=ens('q0tiles-held-base'),heldRef=ens('q0tiles-held-ref'),base=ens('q0tiles-base'),ref=ens('q0tiles-ref');
+  root.appendChild(heldBase);root.appendChild(heldRef);root.appendChild(base);root.appendChild(ref);
+  return {heldBase,heldRef,base,ref};
+}
+function q0TileRange(z,margin){
+  margin=margin||0;
+  const n=1<<z,size=Q0_WORLD.S/n;
+  const x0=(0-Q0.tx)/Q0.scale,y0=(0-Q0.ty)/Q0.scale,x1=(Q0.w-Q0.tx)/Q0.scale,y1=(Q0.h-Q0.ty)/Q0.scale;
+  const tx0=Math.max(0,Math.floor(x0/size)-margin),ty0=Math.max(0,Math.floor(y0/size)-margin);
+  const tx1=Math.min(n-1,Math.floor((x1-1e-12)/size)+margin),ty1=Math.min(n-1,Math.floor((y1-1e-12)/size)+margin);
+  const cells=[];
+  if(tx0<=tx1&&ty0<=ty1) for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++)cells.push([tx,ty]);
+  return {z,n,size,cells};
+}
+function q0MakeTile(z,tx,ty,size,kind,key){
+  const img=document.createElementNS('http://www.w3.org/2000/svg','image');
+  img.dataset.tile=key;
+  img.setAttribute('x',(tx*size).toFixed(8));
+  img.setAttribute('y',(ty*size).toFixed(8));
+  img.setAttribute('width',size.toFixed(8));
+  img.setAttribute('height',size.toFixed(8));
+  const url=q0TileUrl(z,tx,ty,kind);
+  q0PrefetchSeen.add(url);
+  img.setAttribute('href',url);
+  img.setAttribute('preserveAspectRatio','none');
+  img.setAttribute('pointer-events','none');
+  return img;
+}
+function q0ClearGroup(g){while(g.firstChild)g.removeChild(g.firstChild)}
+function q0HoldTiles(current,held){while(current.firstChild)held.appendChild(current.firstChild)}
 function q0UpdateTiles(){
   const root=$('q0tiles'); if(!root)return;
-  if(Q0.basemap===false){return}
-  let baseG=$('q0tiles-base'), refG=$('q0tiles-ref');
-  if(!baseG){baseG=document.createElementNS('http://www.w3.org/2000/svg','g');baseG.id='q0tiles-base';root.appendChild(baseG)}
-  if(!refG){refG=document.createElementNS('http://www.w3.org/2000/svg','g');refG.id='q0tiles-ref';root.appendChild(refG)}
-  const z=q0TileZoom(),n=1<<z,size=Q0_WORLD.S/n;
-  const x0=(0-Q0.tx)/Q0.scale,y0=(0-Q0.ty)/Q0.scale,x1=(Q0.w-Q0.tx)/Q0.scale,y1=(Q0.h-Q0.ty)/Q0.scale;
-  let tx0=Math.max(0,Math.floor(x0/size)),ty0=Math.max(0,Math.floor(y0/size));
-  let tx1=Math.min(n-1,Math.floor((x1-1e-12)/size)),ty1=Math.min(n-1,Math.floor((y1-1e-12)/size));
-  const needed=new Set(),want=[];
-  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const key=z+'/'+tx+'/'+ty;needed.add(key);want.push([tx,ty,key])}
-  const prefix=z+'/';
+  if(Q0.basemap===false){if(q0PrefetchTimer){clearTimeout(q0PrefetchTimer);q0PrefetchTimer=null}return}
+  if(!Q0.w||!Q0.h)return;
+  const gs=q0EnsureTileGroups(root);
+  const z=q0TileZoom(),range=q0TileRange(z,0);
+  const prev=root.dataset.z;
+  if(prev!==undefined&&prev!==String(z)){q0HoldTiles(gs.base,gs.heldBase);q0HoldTiles(gs.ref,gs.heldRef)}
+  root.dataset.z=String(z);
+  const gen=++q0TileGen;
+  const needed=new Set(range.cells.map(([tx,ty])=>z+'/'+tx+'/'+ty));
+  const holding=gs.heldBase.childNodes.length+gs.heldRef.childNodes.length;
+  let pending=0;
+  const maybeSwap=()=>{
+    if(gen!==q0TileGen)return;
+    if(pending>0)return;
+    q0ClearGroup(gs.heldBase);q0ClearGroup(gs.heldRef);
+    q0PrefetchPump();
+  };
   function sync(g,kind){
-    let pending=0;
-    const clearStale=()=>{if(pending>0)return;[...g.childNodes].forEach(el=>{if(el.dataset.stale)el.remove()})}
-    ;[...g.childNodes].forEach(el=>{
-      const k=el.dataset.tile;
-      if(!k)return;
-      if(k.startsWith(prefix)){if(!needed.has(k))el.remove()}
-      else el.dataset.stale='1';
-    });
-    const have=new Set([...g.childNodes].filter(el=>!el.dataset.stale).map(el=>el.dataset.tile));
-    for(const [tx,ty,key] of want){
+    [...g.childNodes].forEach(el=>{if(!needed.has(el.dataset.tile))el.remove()});
+    const have=new Set([...g.childNodes].map(el=>el.dataset.tile));
+    for(const [tx,ty] of range.cells){
+      const key=z+'/'+tx+'/'+ty;
       if(have.has(key))continue;
-      const img=document.createElementNS('http://www.w3.org/2000/svg','image');
-      img.dataset.tile=key;
-      img.setAttribute('x',(tx*size).toFixed(8));
-      img.setAttribute('y',(ty*size).toFixed(8));
-      img.setAttribute('width',size.toFixed(8));
-      img.setAttribute('height',size.toFixed(8));
-      img.setAttribute('href',q0TileUrl(z,tx,ty,kind));
-      img.setAttribute('preserveAspectRatio','none');
-      img.setAttribute('pointer-events','none');
-      pending++;
-      img.addEventListener('load',()=>{pending--;clearStale()},{once:true});
-      img.addEventListener('error',()=>{pending--;clearStale()},{once:true});
+      const img=q0MakeTile(z,tx,ty,range.size,kind,key);
+      if(holding)img.style.opacity='0';
+      pending++;q0VisiblePending++;
+      const done=()=>{img.style.opacity='1';img.dataset.ready='1';pending--;q0VisiblePending=Math.max(0,q0VisiblePending-1);maybeSwap()};
+      img.addEventListener('load',done,{once:true});
+      img.addEventListener('error',done,{once:true});
       g.appendChild(img);
     }
-    if(!pending)clearStale();
   }
-  sync(baseG,'base');
-  sync(refG,'ref');
+  sync(gs.base,'base');
+  sync(gs.ref,'ref');
+  if(!pending)maybeSwap();
+  q0SchedulePrefetch();
+  if(!q0FirstPrefetch){q0FirstPrefetch=true;q0PrefetchZoom(z+1,0)}
+}
+function q0SchedulePrefetch(){
+  if(q0PrefetchTimer)clearTimeout(q0PrefetchTimer);
+  q0PrefetchTimer=setTimeout(q0PrefetchIdle,Q0_PREFETCH_IDLE);
+}
+function q0PrefetchIdle(){
+  if(Q0.basemap===false||!Q0.w)return;
+  const z=q0TileZoom();
+  q0PrefetchZoom(z,1);
+  if(z+1<=Q0_TILE_MAXZ)q0PrefetchZoom(z+1,0);
+  if(z-1>=Q0_TILE_MINZ)q0PrefetchZoom(z-1,0);
+}
+function q0PrefetchZoom(z,margin){
+  if(z<Q0_TILE_MINZ||z>Q0_TILE_MAXZ||!Q0.w)return;
+  const range=q0TileRange(z,margin);
+  for(const [tx,ty] of range.cells){
+    q0EnqueuePrefetch(q0TileUrl(z,tx,ty,'base'));
+    q0EnqueuePrefetch(q0TileUrl(z,tx,ty,'ref'));
+  }
+  q0PrefetchPump();
+}
+function q0EnqueuePrefetch(url){
+  if(q0PrefetchSeen.has(url))return;
+  q0PrefetchSeen.add(url);
+  q0PrefetchQueue.push(url);
+}
+function q0PrefetchPump(){
+  if(q0VisiblePending>0)return;
+  while(q0PrefetchInflight<Q0_PREFETCH_MAX&&q0PrefetchQueue.length){
+    const url=q0PrefetchQueue.shift();
+    q0PrefetchInflight++;
+    const im=new Image();
+    const done=()=>{q0PrefetchInflight--;q0PrefetchPump()};
+    im.onload=done;im.onerror=done;
+    im.src=url;
+  }
 }
 function q0Apply(scaleChanged){
   let g=$('q0cam'); if(!g)return;
@@ -205,6 +319,7 @@ function q0Apply(scaleChanged){
     let inv=(1/Q0.scale).toFixed(5);
     $('q0map').querySelectorAll('[data-q0pt]').forEach(el=>el.setAttribute('transform',el.getAttribute('data-base')+' scale('+inv+')'));
   }
+  q0SyncApprox();
   q0UpdateTiles();
 }
 function q0Focus(lon,lat,z){
@@ -258,7 +373,7 @@ function q0Mark(type,approx){
   if(type==='receiver') return `<path d="M0 -6L6 0L0 6L-6 0Z" fill="#bc582d" stroke="#fff" stroke-width="1.2"/>`;
   const t=Q0_TYPES.find(x=>x.id===type);
   const c=t?t.color:'#555';
-  if(approx) return `<circle r="5" fill="none" stroke="${c}" stroke-width="1.6"/>`;
+  if(approx) return `<circle class="q0-approx" style="--c:${c}" r="3.5" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
   return `<circle r="3.5" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
 }
 function q0Tip(s){
@@ -267,6 +382,7 @@ function q0Tip(s){
   }
   const bits=[s.name,q0TypeLabel(s.type)];
   if(s.address) bits.push(s.address);
+  if(s.approx) bits.push('approximate location');
   if(s.region) bits.push(s.region);
   if(s.source) bits.push(s.source);
   return bits.join(' · ');
@@ -279,6 +395,25 @@ function q0Point(s,type){
 function q0LayerGroup(type,list){
   const hidden=Q0.layers[type]===false?' display="none"':'';
   return `<g data-layer="${type}"${hidden}>${list.map(s=>q0Point(s,type)).join('')}</g>`;
+}
+
+function q0SyncApprox(){
+  const hollow=q0ShowApproxHollow();
+  const svg=$('q0map');
+  if(svg) svg.classList.toggle('show-approx',hollow);
+  document.querySelectorAll('.q0-approx-note').forEach(el=>{el.hidden=!hollow});
+}
+function q0SyncPoverty(){
+  const stage=$('q0stage'),svg=$('q0map');
+  if(stage) stage.classList.toggle('poverty-on',!!Q0.poverty);
+  const leg=$('q0povleg');
+  if(leg) leg.hidden=!Q0.poverty;
+  if(svg){
+    const on=!!Q0.poverty;
+    svg.querySelectorAll('[data-tip-pov]').forEach(el=>{
+      el.setAttribute('data-tip',on?(el.getAttribute('data-tip-pov')||''):(el.getAttribute('data-tip-base')||''));
+    });
+  }
 }
 function q0SyncLayers(){
   const svg=$('q0map'); if(!svg)return;
@@ -298,8 +433,21 @@ function q0Draw(){
   svg.setAttribute('viewBox','0 0 '+w+' '+h);
   svg.setAttribute('width',w);
   svg.setAttribute('height',h);
-  let cds=(GEO.ontario.features||[]).map(f=>`<path class="q0-land" data-tip="${q0Esc(f.properties.CDNAME)}" d="${q0Path(f.geometry)}"/>`).join('');
-  let nhs=(GEO.neighbourhoods.features||[]).map(f=>`<path class="q0-nh" data-tip="${q0Esc(f.properties.AREA_NAME)}" d="${q0Path(f.geometry)}"/>`).join('');
+  const povData=q0Poverty(),torCd=(povData.meta&&povData.meta.toronto_cduid)||'3520';
+  const povCls=bin=>bin>=0?' q0-pov q0-pov-'+bin:'';
+  let cds=(GEO.ontario.features||[]).map(f=>{
+    const id=String(f.properties.CDUID),rec=povData.cd&&povData.cd[id],isTor=id===String(torCd);
+    const bin=(!isTor&&rec)?q0PovertyBin(rec.lim_pct):-1;
+    const base=f.properties.CDNAME,tip=q0PovertyTip(base,rec);
+    return `<path class="q0-land${povCls(bin)}" data-tip-base="${q0Esc(base)}" data-tip-pov="${q0Esc(tip)}" data-tip="${q0Esc(Q0.poverty?tip:base)}" d="${q0Path(f.geometry)}"/>`;
+  }).join('');
+  let nhs=(GEO.neighbourhoods.features||[]).map(f=>{
+    const code=String(f.properties.AREA_SHORT_CODE);
+    const rec=povData.nbhd&&(povData.nbhd[code]||povData.nbhd[code.padStart(3,'0')]);
+    const bin=rec?q0PovertyBin(rec.lim_pct):-1;
+    const base=f.properties.AREA_NAME,tip=q0PovertyTip(base,rec);
+    return `<path class="q0-nh${povCls(bin)}" data-tip-base="${q0Esc(base)}" data-tip-pov="${q0Esc(tip)}" data-tip="${q0Esc(Q0.poverty?tip:base)}" d="${q0Path(f.geometry)}"/>`;
+  }).join('');
   let gta=(GEO.ontario.features||[]).filter(f=>Q0_GTA_IDS[f.properties.CDUID]).map(f=>`<path class="q0-gta" data-tip="${q0Esc(f.properties.CDNAME)}" d="${q0Path(f.geometry)}"/>`).join('');
   let city=`<path class="q0-city" d="${q0Path(GEO.toronto.geometry)}"/>`;
   const ours=(window.OURS_DATA&&OURS_DATA.sites)||[];
@@ -307,7 +455,10 @@ function q0Draw(){
   for(const s of ours){ (byType[s.type]||(byType[s.type]=[])).push(s) }
   const programLayers=Q0_TYPES.filter(t=>t.kind==='program').map(t=>q0LayerGroup(t.id,byType[t.id]||[])).join('');
   const protoLayers=q0LayerGroup('donor',D.donors)+q0LayerGroup('receiver',D.receivers);
+  const tilesKeep=$('q0tiles');
+  if(tilesKeep&&tilesKeep.parentNode)tilesKeep.parentNode.removeChild(tilesKeep);
   svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g>${cds}${nhs}${gta}${city}<g id="q0pts">${programLayers}${protoLayers}</g></g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
+  if(tilesKeep){const stub=$('q0tiles'),cam=$('q0cam');if(stub&&cam)cam.replaceChild(tilesKeep,stub)}
   if(keep && prevW){
     let cx=prevW/2,cy=prevH/2,wx=(cx-prevTx)/prevScale,wy=(cy-prevTy)/prevScale;
     Q0.scale=prevScale*Math.min(w/prevW,h/prevH);
@@ -317,6 +468,7 @@ function q0Draw(){
     q0FitTo('gta');
     Q0.ready=true;
   }
+  q0SyncPoverty();
   q0Apply();
 }
 function bindQ0Map(){
@@ -362,6 +514,9 @@ function bindQ0Map(){
       Q0.basemap=t.checked;
       stage.classList.toggle('basemap-off',!Q0.basemap);
       q0UpdateTiles();
+    }else if(t&&t.id==='q0poverty'){
+      Q0.poverty=t.checked;
+      q0SyncPoverty();
     }else if(t&&t.dataset&&t.dataset.q0layer){
       Q0.layers[t.dataset.q0layer]=t.checked;
       q0SyncLayers();

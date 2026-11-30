@@ -831,17 +831,25 @@ function q0TankPaint(){
   g.innerHTML=`<defs>${hatch}${clips}</defs>${body}`;
   q0TankSelLabel();
 }
+function q0TankMapLabel(id,kind){
+  const info=id&&q0TankInfo(id),p=id&&q0RidingPath(id);
+  if(!info||info.kind!=='ok'||!p)return '';
+  let bb;try{bb=p.getBBox()}catch(_e){return ''}
+  const inv=1/Math.max(Q0.scale,1e-9),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
+  const pct=q0TankParts(info.ratio).pct+'%',fill=q0TankPctFill(info.ratio,true);
+  const attr=kind==='hov'?'data-tank-hov-pct':'data-tank-sel-pct';
+  return `<g pointer-events="none" transform="translate(${cx} ${cy}) scale(${inv.toFixed(5)})">`+
+    `<text ${attr}="${q0Esc(pct)}" text-anchor="middle" dy=".35em" font-size="16" font-weight="800" fill="${fill}" stroke="#fff" stroke-width="3.8" paint-order="stroke">${q0Esc(pct)}</text>`+
+    `</g>`;
+}
 function q0TankSelLabel(){
   const g=$('q0tanksel');if(!g)return;
   if(Q0.zone!=='tank'){g.innerHTML='';return}
-  const id=q0RidingSel,info=id&&q0TankInfo(id),p=id&&q0RidingPath(id);
-  if(!info||info.kind!=='ok'||!p){g.innerHTML='';return}
-  let bb;try{bb=p.getBBox()}catch(_e){g.innerHTML='';return}
-  const inv=1/Math.max(Q0.scale,1e-9),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
-  const pct=q0TankParts(info.ratio).pct+'%',fill=q0TankPctFill(info.ratio,true);
-  g.innerHTML=`<g pointer-events="none" transform="translate(${cx} ${cy}) scale(${inv.toFixed(5)})">`+
-    `<text data-tank-sel-pct="${q0Esc(pct)}" text-anchor="middle" dy=".35em" font-size="16" font-weight="800" fill="${fill}" stroke="#fff" stroke-width="3.8" paint-order="stroke">${q0Esc(pct)}</text>`+
-    `</g>`;
+  const sel=q0RidingSel,hov=q0RidingActive;
+  let html='';
+  if(sel)html+=q0TankMapLabel(sel,'sel');
+  if(hov&&hov!==sel)html+=q0TankMapLabel(hov,'hov');
+  g.innerHTML=html;
 }
 function q0RidingFill(p){
   if(Q0.zone==='tank')return 'none';
@@ -972,15 +980,17 @@ function q0RidingPath(id){return document.querySelector(`#q0ridings [data-ed="${
 function q0RidingShow(id){
   if(q0RidingTimer){clearTimeout(q0RidingTimer);q0RidingTimer=null}
   q0RidingSetCmp(id);
-  if(q0RidingActive===id)return;
+  if(q0RidingActive===id){q0TankSelLabel();return}
   const hv=$('q0rdhov'),p=q0RidingPath(id);if(!hv||!p)return;
   hv.setAttribute('d',p.getAttribute('d'));hv.removeAttribute('display');q0RidingActive=id;
   q0RidingHovCls();
+  q0TankSelLabel();
 }
 function q0RidingHide(){
   if(q0RidingTimer){clearTimeout(q0RidingTimer);q0RidingTimer=null}
   q0RidingActive=null;q0RidingSetCmp(null);
   const hv=$('q0rdhov');if(hv)hv.setAttribute('display','none');
+  q0TankSelLabel();
 }
 function q0RidingPointer(target,sx,sy){
   const p=q0IsRd()&&target&&target.closest?target.closest('#q0zone-ridings #q0ridings [data-ed]'):null;

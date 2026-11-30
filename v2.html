@@ -28,7 +28,7 @@ svg.q0map.dragging{cursor:grabbing}
 .q0-stage.basemap-off .q0-csd{fill:#ececec;stroke:#9a9a9a}
 .q0-stage.basemap-off .q0-nh{fill:#f4f4f4;stroke:#b3b3b3}
 .q0-stage.basemap-off #q0tiles,.q0-stage.basemap-off .q0-attrib{display:none}
-.q0-attrib{position:absolute;right:8px;bottom:6px;z-index:2;font-size:10px;line-height:1.3;color:#334;background:rgba(255,255,255,.75);padding:2px 7px;border-radius:3px;max-width:min(280px,32%);text-align:right}
+.q0-attrib{position:absolute;left:8px;bottom:6px;z-index:2;font-size:10px;line-height:1.3;color:#334;background:rgba(255,255,255,.75);padding:2px 7px;border-radius:3px;max-width:min(280px,32%);text-align:left}
 .q0-attrib a{color:#223;text-decoration:none}
 .q0-attrib a:hover{text-decoration:underline}
 #q0tiles image{pointer-events:none;image-rendering:auto}
@@ -109,7 +109,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-stage.demand-on .q0-gta{stroke:rgba(30,40,40,.3);stroke-width:1}
 .q0-stage.demand-on .q0-city{stroke:rgba(30,40,40,.38);stroke-width:1.1}
 .q0-stage.demand-on .q0-land{stroke-opacity:.6}
-.q0-rpanel{position:absolute;left:7px;top:34px;bottom:250px;zoom:1.4;overflow:auto;overscroll-behavior:contain;z-index:5;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:8px;padding:10px 8px 11px 14px;scrollbar-gutter:stable;scrollbar-width:thin;font-size:11px;line-height:1.4;color:var(--ink);width:290px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.q0-rpanel{position:absolute;left:7px;top:6px;bottom:8px;zoom:1.4;overflow:auto;overscroll-behavior:contain;z-index:5;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:8px;padding:10px 8px 11px 14px;scrollbar-gutter:stable;scrollbar-width:thin;font-size:11px;line-height:1.4;color:var(--ink);width:290px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .q0-rpanel[hidden]{display:none}
 .q0-rclose{float:right;border:0;background:none;font-size:16px;line-height:1;color:#777;cursor:pointer;padding:0 0 0 6px}
 #q0rdhov{fill:none;stroke:#333;stroke-width:1.4;stroke-opacity:.7;vector-effect:non-scaling-stroke;pointer-events:none}
@@ -134,10 +134,10 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-rpanel .q0-dlt.off{visibility:hidden}
 .q0-rpanel .q0-rbar .q0-dpt{width:36px;flex:none;text-align:right;font-weight:600;color:#555}
 .q0-rpanel .q0-rleg{font-weight:400;min-width:0;flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis}.q0-rpanel .q0-rleg.off{visibility:hidden}.q0-rpanel .q0-rleg i{font-style:normal;color:#888}
-/* left dock: colour legend bottom-left; size legend stacks above it; reach/dots sits left of the gradient. zoom 1.4 like before. */
-.q0-dock{position:absolute;left:6px;bottom:6px;z-index:4;zoom:1.4;pointer-events:none}
+/* right dock: colour legend bottom-right; size legend stacks above it; reach/dots sits left of the gradient. zoom 1.4 like before. */
+.q0-dock{position:absolute;right:6px;bottom:6px;z-index:4;zoom:1.4;pointer-events:none}
 .q0-dock-row{display:flex;flex-direction:row;align-items:flex-end;gap:6px}
-.q0-dock-col{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.q0-dock-col{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .q0-delivsw{position:static;display:flex;background:#fff;border:1px solid var(--line);border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.18);overflow:hidden;pointer-events:auto;flex:0 0 auto}
 .q0-delivsw[hidden]{display:none}
 .q0-delivsw button{border:0;background:#fff;color:var(--ink);font:600 13px/1 inherit;padding:7px 12px;cursor:pointer;border-radius:0;margin:0}
@@ -153,8 +153,8 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-upin.done{opacity:.35;pointer-events:none}
 .q0-uroute{fill:none;stroke:#111;stroke-width:3;stroke-dasharray:7 5;vector-effect:non-scaling-stroke;pointer-events:none}
 .q0-ufloat{position:absolute;z-index:4}
-/* Uber cards/status live in a bottom-right dock (1.4x like the left legends) */
-.q0-udock{position:absolute;right:8px;bottom:28px;top:auto;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;zoom:1.4;pointer-events:none;width:300px;max-width:calc(100% - 270px);height:auto;overflow:visible}
+/* Uber cards/status live in a bottom-left dock (1.4x like the right legends) */
+.q0-udock{position:absolute;left:8px;bottom:28px;top:auto;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:6px;zoom:1.4;pointer-events:none;width:300px;max-width:calc(100% - 310px);height:auto;overflow:visible}
 .q0-udock .q0-ufloat{position:relative !important;left:auto;right:auto;top:auto;bottom:auto;margin:0;max-width:100%;flex:0 0 auto}
 .q0-udock .q0-upanel{flex:0 1 auto;min-height:0;overflow:auto;width:100%}
 .q0-udock .q0-unear,.q0-udock .q0-upanel,.q0-udock .q0-uroad{pointer-events:auto}
@@ -202,7 +202,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uboard b{display:block;font-size:11px;margin-bottom:3px}
 .q0-uboard div{display:flex;justify-content:space-between}
 .q0-uboard .you{font-weight:800;color:#2e7d32}
-.q0-utoast{right:8px;top:8px;width:max-content;background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;pointer-events:none}
+.q0-utoast{left:8px;right:auto;top:8px;width:max-content;background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;pointer-events:none}
 .q0-umodal{inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:6}
 .q0-umodal .q0-ucard{width:300px;text-align:center}
 .q0-uthumb{width:200px;height:130px;margin:10px auto;border-radius:6px;background:repeating-linear-gradient(45deg,#ddd 0 10px,#eee 10px 20px);display:flex;align-items:center;justify-content:center;color:#666;font-size:12px}
@@ -223,7 +223,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-dlsw i{width:10px;height:10px;border-radius:2px;flex:0 0 auto;border:0}
 .q0-dlticks span:only-child{margin-left:auto}
 /* gear menu + sources */
-.q0-gear{position:absolute;top:7px;left:7px;z-index:6;zoom:1.4}
+.q0-gear{position:absolute;top:7px;right:7px;z-index:6;zoom:1.4;display:flex;flex-direction:column;align-items:flex-end}
 .q0-gearbtn{width:26px;height:26px;border-radius:7px;border:0;background:rgba(28,32,36,.82);color:#fff;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .q0-gearmenu{display:flex;flex-direction:column;gap:4px;margin-top:4px}
 .q0-gearmenu[hidden]{display:none}
@@ -756,9 +756,7 @@ function q0RidingSync(){
   if(panel){
     const cmp=q0RidingCmp||'';
     if(panel.dataset.ed!==id||panel.dataset.cmp!==cmp){const _st=panel.dataset.ed===id?panel.scrollTop:0;panel.innerHTML=`<button type="button" class="q0-rclose" data-rclose="1" aria-label="Close">×</button>`+q0RidingPanelHtml(id,cmp);panel.dataset.ed=id;panel.dataset.cmp=cmp;panel.scrollTop=_st}
-    panel.hidden=false;
-    const leg=$('q0povleg'),legH=leg&&!leg.hidden?leg.getBoundingClientRect().height:0;
-    panel.style.maxHeight=Math.max(160,Q0.h-legH-34*1.4-20)/1.4+'px';
+    panel.hidden=false;panel.style.maxHeight='';
   }
 }
 function q0RidingHovCls(){

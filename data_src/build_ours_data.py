@@ -15,6 +15,23 @@ CSD_SRC = HERE / "ontario_csd_poverty_census2021.csv"
 OUT = ROOT / "ours_data.js"
 
 TYPE_ORDER = ("food_bank", "meal_program", "food_delivery", "other_food_program")
+
+# Hand-checked type fixes (id -> type), applied on top of food_programs.csv.
+# These 5 were "other_food_program" only because a Peel "Multi Service Program" /
+# "Emergency Donation Centre" record outranked 211's "Food Banks" listing in the merge;
+# each has a Peel food-bank flag (most also a 211 Food Banks entry) (see prototype-shots/other_reclass_proposal.csv).
+TYPE_OVERRIDES = {
+    "fp329": "food_bank",  # Caledon Community Services - The Exchange
+    "fp349": "food_bank",  # Eden Food for Change-1
+    "fp368": "food_bank",  # ICNA Relief Canada. Muslim Family Services
+    "fp406": "food_bank",  # Seva Food Bank
+    "fp431": "food_bank",  # The Mississauga Food Bank
+    # Pantry + meals at the same site (Peel food bank flag plus soup kitchen/breakfast): counted as food banks.
+    "fp284": "food_bank",  # Knights Table
+    "fp350": "food_bank",  # Eden Food for Change-2
+    "fp397": "food_bank",  # Sai Dham Food Bank
+    "fp430": "food_bank",  # The Compass
+}
 REGION_ORDER = ("Toronto", "Peel", "York", "Durham", "Halton", "Other Ontario")
 
 # ColorBrewer Purples, lowest band only slightly darker than #f2f0f7 so it
@@ -544,6 +561,7 @@ def main():
 
     sites = []
     skipped = []
+    _csv_type = {}
     _reach_rng = random.Random(REACH_SEED)
     source_tokens = Counter()
     for row in rows:
@@ -563,7 +581,7 @@ def main():
         sites.append({
             "id": "fp" + str(row["id"]),
             "name": (row.get("name") or "").strip(),
-            "type": (row.get("type") or "").strip(),
+            "type": TYPE_OVERRIDES.get("fp" + str(row["id"]), (row.get("type") or "").strip()),
             "lat": float(lat),
             "lon": float(lon),
             "region": (row.get("region") or "").strip(),
@@ -571,6 +589,7 @@ def main():
             "source": sources,
             "approx": (row.get("geocode") or "") == "town_centroid",
         })
+        _csv_type[sites[-1]["id"]] = (row.get("type") or "").strip()
         if sites[-1]["type"] == "food_delivery":
             # No published service areas: a randomised guess per site ("guess ranged").
             _mu, _sd = REACH_GUESS.get(sites[-1]["region"], REACH_GUESS["_other"])
@@ -613,7 +632,9 @@ def main():
     poverty = load_poverty()
     donors = load_donors()
     demand = load_demand()
-    uber = load_uber(sites)
+    # UberCharity is an illustrative random sample: draw it from the CSV types (pre-override)
+    # so TYPE_OVERRIDES don't reshuffle the sample requests.
+    uber = load_uber([dict(_s, type=_csv_type[_s["id"]]) for _s in sites])
     payload = {"sites": sites, "meta": meta, "poverty": poverty, "donors": donors, "demand": demand, "uber": uber}
     for _u in uber["requests"]:
         print("uber:", _u["id"], _u["pickup"]["name"][:30], "->", _u["dropoff"]["name"][:30], _u["item"], _u["amount_kg"], _u["tags"], _u["expires_in_min"], _u["distance_km"], _u["karma"])

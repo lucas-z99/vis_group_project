@@ -35,7 +35,8 @@ TYPE_OVERRIDES = {
 
 # Sites removed from the map (hand-checked, see prototype-shots/other_remaining.csv):
 # 34 "other" points that duplicate an existing food bank / meal point (same name or same building),
-# plus 3 non-food-access stragglers (fp906 garden drop-off, fp1661 mobile market, fp1676 HIV nutrition support).
+# plus 3 non-food-access stragglers (fp906 garden drop-off, fp1661 mobile market, fp1676 HIV nutrition support),
+# plus 22 FBYR social-housing pantries (residents only, Open_to_Public=No).
 SITE_DROPS = {
     "fp297",
     "fp472",
@@ -74,6 +75,29 @@ SITE_DROPS = {
     "fp1556",
     "fp1661",
     "fp1676",
+    # FBYR social-housing pantries, residents only
+    "fp1541",  # Charles Darrow Housing Co-operative Inc.
+    "fp1555",  # Royal Oak Court Manor
+    "fp1560",  # Northview Court 1 Housing
+    "fp1570",  # Keswick Community Homes Co-operative Housing
+    "fp1572",  # Lakeside Residences Housing
+    "fp1573",  # Jackson's Point Co-operative Housing
+    "fp1591",  # Hagerman's Corners Housing
+    "fp1600",  # William Lyon Mackenzie Co-operative Housing
+    "fp1599",  # Crown Heights Co-op Housing
+    "fp1601",  # Alison Court Housing
+    "fp1603",  # Bogart Creek Co-op Housing
+    "fp1604",  # Carpenters Local 27 Housing Co-operative
+    "fp1610",  # Hamilton Place Housing
+    "fp1611",  # Heritage East Housing
+    "fp1619",  # Mulock Village Housing
+    "fp1621",  # Newmarket Co-operative Housing
+    "fp1637",  # Crescent Village Housing
+    "fp1638",  # Genesis Place Housing
+    "fp1640",  # Landsberg/Lewis Co-op Housing
+    "fp1644",  # Spring Brook Gardens Co-op Housing
+    "fp1674",  # Eamon Park Co-op Housing
+    "fp1675",  # Legion 414 Village Housing
 }
 REGION_ORDER = ("Toronto", "Peel", "York", "Durham", "Halton", "Other Ontario")
 
@@ -677,7 +701,7 @@ def main():
         "counts_by_type": type_counts,
         "counts_by_region": region_counts,
         "approx_n": sum(1 for s in sites if s["approx"]),
-        "dropped": "%d hand-checked site(s) removed via SITE_DROPS (duplicates / non-food-access)" % len(dropped),
+        "dropped": "%d hand-checked site(s) removed via SITE_DROPS (duplicates / non-food-access / residents-only co-op pantries)" % len(dropped),
         "reach": ("food_delivery only: reach_km is a guess (reach_src=guess_ranged), normal(8, 2) km in Toronto, "
                   "normal(15, 4) km elsewhere, clamped %g-%g km, random seed %d; no published service areas"
                   % (REACH_MIN_KM, REACH_MAX_KM, REACH_SEED)),

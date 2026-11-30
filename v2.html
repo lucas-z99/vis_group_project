@@ -1045,7 +1045,7 @@ function q0Sources(){
   const _l=(t,u)=>u&&/^https?:/.test(u)?`<a href="${q0Esc(u)}" target="_blank" rel="noopener noreferrer">${q0Esc(t)}</a>`:q0Esc(t);
   const donors=q0Donors().map(_d=>({t:_d.name,u:_d.url}));
   return [
-    {name:'Food program locations (food banks, meal programs, delivery, other)',what:'Q0 site dots; compiled list of 1,250 sites',links:[
+    {name:'Food program locations (food banks, meal programs, delivery, other)',what:'Q0 site dots; compiled list of 1,250 sites. Not shown: 22 York Region housing co-op pantries stocked by the Food Bank of York Region (residents only, not open to the public)',links:[
       {t:'Toronto Open Data',u:'https://open.toronto.ca/'},{t:'211 Central (2020)',u:'https://211central.ca/'},{t:'Feed Ontario members',u:'https://feedontario.ca/'},
       {t:'York Region Food Network',u:'https://www.yrfn.ca/'},{t:'Daily Bread',u:'https://www.dailybread.ca/'},{t:'OpenStreetMap',u:'https://www.openstreetmap.org/copyright'},
       {t:'Peel Open Data',u:'https://data.peelregion.ca/'},{t:'Niagara Open Data',u:'https://niagaraopendata.ca/'},{t:'Ottawa Open Data',u:'https://open.ottawa.ca/'},

@@ -783,7 +783,9 @@ function q0TankLegend(){
     `<span class="q0-note">clients = unique people at a food bank over the year; need = modelled point-in-time count below 50% of LIM-AT</span>`;
 }
 function q0TankPanelHtml(id,cid){
-  return `<div class="q0-rest"><div class="q0-tankblock">${q0TankLineHtml(q0TankInfo(id))}</div></div>`;
+  /* Preview the hovered riding in the ratio block; fall back to the selection. */
+  const view=(cid&&cid!==id)?cid:id;
+  return `<div class="q0-rest"><div class="q0-tankblock">${q0TankLineHtml(q0TankInfo(view))}</div></div>`;
 }
 function q0TankPaint(){
   const g=$('q0tanks');if(!g)return;

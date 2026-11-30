@@ -521,6 +521,8 @@ def load_uber(sites):
         item, kgr, tags, exr = rng.choice([_x for _x in UBER_ITEMS if _x[0] in UBER_BY_TYPE[pick['type']]])
         kg = rng.randint(*kgr)
         tags = list(tags) + (["Heavy"] if kg >= 40 else [])
+        if "meat" in item.lower(): tags.append("Meat")
+        if item.startswith(("Bread", "Fresh produce", "Dairy")): tags.append("Fragile")
         exp = rng.randint(*exr)
         size = "sedan" if kg < 25 else ("SUV" if kg < 60 else "van")
         karma = int(round(5 + dist * .8 + kg / 10 + (5 if exp < 120 else 0)))

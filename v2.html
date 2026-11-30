@@ -157,11 +157,11 @@ svg.q0map.over-ball{cursor:pointer}
 #q0rdhov.cmp{stroke:#e8890c;stroke-width:2.2;stroke-opacity:1;stroke-dasharray:5 3}
 .q0-rpanel b{display:block;font-size:13.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q0-rpanel .q0-rvs{height:15px;line-height:15px;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.q0-rpanel .q0-rvs span{color:var(--ink);font-weight:700}
-.q0-rpanel .q0-rk{display:grid;grid-template-columns:82px 90px 1fr;column-gap:6px;margin:8px 0 4px}
+.q0-rpanel .q0-rk{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:4px;margin:8px 0 4px}
 .q0-rpanel .q0-rk div{min-width:0}
-.q0-rpanel .q0-rk .q0-rn{display:flex;align-items:baseline;gap:4px;height:19px;line-height:19px;white-space:nowrap;overflow:hidden}
-.q0-rpanel .q0-rk strong{font-size:13.5px;flex:none;min-width:4.6em;font-variant-numeric:tabular-nums}
-.q0-rpanel .q0-rk .q0-dlt{font-size:9.5px;min-width:3.4em;font-variant-numeric:tabular-nums}
+.q0-rpanel .q0-rk .q0-rn{display:flex;align-items:baseline;gap:2px;height:19px;line-height:19px;white-space:nowrap;overflow:hidden}
+.q0-rpanel .q0-rk strong{font-size:13.5px;flex:none;min-width:0;font-variant-numeric:tabular-nums}
+.q0-rpanel .q0-rk .q0-dlt{font-size:9.5px;flex:none;width:38px;min-width:38px;font-variant-numeric:tabular-nums}
 .q0-rpanel .q0-rk span{display:block;color:var(--muted);font-size:10px;line-height:13px}
 .q0-rpanel .q0-rsec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:9px;margin-bottom:2px;height:14px;line-height:14px;font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap}
 .q0-rpanel .q0-rbar{display:flex;align-items:center;gap:6px;font-size:11px;height:19px}
@@ -382,6 +382,7 @@ function q0PovertyBin(pct){
 }
 function q0FmtMoney(n){return n==null?'n/a':'$'+Math.round(n).toLocaleString('en-CA')}
 function q0FmtPct(n){return n==null?'n/a':(Math.round(n*10)/10).toFixed(1)+'%'}
+function q0FmtK(v){return (v==null||!isFinite(v))?'n/a':(Math.round(v/100)/10).toFixed(1)+'k'}
 const Q0_CSD_TYPES={C:'City',CV:'City',CY:'City',IRI:'Indian reserve',M:'Municipality',MU:'Municipality',NO:'Unorganized','S-É':'Indian settlement',T:'Town',TP:'Township',TV:'Town',VL:'Village'};
 function q0UnitName(name,rec){
   const typ=(rec&&(rec.type_label||Q0_CSD_TYPES[rec.type]||rec.type))||'';
@@ -877,10 +878,10 @@ function q0NeedPanelHtml(id,cid){
   if(!e)return `<div class="q0-rest">No estimate</div>`;
   const c=cid&&cid!==id?(q0Est().ridings||{})[cid]:null;
   const sg=_d=>_d>0?'+':_d<0?'−':'±';
-  const dl=(a,b,dec,neu)=>{if(!c||a==null||b==null)return `<em class="q0-dlt off">+0</em>`;const _d=b-a;return `<em class="q0-dlt ${neu?'':_d>0?'up':_d<0?'dn':''}">${sg(_d)}${dec?Math.abs(_d).toFixed(dec):Math.round(Math.abs(_d)).toLocaleString('en-CA')}</em>`};
+  const dl=(a,b,dec,neu)=>{if(!c||a==null||b==null)return `<em class="q0-dlt off">+0</em>`;const _d=b-a;return `<em class="q0-dlt ${neu?'':_d>0?'up':_d<0?'dn':''}">${sg(_d)}${dec?Math.abs(_d).toFixed(dec):q0FmtK(Math.abs(_d))}</em>`};
   const k=(txt,lab,d)=>`<div><div class="q0-rn"><strong>${txt}</strong>${d}</div><span>${lab}</span></div>`;
   const ratio=e.est_ratio!=null?e.est_ratio.toFixed(1)+'×':'n/a';
-  return `<div class="q0-rest"><div class="q0-rk">${k(e.est_n.toLocaleString('en-CA'),'est. deep poverty',dl(e.est_n,c&&c.est_n,0))}${k(e.est_per1k,'est. per 1,000',dl(e.est_per1k,c&&c.est_per1k,1))}${k(ratio,'clients ÷ est.',dl(e.est_ratio,c&&c.est_ratio,1,1))}</div>`+
+  return `<div class="q0-rest"><div class="q0-rk">${k(q0FmtK(e.est_n),'est. deep poverty',dl(e.est_n,c&&c.est_n,0))}${k(e.est_per1k,'est. per 1,000',dl(e.est_per1k,c&&c.est_per1k,1))}${k(ratio,'clients ÷ est.',dl(e.est_ratio,c&&c.est_ratio,1,1))}</div>`+
     `<span class="q0-rnote">Modelled estimate of people below half the low-income line${e.est_cov!=null&&e.est_cov<99.5?' · covers '+e.est_cov+'% of residents':''}. A low ratio can mean an access gap.</span></div>`;
 }
 function q0RidingLayer(){
@@ -942,10 +943,9 @@ function q0RidingPanelHtml(id,cid){
   const D=q0Demand().ridings||{},r=D[id],m=q0Demand().meta||{};
   if(!r)return '';
   const c=cid&&cid!==id?D[cid]:null,cok=c&&c.per1k!=null&&r.per1k!=null;
-  const fmtN=v=>v==null?'n/a':Math.round(v).toLocaleString('en-CA');
+  const fmtN=v=>v==null?'n/a':q0FmtK(v);
   const sg=_d=>_d>0?'+':_d<0?'−':'±';
-  /* compact so the delta always fits beside its number on one line */
-  const fmtD=(_a,dec)=>dec?_a.toFixed(dec):_a>=10000?Math.round(_a/1000)+'k':Math.round(_a).toLocaleString('en-CA');
+  const fmtD=(_a,dec)=>dec?_a.toFixed(dec):q0FmtK(_a);
   const dl=(a,b,dec)=>{if(!cok)return `<em class="q0-dlt off">+0</em>`;const _d=b-a;return `<em class="q0-dlt ${_d>0?'up':_d<0?'dn':''}">${sg(_d)}${fmtD(Math.abs(_d),dec)}</em>`};
   /* fixed-height subtitle: region normally, "vs <name>" while comparing */
   let html=`<b title="${q0Esc(r.name)}">${q0Esc(r.name)}</b><div class="q0-rvs">${c?`vs <span>${q0Esc(c.name)}</span>${c.per1k==null?' · no data':''}`:q0Esc(r.region||'')}</div>`;

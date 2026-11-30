@@ -768,18 +768,16 @@ function q0TankPaint(){
     }
     const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
     const showLab=area>=2200&&Math.min(sw,sh)>=24;
-    const lab=()=>{
-      if(info.kind!=='ok')return 'no data';
-      const pt=q0TankParts(info.ratio);
-      return pt.tag?pt.tag:pt.pct+'%';
-    };
     if(showLab){
-      const txt=lab();
-      const sub=(info.kind==='ok'&&info.ratio>1)?(q0TankParts(info.ratio).pct+'%'):'';
-      body+=`<g pointer-events="none" transform="translate(${cx} ${cy}) scale(${inv.toFixed(5)})">`+
-        `<text text-anchor="middle" dy="${sub?'-0.15em':'.35em'}" font-size="12" font-weight="800" fill="#152028" stroke="#fff" stroke-width="3.4" paint-order="stroke">${q0Esc(txt)}</text>`+
-        (sub?`<text text-anchor="middle" dy="1.15em" font-size="9" font-weight="700" fill="#152028" stroke="#fff" stroke-width="2.6" paint-order="stroke">${sub}</text>`:'')+
-        `</g>`;
+      // Map labels are ×N only (or "no data"). Percent lives in the panel and tooltip.
+      let txt='';
+      if(info.kind!=='ok')txt='no data';
+      else if(info.ratio>1)txt=q0TankParts(info.ratio).tag;
+      if(txt){
+        body+=`<g pointer-events="none" transform="translate(${cx} ${cy}) scale(${inv.toFixed(5)})">`+
+          `<text text-anchor="middle" dy=".35em" font-size="12" font-weight="800" fill="#152028" stroke="#fff" stroke-width="3.4" paint-order="stroke">${q0Esc(txt)}</text>`+
+          `</g>`;
+      }
     }
   });
   g.innerHTML=`<defs>${hatch}${clips}</defs>${body}`;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ours_data.js from the canonical food-program CSV and poverty tables."""
+"""Build ours_data.js from the canonical food-program CSV, poverty tables and donor mix."""
 import csv
 import json
 from collections import Counter
@@ -153,6 +153,186 @@ def load_poverty():
     return {"nbhd": nbhd, "csd": csd, "meta": meta}
 
 
+# ---------------------------------------------------------------------------
+# Donor "balls" for Q0: one entry per food bank, total food input in lb plus
+# the published donor-type mix where one exists. Categories are kept exactly
+# as published (not harmonized). Source: data_src/donor_mix_expanded.csv
+# (copy of food_rescue/donors/donor_mix_expanded.csv).
+DONOR_SRC = HERE / "donor_mix_expanded.csv"
+
+# Qualitative palette (Tableau 10 + 2). Same label -> same colour everywhere.
+DONOR_PALETTE = [
+    "#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#76b7b2", "#edc948",
+    "#b07aa1", "#ff9da7", "#9c755f", "#bab0ac", "#86bcb6", "#d37295",
+]
+
+# Per food bank: which year/metric is the total, which year/metric is the mix,
+# and where to place it. "site" = name in food_programs.csv; "at" = geocoded
+# (lat, lon) when the site list has no match. "note_total" = a figure copied
+# from a CSV note row ("over"/"nearly" X lb), used when no numeric total exists.
+DONOR_PLAN = [
+    {"source": "Food for Life", "year": "2025", "total": "total_rescued_lb",
+     "mix": "donor_type_pct", "site": "Food For Life"},
+    {"source": "Food Banks Mississauga", "year": "FY2025", "total": "total_distributed_lb",
+     "mix": "donor_type_pct", "site": "Food Banks Mississauga"},
+    {"source": "Food Bank of York Region", "year": "2024", "mix": "donor_type_pct",
+     "note_total": (2000000, "over 2 million lb donated food collected and delivered (2024 note)"),
+     "at": (43.7854, -79.4955, "8201 Keele St, Concord (fbyr.ca; street-level geocode)")},
+    {"source": "Cambridge Food Bank", "year": "FY2025", "total": "donated_lb",
+     "mix": "donor_type_lb", "site": "Cambridge Self-Help Food Bank"},
+    {"source": "House of Lazarus", "year": "2025-26", "total_year": "2024-25",
+     "total": "total_distributed_lb", "mix": "donor_type_pct", "site": "House Of Lazarus Food Bank"},
+    {"source": "Kawartha Lakes Food Source", "year": "2024", "total": "sum",
+     "mix": "donor_type_lb", "site": "Kawartha Lakes Food Source"},
+    {"source": "Ottawa Food Bank", "year": "2024-25", "total": "total_distributed_lb",
+     "mix": ("purchased_lb", "donated_lb"), "site": "Ottawa Food Bank Warehouse"},
+    # totals only
+    {"source": "Daily Bread Food Bank", "year": "FY2025", "total": "total_distributed_lb",
+     "at": (43.6065, -79.5041, "191 New Toronto St, Etobicoke (Nominatim)")},
+    {"source": "Feed the Need in Durham", "year": "FY2025",
+     "note_total": (2000000, "distributes over 2 million lb (FY2025 note)"),
+     "site": "Feed the Need in Durham"},
+    {"source": "Food Bank of Waterloo Region", "year": "2025-26", "total": "total_distributed_lb",
+     "site": "Food Bank of Waterloo Region"},
+    {"source": "London Food Bank", "year": "2025", "total": "total_received_lb",
+     "site": "London Food Bank"},
+    {"source": "Hamilton Food Share", "year": "2024-25",
+     "note_total": (4700000, "over 4.7 million lb donated and purchased (2024-25 note)"),
+     "site": "Hamilton Food Share (hub)"},
+    {"source": "Partners in Mission Food Bank", "year": "2025", "total": "total_distributed_lb",
+     "site": "Partners in Mission"},
+    {"source": "Burlington Food Bank", "year": "2023", "total": "total_distributed_lb",
+     "site": "Burlington Food Bank"},
+    {"source": "Stratford House of Blessing", "year": "2025", "total": "donated_lb",
+     "site": "Stratford House of Blessing"},
+    {"source": "Northumberland County Food 4 All", "year": "2025", "total": "total_distributed_lb",
+     "at": (43.9657, -78.1834, "600 William St, Cobourg (Nominatim)")},
+    {"source": "The Sharing Place Food Centre", "year": "2024-25", "total": "program_or_source_lb",
+     "total_cat": "food recovered", "site": "The Sharing Place Food Bank"},
+]
+
+DONOR_SKIPPED = [
+    ("The Inn of the Good Shepherd", "2025-26 % mix but no lb total (only $ value of donated food)"),
+    ("Second Harvest", "national (Canada-wide) rescue, not one service area; would dwarf every ball"),
+    ("Feed Halton", "no total, no mix"),
+    ("Kerr Street Mission", "no total, no mix"),
+    ("Unemployed Help Centre (Plentiful Harvest)", "only a cumulative since-2012 figure"),
+    ("Barrie Food Bank", "no lb total ($ only)"),
+    ("Kawartha Food Share", "no report found"),
+    ("Sudbury Food Bank", "only a grocery-partner figure, not a total"),
+    ("Regional Food Distribution Association of NW Ontario", "no report obtained"),
+    ("St. Thomas Elgin Food Bank", "no total lb"),
+    ("Centre Wellington Food Bank", "lb figure truncated in source ($ only)"),
+    ("North York Harvest Food Bank", "only a partial-period figure (Sep 2024-Feb 2025)"),
+]
+
+
+def _metric_lb(rows, metric, category=None):
+    for r in rows:
+        if r["metric"] == metric and (category is None or r["category"] == category):
+            v = _num(r["lb"])
+            if v is not None:
+                return v
+    return None
+
+
+def load_donors():
+    with DONOR_SRC.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    with SRC.open(newline="", encoding="utf-8") as f:
+        sites = {r["name"]: r for r in csv.DictReader(f)}
+
+    colors = {}
+    donors = []
+    for plan in DONOR_PLAN:
+        src = plan["source"]
+        mix_year = plan["year"]
+        total_year = plan.get("total_year", mix_year)
+        mix_rows = [r for r in rows if r["source"] == src and r["year"] == mix_year]
+        tot_rows = [r for r in rows if r["source"] == src and r["year"] == total_year]
+
+        parts = []
+        mix = plan.get("mix")
+        if mix == "donor_type_pct":
+            _raw = [(r["category"], float(r["pct"])) for r in mix_rows if r["metric"] == mix]
+            parts = [{"cat": _c, "pct": _p} for _c, _p in _raw]
+        elif mix == "donor_type_lb" or isinstance(mix, tuple):
+            _ms = (mix,) if isinstance(mix, str) else mix
+            _raw = [(r["category"], float(r["lb"])) for r in mix_rows if r["metric"] in _ms]
+            _s = sum(_v for _, _v in _raw)
+            parts = [{"cat": _c, "lb": int(round(_v)), "pct": round(100 * _v / _s, 1)} for _c, _v in _raw]
+
+        note = None
+        if plan.get("note_total"):
+            total, note = plan["note_total"]
+            total_basis = "note"
+        elif plan.get("total") == "sum":
+            total = int(round(sum(p["lb"] for p in parts)))
+            total_basis = "sum of published donor lb"
+        else:
+            total = _metric_lb(tot_rows, plan["total"], plan.get("total_cat"))
+            total_basis = plan["total"]
+        if total is None:
+            raise SystemExit("no total for %s" % src)
+
+        # % mixes: multiply out to lb against the total.
+        if mix == "donor_type_pct":
+            for p in parts:
+                p["lb"] = int(round(total * p["pct"] / 100.0))
+
+        # colours: reuse a label's colour; otherwise first palette colour not
+        # already used inside this ball (least used overall as tie-break).
+        _used_here = set()
+        _uses = Counter(colors.values())
+        for p in parts:
+            c = colors.get(p["cat"])
+            if c is None or c in _used_here:
+                _free = [x for x in DONOR_PALETTE if x not in _used_here] or DONOR_PALETTE
+                c = min(_free, key=lambda x: (_uses[x], DONOR_PALETTE.index(x)))
+                colors.setdefault(p["cat"], c)
+            _used_here.add(c)
+            _uses[c] += 1
+            p["color"] = c
+
+        if "site" in plan:
+            s = sites[plan["site"]]
+            lat, lon, where = float(s["lat"]), float(s["lon"]), "site: " + plan["site"]
+        else:
+            lat, lon, where = plan["at"]
+
+        url = next((r["url"] for r in (mix_rows or tot_rows) if r.get("url")), "")
+        _id = "".join(ch for ch in src.lower() if ch.isalnum())[:24]
+        donors.append({
+            "id": _id,
+            "name": src,
+            "region": (mix_rows or tot_rows or [{}])[0].get("region", ""),
+            "year": mix_year if total_year == mix_year else "%s (total %s)" % (mix_year, total_year),
+            "total_lb": int(round(total)),
+            "total_basis": total_basis,
+            "total_note": note,
+            "approx_total": bool(note),
+            "parts": parts,
+            "lat": lat,
+            "lon": lon,
+            "where": where,
+            "url": url,
+        })
+    meta = {
+        "source_file": "data_src/donor_mix_expanded.csv",
+        "unit": "lb",
+        "rule": (
+            "One ball per food bank. Total = food input in lb where published "
+            "(rescued / received / donated), else total distributed; % mixes multiplied "
+            "out against that total; lb mixes shown as share of the itemized sum. "
+            "Categories kept as published (not harmonized)."
+        ),
+        "n": len(donors),
+        "n_mix": sum(1 for d in donors if d["parts"]),
+        "skipped": [{"name": n, "reason": r} for n, r in DONOR_SKIPPED],
+    }
+    return {"list": donors, "meta": meta}
+
+
 def main():
     with SRC.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -217,13 +397,16 @@ def main():
     }
 
     poverty = load_poverty()
-    payload = {"sites": sites, "meta": meta, "poverty": poverty}
+    donors = load_donors()
+    payload = {"sites": sites, "meta": meta, "poverty": poverty, "donors": donors}
     text = "window.OURS_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
     OUT.write_text(text, encoding="utf-8")
     print("wrote %s (%d bytes, %d sites, skipped %d)" % (OUT, OUT.stat().st_size, len(sites), len(skipped)))
     print("by type:", dict(meta["counts_by_type"]))
     print("by region:", dict(meta["counts_by_region"]))
     print("approx:", meta["approx_n"])
+    for _d in donors["list"]:
+        print("donor:", _d["name"], _d["year"], _d["total_lb"], _d["total_basis"], len(_d["parts"]), "parts", _d["where"])
     pm = poverty["meta"]
     print(
         "poverty nbhd:", pm["n_nbhd"],

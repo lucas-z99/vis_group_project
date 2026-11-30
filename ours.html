@@ -61,6 +61,24 @@ svg.q0map.dragging{cursor:grabbing}
 .q0-povleg i{display:inline-block;width:12px;height:12px;border-radius:2px;flex:0 0 auto;border:1px solid rgba(0,0,0,.15)}
 .q0-povleg .q0-note{display:block;white-space:normal;margin-top:5px;font-size:10px;line-height:1.35}
 svg.q0map.show-approx .q0-approx{fill:none;stroke:var(--c);stroke-width:1.6;r:5px}
+/* Q0 donor balls */
+.q0-ball{fill:#f07a2a;fill-opacity:.62;stroke:#7a3300;stroke-width:1}
+.q0-hit{fill:transparent;stroke:none}
+.q0-donor{cursor:pointer}
+.q0-donor .q0-wedges{pointer-events:none}
+.q0-dpanel{position:absolute;z-index:3;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11px;line-height:1.4;color:var(--ink);pointer-events:none;max-width:290px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.q0-dpanel[hidden]{display:none}
+.q0-dpanel b{display:block;font-size:12px}
+.q0-dpanel .q0-dparts{margin-top:4px}
+.q0-dpanel .r{display:flex;gap:6px;align-items:center}
+.q0-dpanel .r i{width:9px;height:9px;border-radius:2px;flex:0 0 auto}
+.q0-dpanel .r span{flex:1}
+.q0-dpanel .r em{font-style:normal;color:var(--muted);white-space:nowrap}
+.q0-sizeleg{position:absolute;right:8px;bottom:28px;z-index:2;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;padding:5px 8px 4px;font-size:11px;line-height:1.3;pointer-events:none}
+.q0-sizeleg[hidden]{display:none}
+.q0-sizeleg strong{display:block;font-size:11px;margin-bottom:2px}
+.q0-sizeleg svg{display:block}
+.q0-sizeleg .q0-note{display:block;font-size:10px}
 </style></head><body><nav><div class="wrap" id="nav"></div></nav><main class="wrap"><div class="filters"><label>Food category<select id="cat"></select></label><label>Scenario date<select id="day"></select></label><button class="small" id="reset">Reset filters</button><div class="filter-note">October 1–30, 2026 · Hypothetical operations, historical site coordinates. Filters carry across screens.</div></div><div id="screen"></div><div class="footer-nav"><button class="small" id="prev">← Previous</button><span class="caption" id="progress"></span><button class="small primary" id="next">Next →</button></div><div class="foot">LIS 9721 / CS 9639 · Information Visualization · Standalone T7 · Version 2 · Source workbook unchanged</div></main><div id="tip" class="tooltip"></div><script src="data.js"></script>
 <script src="geo.js"></script>
 <script src="ours_data.js"></script>
@@ -109,7 +127,7 @@ function q4(t){let offers=t.o.filter(o=>o.left>0&&(!state.offerDonor||o.donor===
 const course=[['Exploration','Locate and recognize sites; compare selected site attributes.','Coordinate + Token (Area as reference context)','Position encodes historical coordinates; shape and hue distinguish entity type; opacity indicates filtered activity.','Filtering, selecting, drilling; click and zoom/pan.','Spatial overview with linked details.'],['Diagnosis','Detect and compare spatial concentrations of remaining supply and need.','Coordinate + Cell + Spectrum; linked bars','Cell position encodes location; split cells encode two quantities using a shared fixed intensity scale. Paired bars share a kg scale within the selected view.','Filtering, selecting, comparing; click a cell, change layer.','Suppression and zoom/pan; linked detail.'],['Exploration / reasoning','Trace relationships and compare transfer quantities with remaining gaps.','Coordinate + Token + Link; optional Cell + Spectrum','Position, shape, link direction and width; user-controlled overlay combines grid and network.','Filtering, selecting, drilling, comparing and user-controlled blending; toggle the gap grid and select links.','Suppression via link limit; zoom/pan and linked detail.'],['Decision-making','Evaluate a possible additional trip against multiple constraints.','List + Coordinate + Track','Rows encode alternative matches; horizontal position and length encode time windows and trip duration.','Filtering, selecting, comparing, what-if examination; select offer and candidate.','Scrolling and linked detail; candidate time-window context.']];
 
 const GEO=window.GEO_DATA;
-const Q0={scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true,donor:false,receiver:false}};
+const Q0={scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true,donor:false,receiver:false},donors:true};
 const Q0_TILE_SIZE=256,Q0_TILE_MAXZ=16,Q0_TILE_MINZ=5;
 const Q0_PREFETCH_MAX=8,Q0_PREFETCH_IDLE=300;
 let q0TileGen=0,q0PrefetchTimer=null,q0PrefetchQueue=[],q0PrefetchInflight=0,q0PrefetchSeen=new Set(),q0FirstPrefetch=false,q0VisiblePending=0;
@@ -203,7 +221,119 @@ function q0(t,a){
   const pov=Q0.poverty?' poverty-on':'';
   const bm=Q0.basemap?' checked':'';
   const povOn=Q0.poverty?' checked':'';
-  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><label class="q0-toggle"><input type="checkbox" id="q0poverty"${povOn}>Low income % (LIM-AT, 2021)</label><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-povleg" id="q0povleg"${Q0.poverty?'':' hidden'}>${q0PovertyLegend()}</div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
+  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><label class="q0-toggle"><input type="checkbox" id="q0donors"${Q0.donors!==false?' checked':''}>Donors</label><label class="q0-toggle"><input type="checkbox" id="q0poverty"${povOn}>Low income % (LIM-AT, 2021)</label><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-povleg" id="q0povleg"${Q0.poverty?'':' hidden'}>${q0PovertyLegend()}</div><div class="q0-sizeleg" id="q0sizeleg"${Q0.donors!==false?'':' hidden'}>${q0SizeLegend()}</div><div class="q0-dpanel" id="q0dpanel" hidden></div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
+}
+/* Q0 donor balls: one solid circle per food bank (area ~ total food input, lb).
+   Hover "breaks down" the ball into a donut of published donor categories. */
+const Q0_BALL_RMAX=36,Q0_BALL_RMIN=3.5,Q0_BALL_HOVER_R=34,Q0_BALL_MS=420,Q0_BALL_HOLE=.55,Q0_BALL_FILL='#f07a2a';
+const Q0_BASIS={total_rescued_lb:'rescued',total_distributed_lb:'distributed',donated_lb:'donated',total_received_lb:'received',program_or_source_lb:'recovered','sum of published donor lb':'donated (itemized)'};
+const q0HoverParam=new URLSearchParams(location.search).get('q0hover');
+let q0BallActive=null;
+function q0Donors(){return (window.OURS_DATA&&OURS_DATA.donors&&OURS_DATA.donors.list)||[]}
+function q0BallMax(){return Math.max(1,...q0Donors().map(_d=>_d.total_lb))}
+function q0BallR(v){return Math.max(Q0_BALL_RMIN,Q0_BALL_RMAX*Math.sqrt(v/q0BallMax()))}
+function q0Ease(t){t=Math.max(0,Math.min(1,t));return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function q0Sector(r0,r1,a0,a1){
+  const _p=(r,a)=>(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2);
+  const big=a1-a0>Math.PI?1:0;
+  if(r0<.05) return `M0 0L${_p(r1,a0)}A${r1} ${r1} 0 ${big} 1 ${_p(r1,a1)}Z`;
+  return `M${_p(r0,a0)}L${_p(r1,a0)}A${r1} ${r1} 0 ${big} 1 ${_p(r1,a1)}L${_p(r0,a1)}A${r0} ${r0} 0 ${big} 0 ${_p(r0,a0)}Z`;
+}
+function q0DonorLayer(){
+  const list=q0Donors().slice().sort((_a,_b)=>_b.total_lb-_a.total_lb);
+  const hidden=Q0.donors===false?' display="none"':'';
+  return `<g id="q0donorlayer"${hidden}>`+list.map(_d=>{
+    const x=Q0_WORLD.X(_d.lon),y=Q0_WORLD.Y(_d.lat),base=`translate(${x.toFixed(6)} ${y.toFixed(6)})`,r=q0BallR(_d.total_lb).toFixed(2);
+    return `<g class="q0-donor" data-q0pt="1" data-base="${base}" data-donor="${_d.id}" transform="${base}"><circle class="q0-ball" r="${r}"/><g class="q0-wedges"></g><circle class="q0-hit" r="${r}"/></g>`;
+  }).join('')+`</g>`;
+}
+function q0BallRender(el,t){
+  const d=q0Donors().find(_d=>_d.id===el.dataset.donor); if(!d)return;
+  const r0=q0BallR(d.total_lb),e=q0Ease(t),parts=d.parts||[];
+  const ball=el.querySelector('.q0-ball'),hit=el.querySelector('.q0-hit'),wg=el.querySelector('.q0-wedges');
+  if(!parts.length){
+    const R=r0*(1+.12*e);
+    ball.setAttribute('r',R.toFixed(2));ball.style.strokeWidth=(1+e).toFixed(2);ball.style.fillOpacity=(.62+.25*e).toFixed(3);
+    hit.setAttribute('r',Math.max(R,6).toFixed(2));
+    return;
+  }
+  const R=r0+(Math.max(r0,Q0_BALL_HOVER_R)-r0)*e;
+  const split=Math.min(1,t/.35),hole=Q0_BALL_HOLE*q0Ease((t-.25)/.75)*R;
+  ball.setAttribute('r',R.toFixed(2));ball.style.fillOpacity=(.62*(1-split)).toFixed(3);ball.style.strokeOpacity=(1-split).toFixed(3);
+  hit.setAttribute('r',Math.max(R,6).toFixed(2));
+  if(t<=0){wg.innerHTML='';return}
+  const tot=parts.reduce((_s,_p)=>_s+_p.pct,0)||1;
+  let a=-Math.PI/2,html='';
+  for(const _p of parts){
+    const a1=a+2*Math.PI*_p.pct/tot;
+    html+=`<path d="${q0Sector(hole,R,a,a1)}" fill="${_p.color}" fill-opacity="${(.95*split).toFixed(3)}" stroke="#fff" stroke-opacity="${split.toFixed(3)}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    a=a1;
+  }
+  wg.innerHTML=html;
+}
+function q0BallAnimate(el,target,instant){
+  el._target=target;
+  if(instant){el._t=target;q0BallRender(el,target);return}
+  if(el._raf)return;
+  let last=performance.now();
+  const step=now=>{
+    const dt=(now-last)/Q0_BALL_MS;last=now;
+    const t=el._t||0,next=target=>t<target?Math.min(target,t+dt):Math.max(target,t-dt);
+    el._t=next(el._target);
+    q0BallRender(el,el._t);
+    if(el._t!==el._target)el._raf=requestAnimationFrame(step);else el._raf=null;
+  };
+  el._raf=requestAnimationFrame(step);
+}
+function q0FmtLb(n){return Math.round(n).toLocaleString('en-CA')+' lb'}
+function q0DonorPanelHtml(d){
+  const basis=Q0_BASIS[d.total_basis]||'';
+  const tot=d.approx_total?'≈ '+q0FmtLb(d.total_lb)+' (over)':q0FmtLb(d.total_lb)+(basis?' '+basis:'');
+  let html=`<b>${q0Esc(d.name)}</b><div>${q0Esc(d.year)} · ${tot}</div>`;
+  if(d.parts&&d.parts.length){
+    html+=`<div class="q0-dparts">`+d.parts.map(_p=>`<div class="r"><i style="background:${_p.color}"></i><span>${q0Esc(_p.cat)}</span><em>${(Math.round(_p.pct*10)/10)}%${_p.lb!=null?' · '+q0FmtLb(_p.lb):''}</em></div>`).join('')+`</div>`;
+  }
+  return html;
+}
+function q0DonorPanelPos(){
+  const panel=$('q0dpanel');if(!panel||!q0BallActive||panel.hidden)return;
+  const d=q0Donors().find(_d=>_d.id===q0BallActive.dataset.donor);if(!d)return;
+  const sx=Q0.tx+Q0.scale*Q0_WORLD.X(d.lon),sy=Q0.ty+Q0.scale*Q0_WORLD.Y(d.lat);
+  const R=d.parts&&d.parts.length?Math.max(q0BallR(d.total_lb),Q0_BALL_HOVER_R):q0BallR(d.total_lb)*1.12;
+  const pw=panel.offsetWidth,ph=panel.offsetHeight;
+  let left=sx+R+10;if(left+pw>Q0.w-6)left=sx-R-10-pw;
+  let top=Math.max(6,Math.min(Q0.h-ph-6,sy-ph/2));
+  panel.style.left=Math.max(6,left)+'px';panel.style.top=top+'px';
+}
+function q0BallEnter(el,instant){
+  if(q0BallActive&&q0BallActive!==el)q0BallLeave(q0BallActive);
+  q0BallActive=el;
+  el.parentNode.appendChild(el);
+  q0BallAnimate(el,1,instant);
+  const d=q0Donors().find(_d=>_d.id===el.dataset.donor),panel=$('q0dpanel');
+  if(d&&panel){panel.innerHTML=q0DonorPanelHtml(d);panel.hidden=false;q0DonorPanelPos()}
+}
+function q0BallLeave(el){
+  q0BallAnimate(el,0);
+  if(q0BallActive===el){q0BallActive=null;const panel=$('q0dpanel');if(panel)panel.hidden=true}
+}
+function q0BindDonors(){
+  const g=$('q0donorlayer');if(!g)return;
+  q0BallActive=null;
+  g.querySelectorAll('.q0-donor').forEach(el=>{
+    el.addEventListener('pointerenter',()=>q0BallEnter(el));
+    el.addEventListener('pointerleave',()=>q0BallLeave(el));
+  });
+  if(q0HoverParam&&Q0.donors!==false){
+    const el=g.querySelector(`[data-donor="${q0HoverParam}"]`);
+    if(el)q0BallEnter(el,true);
+  }
+}
+function q0SizeLegend(){
+  const vals=[30e6,10e6,1e6],rs=vals.map(q0BallR),h=Math.ceil(rs[0]*2)+4,w=Math.ceil(rs[0]*2)+70;
+  const cx=rs[0]+2,by=h-2;
+  const circ=vals.map((v,i)=>`<circle cx="${cx}" cy="${(by-rs[i]).toFixed(1)}" r="${rs[i].toFixed(1)}" fill="none" stroke="#7a3300" stroke-width="1"/><line x1="${cx}" x2="${cx+rs[0]+8}" y1="${(by-2*rs[i]).toFixed(1)}" y2="${(by-2*rs[i]).toFixed(1)}" stroke="#999" stroke-width=".6" stroke-dasharray="2 2"/><text x="${cx+rs[0]+10}" y="${(by-2*rs[i]+3).toFixed(1)}" font-size="10" fill="#333">${v/1e6}M lb</text>`).join('');
+  return `<strong>Food in (lb/yr)</strong><svg width="${w}" height="${h}">${circ}</svg><span class="q0-note">hover a ball for its donor mix</span>`;
 }
 function q0TileZoom(){
   return Math.max(Q0_TILE_MINZ,Math.min(Q0_TILE_MAXZ,Math.round(Math.log2(Math.max(Q0.scale,1e-6)))));
@@ -330,6 +460,7 @@ function q0Apply(scaleChanged){
     $('q0map').querySelectorAll('[data-q0pt]').forEach(el=>el.setAttribute('transform',el.getAttribute('data-base')+' scale('+inv+')'));
   }
   q0SyncApprox();
+  q0DonorPanelPos();
   q0UpdateTiles();
 }
 function q0Focus(lon,lat,z){
@@ -471,7 +602,7 @@ function q0Draw(){
   const protoLayers=q0LayerGroup('donor',D.donors)+q0LayerGroup('receiver',D.receivers);
   const tilesKeep=$('q0tiles');
   if(tilesKeep&&tilesKeep.parentNode)tilesKeep.parentNode.removeChild(tilesKeep);
-  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g>${csds}${nhs}${cds}${gta}${city}<g id="q0pts">${programLayers}${protoLayers}</g></g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
+  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g>${csds}${nhs}${cds}${gta}${city}<g id="q0pts">${programLayers}${protoLayers}</g>${q0DonorLayer()}</g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
   if(tilesKeep){const stub=$('q0tiles'),cam=$('q0cam');if(stub&&cam)cam.replaceChild(tilesKeep,stub)}
   if(keep && prevW){
     let cx=prevW/2,cy=prevH/2,wx=(cx-prevTx)/prevScale,wy=(cy-prevTy)/prevScale;
@@ -484,6 +615,7 @@ function q0Draw(){
   }
   q0SyncPoverty();
   q0Apply();
+  q0BindDonors();
 }
 function bindQ0Map(){
   let svg=$('q0map'), stage=$('q0stage');
@@ -528,6 +660,12 @@ function bindQ0Map(){
       Q0.basemap=t.checked;
       stage.classList.toggle('basemap-off',!Q0.basemap);
       q0UpdateTiles();
+    }else if(t&&t.id==='q0donors'){
+      Q0.donors=t.checked;
+      const g=$('q0donorlayer'),leg=$('q0sizeleg');
+      if(g)g.style.display=Q0.donors?'':'none';
+      if(leg)leg.hidden=!Q0.donors;
+      if(!Q0.donors&&q0BallActive)q0BallLeave(q0BallActive);
     }else if(t&&t.id==='q0poverty'){
       Q0.poverty=t.checked;
       q0SyncPoverty();

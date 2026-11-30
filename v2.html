@@ -688,7 +688,7 @@ function q0NeedLegend(){
 /* Supply vs need (TEST): each riding is a tank. Fill = clients ÷ est. deep-poverty
    headcount (raw ratio, both are people). Overflow (>100%) is a second, more
    saturated bar like a boss HP bar, tagged ×N = floor(ratio). */
-const Q0_TANK_WATER='#4a9ec2',Q0_TANK_OVER='#d4692a';
+const Q0_TANK_WATER='#4a9ec2',Q0_TANK_OVER='#36baf2';
 function q0TankInfo(id){
   const r=(q0Demand().ridings||{})[id]||{},e=(q0Est().ridings||{})[id];
   const clients=r.clients,need=e&&e.est_n,name=r.name||'';
@@ -760,7 +760,7 @@ function q0TankPaint(){
       if(info.ratio>1){
         body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${Q0_TANK_WATER}" fill-opacity=".7"/>`;
         if(pt.over>0){const oh=h*pt.over,oy=y+h-oh;body+=`<rect x="${x}" y="${oy}" width="${w}" height="${oh}" fill="${Q0_TANK_OVER}" fill-opacity=".86"/>`;
-          body+=`<line x1="${x}" x2="${x+w}" y1="${oy}" y2="${oy}" stroke="#f4d2b8" stroke-width="1.2" stroke-opacity=".85" vector-effect="non-scaling-stroke"/>`}
+          body+=`<line x1="${x}" x2="${x+w}" y1="${oy}" y2="${oy}" stroke="#d4f3fc" stroke-width="1.2" stroke-opacity=".85" vector-effect="non-scaling-stroke"/>`}
       }else{
         const fh=h*Math.max(0,Math.min(1,info.ratio)),oy=y+h-fh;
         if(fh>0)body+=`<rect x="${x}" y="${oy}" width="${w}" height="${fh}" fill="${Q0_TANK_WATER}" fill-opacity=".8"/>`;

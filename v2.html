@@ -175,8 +175,8 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uthumb{width:200px;height:130px;margin:10px auto;border-radius:6px;background:repeating-linear-gradient(45deg,#ddd 0 10px,#eee 10px 20px);display:flex;align-items:center;justify-content:center;color:#666;font-size:12px}
 .q0-uflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7;transition:opacity .35s}
 .q0-uflash.on{opacity:.95;transition:none}
-.q0-uthanks{font-size:24px;font-weight:800;color:#2e7d32;margin-top:4px}
-.q0-uthanksub{font-size:15px;line-height:1.4;margin:8px 0 4px}
+.q0-uthanks{font-size:24px;font-weight:800;line-height:1.25;color:#2e7d32;margin-top:4px}
+.q0-uthanksub{font-size:12px;color:#888;margin:6px 0 4px}
 .q0-ulocknote{font-size:12px;font-weight:700;color:#c62828;white-space:nowrap}
 .q0-ulocknote[hidden]{display:none}
 .q0-bar.locked input{pointer-events:none}
@@ -778,7 +778,7 @@ function q0UPhotoModal(){
 function q0UPeopleFed(kg){return Math.max(1,Math.round(kg/1.2/3))}
 function q0UThanks(r){
   const m=q0UPeopleFed(r.amount_kg);
-  q0UModal(`<div class="q0-uthanks">Thank you!</div><div class="q0-uthanksub">You earned ${r.karma} karma and fed about ${m} ${m===1?'person':'people'} today!</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="done">Done</button></div>`);
+  q0UModal(`<div class="q0-uthanks">Thank you!<br>You fed ${m} ${m===1?'person':'people'} today!</div><div class="q0-uthanksub">and earned ${r.karma} karma</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="done">Done</button></div>`);
 }
 function q0UAct(act){
   const id=Q0U.active||Q0U.sel,r=id&&q0UReq(id);

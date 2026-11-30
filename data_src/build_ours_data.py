@@ -2,8 +2,9 @@
 """Build ours_data.js from the canonical food-program CSV, poverty tables, donor mix and Feed Ontario demand (+ geo_ridings.js)."""
 import csv
 import json
+import math
 import random
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
@@ -622,6 +623,208 @@ def load_uber(sites):
     return {"requests": out, "meta": meta}
 
 
+# ---------------------------------------------------------------------------
+# In-demand (est.): MODELLED head count of people in deep poverty per riding.
+# Not observed data. Per census tract (CT; CSD outside tracted areas) we fit a
+# log-logistic (Fisk) curve to the observed household after-tax income groups
+# (binned MLE), keep its shape (beta), and pin its level so the share below the
+# low-income line equals the published LIM-AT rate (that rate is per person and
+# already size-adjusted). Deep poverty = share below EST_CUTOFF x that line:
+#   logit(deep) = logit(LIM-AT share) + beta * ln(EST_CUTOFF)
+# Persons = share x persons in private households, summed into ridings through
+# dissemination-area (DA) centroids (est_da_crosswalk_ridings.csv, made by
+# build_est_inputs.py). Units with suppressed income data fall back to the CSD.
+EST_INC_SRC = HERE / "ontario_ct_csd_income_census2021.csv"
+EST_XW_SRC = HERE / "est_da_crosswalk_ridings.csv"
+EST_CUTOFF = 0.5  # share of the LIM-AT line ("deep" poverty); 0.4 printed as a sensitivity
+EST_BIN_UB = [5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 60000, 70000, 80000, 90000,
+              100000, 125000, 150000, None]
+EST_BIN_COLS = ["at_lt%d" % (u // 1000) if u else "at_ge150" for u in EST_BIN_UB]
+EST_MIN_HH = 40  # fewer households with an income than this: too thin to fit, use the CSD
+
+
+def _fisk_cdf(x, a, b):
+    z = -b * (math.log(x) - a)
+    return 1.0 / (1.0 + math.exp(z)) if z < 700 else 0.0
+
+
+def _fisk_nll(a, b, counts):
+    if b <= 0.3 or b > 20:
+        return 1e18
+    tot, prev = 0.0, 0.0
+    for ub, n in zip(EST_BIN_UB, counts):
+        c = 1.0 if ub is None else _fisk_cdf(ub, a, b)
+        if n:
+            tot -= n * math.log(max(c - prev, 1e-12))
+        prev = c
+    return tot
+
+
+def _nelder_mead2(f, x0, step, iters=300, tol=1e-10):
+    pts = [list(x0), [x0[0] + step[0], x0[1]], [x0[0], x0[1] + step[1]]]
+    vals = [f(*p) for p in pts]
+    for _ in range(iters):
+        order = sorted(range(3), key=lambda i: vals[i])
+        pts, vals = [pts[i] for i in order], [vals[i] for i in order]
+        if abs(vals[2] - vals[0]) <= tol * max(1.0, abs(vals[0])):
+            break
+        c = [(pts[0][j] + pts[1][j]) / 2 for j in range(2)]
+        r = [2 * c[j] - pts[2][j] for j in range(2)]
+        fr = f(*r)
+        if fr < vals[0]:
+            e = [3 * c[j] - 2 * pts[2][j] for j in range(2)]
+            fe = f(*e)
+            pts[2], vals[2] = (e, fe) if fe < fr else (r, fr)
+        elif fr < vals[1]:
+            pts[2], vals[2] = r, fr
+        else:
+            k = [(c[j] + pts[2][j]) / 2 for j in range(2)]
+            fk = f(*k)
+            if fk < vals[2]:
+                pts[2], vals[2] = k, fk
+            else:
+                for i in (1, 2):
+                    pts[i] = [(pts[0][j] + pts[i][j]) / 2 for j in range(2)]
+                    vals[i] = f(*pts[i])
+    return pts[0]
+
+
+def est_fit_unit(counts):
+    """Binned MLE of a log-logistic curve. Returns (ln alpha, beta, max |CDF error|)."""
+    tot = float(sum(counts))
+    cum, med = 0.0, 80000.0
+    for ub, n in zip(EST_BIN_UB, counts):  # start at the observed median bin
+        cum += n
+        if cum >= tot / 2 and ub:
+            med = ub
+            break
+    a, b = _nelder_mead2(lambda a, b: _fisk_nll(a, b, counts), (math.log(med), 2.2), (0.15, 0.3))
+    cum, err = 0.0, 0.0
+    for ub, n in zip(EST_BIN_UB[:-1], counts[:-1]):
+        cum += n
+        err = max(err, abs(cum / tot - _fisk_cdf(ub, a, b)))
+    return a, b, err
+
+
+def est_deep_share(lim_share, beta, cutoff=EST_CUTOFF):
+    if lim_share <= 0:
+        return 0.0
+    if lim_share >= 1:
+        return 1.0
+    z = math.log(lim_share / (1 - lim_share)) + beta * math.log(cutoff)
+    return 1.0 / (1.0 + math.exp(-z))
+
+
+def _pearson(xs, ys):
+    pts = [(x, y) for x, y in zip(xs, ys) if x is not None and y is not None]
+    n = len(pts)
+    if n < 3:
+        return None
+    mx, my = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
+    sxy = sum((x - mx) * (y - my) for x, y in pts)
+    sx = math.sqrt(sum((x - mx) ** 2 for x, _ in pts))
+    sy = math.sqrt(sum((y - my) ** 2 for _, y in pts))
+    return round(sxy / (sx * sy), 3) if sx and sy else None
+
+
+def load_est_demand(demand):
+    units = {}
+    with EST_INC_SRC.open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            counts = [_num(r[c]) or 0 for c in EST_BIN_COLS]
+            lim_u, lim_n, lico = _num(r["lim_universe"]), _num(r["lim_at_n"]), _num(r["lico_at_pct"])
+            ok = sum(counts) >= EST_MIN_HH and lim_u and lim_n is not None
+            u = {"ok": bool(ok), "pop": _num(r["pop"]), "lim": (lim_n / lim_u) if ok else None,
+                 "lico": lico / 100.0 if (ok and lico is not None) else None, "hh": sum(counts)}
+            if ok:
+                u["a"], u["b"], u["err"] = est_fit_unit(counts)
+                u["deep"] = est_deep_share(u["lim"], u["b"])
+                u["deep40"] = est_deep_share(u["lim"], u["b"], 0.4)
+            units[(r["level"], r["code"])] = u
+
+    agg = defaultdict(lambda: {"pop": 0, "pp": 0, "cov": 0, "est": 0.0, "est40": 0.0, "lim": 0.0, "lico": 0.0, "lico_pp": 0})
+    n_ct = n_csd = 0
+    for r in csv.DictReader(EST_XW_SRC.open(newline="", encoding="utf-8")):
+        ed = int(r["ED_ID"])
+        pop, pp = int(r["pop"]), int(r["pop_priv_hh"])
+        u = units.get(("CT", r["ctuid"])) if r["ctuid"] else None
+        if u and u["ok"]:
+            n_ct += pp
+        else:
+            u = units.get(("CSD", r["csduid"]))
+            if u and u["ok"]:
+                n_csd += pp
+        a = agg[ed]
+        a["pop"] += pop
+        a["pp"] += pp
+        if u and u["ok"]:
+            a["cov"] += pp
+            a["est"] += pp * u["deep"]
+            a["est40"] += pp * u["deep40"]
+            a["lim"] += pp * u["lim"]
+            if u["lico"] is not None:
+                a["lico"] += pp * u["lico"]
+                a["lico_pp"] += pp
+
+    out, _val = {}, {}
+    for ed, a in sorted(agg.items()):
+        rec = demand["ridings"].get(str(ed), {})
+        pop = rec.get("pop") or a["pop"]
+        est = a["est"]
+        out[str(ed)] = {
+            "est_n": int(round(est, -1)),
+            "est_per1k": round(1000.0 * est / pop, 1) if pop else None,
+            "est_share": round(100.0 * est / a["cov"], 2) if a["cov"] else None,
+            "est_cov": round(100.0 * a["cov"] / a["pp"], 1) if a["pp"] else None,
+            "est_ratio": round(rec["clients"] / est, 2) if rec.get("clients") and est else None,
+        }
+        _val[str(ed)] = (100.0 * a["lim"] / a["cov"] if a["cov"] else None,
+                         100.0 * a["lico"] / a["lico_pp"] if a["lico_pp"] else None,
+                         rec.get("clients"), rec.get("per1k"))
+    fitted = [u for u in units.values() if u["ok"]]
+    errs = sorted(u["err"] for u in fitted)
+    tot = sum(a["est"] for a in agg.values())
+    _ids = sorted(out, key=int)
+    _sh = [out[i]["est_share"] for i in _ids]
+    validation = {
+        "r_share_vs_lim_at_pct": _pearson(_sh, [_val[i][0] for i in _ids]),
+        "r_share_vs_lico_at_pct": _pearson(_sh, [_val[i][1] for i in _ids]),
+        "r_count_vs_clients_2024": _pearson([out[i]["est_n"] for i in _ids], [_val[i][2] for i in _ids]),
+        "r_per1k_vs_clients_per1k_2024": _pearson([out[i]["est_per1k"] for i in _ids], [_val[i][3] for i in _ids]),
+        "r_lim_at_pct_vs_clients_per1k_2024": _pearson([_val[i][0] for i in _ids], [_val[i][3] for i in _ids]),
+        "min_cov_pct": min(out[i]["est_cov"] for i in _ids if out[i]["est_cov"] is not None),
+        "note": "Pearson r across ridings. LICO-AT excludes reserves, so it is a weak check in the north.",
+    }
+    meta = {
+        "modelled": True,
+        "label": "In-demand (est.)",
+        "unit": "persons in deep poverty (modelled estimate)",
+        "cutoff": "below %d%% of the LIM-AT low-income line (2020 after-tax, size-adjusted)" % round(EST_CUTOFF * 100),
+        "method": ("Per census tract (census subdivision outside tracted areas), a log-logistic curve is fitted by binned "
+                   "maximum likelihood to the observed household after-tax income groups; its shape is kept and its level "
+                   "pinned so the share below the LIM-AT line equals the published LIM-AT rate (size-adjusted, per person). "
+                   "Deep share = share below %g x the line; persons = share x persons in private households, summed into "
+                   "ridings by dissemination-area centroid." % EST_CUTOFF),
+        "source": "Statistics Canada, Census of Population 2021, Census Profile 98-401-X2021 (income year 2020), via the census profile SDMX API; 2021 boundary files",
+        "files": ["data_src/ontario_ct_csd_income_census2021.csv", "data_src/est_da_crosswalk_ridings.csv"],
+        "caveats": ("Income year 2020 (CERB-boosted). Tracts or reserves with suppressed or incompletely enumerated "
+                    "income data are not covered (est_cov = % of private-household population covered). Homeless and "
+                    "institutional residents are outside the census income universe. Students and households living on "
+                    "savings or unreported foreign income show low census income, so campus and some suburban areas may "
+                    "read high."),
+        "validation": validation,
+        "n_units_fitted": len(fitted),
+        "n_ct_fitted": sum(1 for k, u in units.items() if u["ok"] and k[0] == "CT"),
+        "fit_max_cdf_err_median": round(_quantile(errs, 0.5), 4),
+        "fit_max_cdf_err_p90": round(_quantile(errs, 0.9), 4),
+        "ontario_est_n": int(round(tot, -3)),
+        "ontario_est_n_cutoff40": int(round(sum(a["est40"] for a in agg.values()), -3)),
+        "pop_share_ct": round(100.0 * n_ct / sum(a["pp"] for a in agg.values()), 1),
+        "pop_share_csd_fallback": round(100.0 * n_csd / sum(a["pp"] for a in agg.values()), 1),
+    }
+    return {"ridings": out, "meta": meta}
+
+
 def main():
     with SRC.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -714,7 +917,8 @@ def main():
     # UberCharity is an illustrative random sample: draw it from the CSV rows as-is (pre-override,
     # pre-drop) so TYPE_OVERRIDES / SITE_DROPS don't reshuffle the sample requests.
     uber = load_uber(_uber_pool)
-    payload = {"sites": sites, "meta": meta, "poverty": poverty, "donors": donors, "demand": demand, "uber": uber}
+    est = load_est_demand(demand)
+    payload = {"sites": sites, "meta": meta, "poverty": poverty, "donors": donors, "demand": demand, "uber": uber, "est": est}
     for _u in uber["requests"]:
         print("uber:", _u["id"], _u["pickup"]["name"][:30], "->", _u["dropoff"]["name"][:30], _u["item"], _u["amount_kg"], _u["tags"], _u["expires_in_min"], _u["distance_km"], _u["karma"])
     text = "window.OURS_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
@@ -727,6 +931,11 @@ def main():
         print("donor:", _d["name"], _d["year"], _d["total_lb"], _d["total_basis"], len(_d["parts"]), "parts", _d["where"])
     _dv = [r["bin"] for r in demand["ridings"].values()]
     print("demand ridings:", len(_dv), "bins:", [_dv.count(i) for i in range(5)], "missing:", demand["meta"]["missing"])
+    em = est["meta"]
+    print("est (MODELLED) deep poverty:", em["ontario_est_n"], "persons (cutoff 40%:", em["ontario_est_n_cutoff40"], ")",
+          "units fitted:", em["n_units_fitted"], "CT pop %:", em["pop_share_ct"], "fit max CDF err median/p90:",
+          em["fit_max_cdf_err_median"], em["fit_max_cdf_err_p90"])
+    print("est validation:", em["validation"])
     pm = poverty["meta"]
     print(
         "poverty nbhd:", pm["n_nbhd"],

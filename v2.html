@@ -125,6 +125,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-tankleg{display:flex;flex-direction:column;gap:5px;margin:2px 0 4px}
 .q0-tankleg-row{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:1.3}
 .q0-tankleg-row svg{flex:0 0 auto;width:auto!important;height:22px!important;max-width:40px;display:block;overflow:visible}
+.q0-tankleg-row.q0-tankleg-scale svg{height:56px!important;max-width:72px}
 .q0-rpanel .q0-tankline{font-size:12px;font-weight:700;line-height:1.35;margin:2px 0 2px}
 
 .q0-rpanel .q0-rest{margin-top:6px;padding-top:5px;border-top:1px dashed #cfd8d6}
@@ -683,9 +684,13 @@ function q0NeedLegend(){
 }
 
 /* Supply vs need (TEST): each riding is a tank. Fill = clients ÷ est. deep-poverty
-   headcount (raw ratio, both are people). Overflow (>100%) is a second, more
-   saturated bar like a boss HP bar, tagged ×N = floor(ratio). */
-const Q0_TANK_WATER='#4a9ec2',Q0_TANK_OVER='#36baf2';
+   headcount (raw ratio, both are people). Up to 100% the muted water is linear.
+   Past 100% a brighter bar fills bottom-up to (ratio-1)/7, so ×8 is a full bright
+   tank (Orléans, the max, is about 99%). Exact % and ×N stay in the panel. */
+const Q0_TANK_WATER='#4a9ec2',Q0_TANK_OVER='#36baf2',Q0_TANK_OVER_SPAN=7;
+function q0TankOverFrac(ratio){
+  return ratio>1?Math.min(1,(ratio-1)/Q0_TANK_OVER_SPAN):0;
+}
 function q0TankInfo(id){
   const r=(q0Demand().ridings||{})[id]||{},e=(q0Est().ridings||{})[id];
   const clients=r.clients,need=e&&e.est_n,name=r.name||'';
@@ -718,10 +723,26 @@ function q0TankIcon(fill,over,tag,na){
   const t=tag?`<text x="${w+3}" y="${h-4}" font-size="8" font-weight="700" fill="#eee">${q0Esc(tag)}</text>`:'';
   return `<svg width="${tag?34:16}" height="22" viewBox="0 0 ${tag?34:16} 22" aria-hidden="true"><rect x="${x}" y="${y}" width="${iw}" height="${ih}" rx="1.5" fill="#f4f8fb" fill-opacity=".15" stroke="#d0d6dc" stroke-width="1.2"/>${water}<rect x="${x}" y="${y}" width="${iw}" height="${ih}" rx="1.5" fill="none" stroke="#d0d6dc" stroke-width="1.2"/>${t}</svg>`;
 }
+function q0TankOverScale(){
+  const tw=14,th=48,x=2,y=4,W=58,H=56;
+  const ticks=[{r:2,label:'×2'},{r:4,label:'×4'},{r:8,label:'×8'}];
+  let marks='';
+  ticks.forEach(t=>{
+    const f=Math.min(1,(t.r-1)/Q0_TANK_OVER_SPAN),ty=y+th-f*th;
+    const dy=f>0.92?'.9em':'.35em';
+    marks+=`<line x1="${x+tw}" y1="${ty}" x2="${x+tw+5}" y2="${ty}" stroke="#d0d6dc" stroke-width="1"/>`+
+      `<text x="${x+tw+7}" y="${ty}" dy="${dy}" font-size="8" font-weight="700" fill="#eee">${t.label}</text>`;
+  });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`+
+    `<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="1.5" fill="#f4f8fb" fill-opacity=".15" stroke="#d0d6dc" stroke-width="1.2"/>`+
+    `<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="1.5" fill="${Q0_TANK_OVER}"/>`+
+    `<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="1.5" fill="none" stroke="#d0d6dc" stroke-width="1.2"/>`+
+    `${marks}</svg>`;
+}
 function q0TankLegend(){
   return `<div class="q0-dlhead"><b>Supply vs need</b><span>clients ÷ est. need</span></div>`+
-    `<div class="q0-tankleg"><div class="q0-tankleg-row">${q0TankIcon(.55,0,'')}<span>fill = food bank clients ÷ estimated people in need</span></div>`+
-    `<div class="q0-tankleg-row">${q0TankIcon(1,.4,'×2')}<span>overflow = a 2nd, more saturated bar (×N)</span></div>`+
+    `<div class="q0-tankleg"><div class="q0-tankleg-row">${q0TankIcon(.55,0,'')}<span>up to 100%: fill = clients ÷ estimated people in need</span></div>`+
+    `<div class="q0-tankleg-row q0-tankleg-scale">${q0TankOverScale()}<span>past 100%: a brighter fill, linear up to ×8</span></div>`+
     `<div class="q0-tankleg-row">${q0TankIcon(0,0,'',true)}<span>no client data</span></div></div>`+
     `<span class="q0-note">clients = unique people at a food bank over the year; need = modelled point-in-time count below 50% of LIM-AT</span>`;
 }
@@ -751,12 +772,12 @@ function q0TankPaint(){
     if(info.kind!=='ok'){
       body+=`<path d="${d}" fill="url(#q0tankhatch)" fill-opacity=".7" stroke="none" pointer-events="none"/>`;
     }else{
-      const pt=q0TankParts(info.ratio),x=bb.x,y=bb.y,w=bb.width,h=bb.height;
+      const x=bb.x,y=bb.y,w=bb.width,h=bb.height,of=q0TankOverFrac(info.ratio);
       body+=`<g clip-path="url(#${clip})" pointer-events="none">`;
       body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dce6ee" fill-opacity=".78" stroke="none"/>`;
       if(info.ratio>1){
         body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${Q0_TANK_WATER}" fill-opacity=".7" stroke="none"/>`;
-        if(pt.over>0){const oh=h*pt.over,oy=y+h-oh,lh=Math.max(oh*0.002,1.2*inv);
+        if(of>0){const oh=h*of,oy=y+h-oh,lh=Math.max(oh*0.002,1.2*inv);
           body+=`<rect x="${x}" y="${oy}" width="${w}" height="${oh}" fill="${Q0_TANK_OVER}" fill-opacity=".86" stroke="none"/>`;
           body+=`<rect x="${x}" y="${oy}" width="${w}" height="${lh}" fill="#d4f3fc" fill-opacity=".85" stroke="none"/>`}
       }else{
@@ -766,18 +787,12 @@ function q0TankPaint(){
       }
       body+=`</g>`;
     }
-    const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
     const showLab=area>=2200&&Math.min(sw,sh)>=24;
-    if(showLab){
-      // Map labels are ×N only (or "no data"). Percent lives in the panel and tooltip.
-      let txt='';
-      if(info.kind!=='ok')txt='no data';
-      else if(info.ratio>1)txt=q0TankParts(info.ratio).tag;
-      if(txt){
-        body+=`<g pointer-events="none" transform="translate(${cx} ${cy}) scale(${inv.toFixed(5)})">`+
-          `<text text-anchor="middle" dy=".35em" font-size="12" font-weight="800" fill="#152028" stroke="#fff" stroke-width="3.4" paint-order="stroke">${q0Esc(txt)}</text>`+
-          `</g>`;
-      }
+    if(showLab&&info.kind!=='ok'){
+      const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
+      body+=`<g pointer-events="none" transform="translate(${cx} ${cy}) scale(${inv.toFixed(5)})">`+
+        `<text text-anchor="middle" dy=".35em" font-size="12" font-weight="800" fill="#152028" stroke="#fff" stroke-width="3.4" paint-order="stroke">no data</text>`+
+        `</g>`;
     }
   });
   g.innerHTML=`<defs>${hatch}${clips}</defs>${body}`;

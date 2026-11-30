@@ -436,6 +436,95 @@ def load_demand():
     return {"ridings": out, "meta": meta}
 
 
+# ---------------------------------------------------------------------------
+# UberCharity: FICTIONAL concept layer. Sample open delivery requests (volunteer
+# drivers move surplus food for free). Pickups/drop-offs mostly reuse real sites;
+# generic "(sample)" points are invented near real places. src = sample_concept.
+UBER_SEED = 1207
+UBER_N = 16
+UBER_ITEMS = [  # item, kg range, tags, expires range (min)
+    ("Cooked meals (trays)", (8, 30), ["Fridge"], (60, 180)),
+    ("Fresh produce", (15, 80), [], (300, 1800)),
+    ("Bread and baked goods", (5, 25), [], (240, 720)),
+    ("Dairy (milk, yogurt)", (10, 40), ["Fridge"], (120, 600)),
+    ("Frozen meat", (10, 45), ["Frozen"], (90, 240)),
+    ("Canned and dry goods", (30, 120), [], (1440, 4320)),
+    ("Prepared sandwiches", (5, 15), ["Fridge"], (60, 150)),
+]
+UBER_GENERIC = [("Grocery store (sample)", "grocery", "Daily 8am–10pm"),
+                ("Farm (sample)", "farm", "Pickup 7–11am"),
+                ("Restaurant (sample)", "restaurant", "After close, 9–10pm"),
+                ("Bakery (sample)", "bakery", "After 6pm")]
+
+
+UBER_BY_TYPE = {
+    "food_bank": ("Fresh produce", "Dairy (milk, yogurt)", "Frozen meat", "Canned and dry goods", "Bread and baked goods"),
+    "grocery": ("Fresh produce", "Dairy (milk, yogurt)", "Frozen meat", "Canned and dry goods", "Bread and baked goods"),
+    "farm": ("Fresh produce",),
+    "restaurant": ("Cooked meals (trays)", "Prepared sandwiches"),
+    "bakery": ("Bread and baked goods",),
+}
+
+
+def _km(a, b):
+    import math
+    _la1, _lo1, _la2, _lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    _h = math.sin((_la2 - _la1) / 2) ** 2 + math.cos(_la1) * math.cos(_la2) * math.sin((_lo2 - _lo1) / 2) ** 2
+    return 6371.0 * 2 * math.asin(math.sqrt(_h))
+
+
+def load_uber(sites):
+    rng = random.Random(UBER_SEED)
+    gta = [s for s in sites if s["region"] in ("Toronto", "Peel", "York", "Durham", "Halton") and not s["approx"]]
+    banks = [s for s in gta if s["type"] == "food_bank"]
+    drops = [s for s in gta if s["type"] in ("food_bank", "meal_program")]
+    out = []
+    _i = 0
+    while len(out) < UBER_N and _i < 500:
+        _i += 1
+        if len(out) % 2 == 0:
+            _s = rng.choice(banks)
+            pick = {"name": _s["name"], "type": "food_bank", "address": _s["address"] or _s["region"],
+                    "hours": "Mon–Fri 9am–5pm (sample)", "lat": _s["lat"], "lon": _s["lon"]}
+        else:
+            _g = rng.choice(UBER_GENERIC)
+            _s = rng.choice(gta)
+            pick = {"name": _g[0], "type": _g[1], "address": "near " + (_s["address"] or _s["region"]).split("  ")[-1],
+                    "hours": _g[2], "lat": round(_s["lat"] + rng.uniform(-.006, .006), 5),
+                    "lon": round(_s["lon"] + rng.uniform(-.008, .008), 5)}
+        _p = (pick["lat"], pick["lon"])
+        if rng.random() < .12:
+            _d = rng.choice(gta)
+            drop = {"name": "Private home (approx.)", "type": "home", "address": "approx. location (sample)",
+                    "lat": round(_d["lat"] + rng.uniform(-.01, .01), 5), "lon": round(_d["lon"] + rng.uniform(-.012, .012), 5)}
+        else:
+            _cand = [s for s in drops if 2.5 <= _km(_p, (s["lat"], s["lon"])) <= 18 and s["name"] != pick["name"]]
+            if not _cand:
+                continue
+            _d = rng.choice(_cand)
+            drop = {"name": _d["name"], "type": _d["type"], "address": _d["address"] or _d["region"],
+                    "lat": _d["lat"], "lon": _d["lon"]}
+        dist = round(_km(_p, (drop["lat"], drop["lon"])), 1)
+        if dist < 1 or dist > 25:
+            continue
+        item, kgr, tags, exr = rng.choice([_x for _x in UBER_ITEMS if _x[0] in UBER_BY_TYPE[pick['type']]])
+        kg = rng.randint(*kgr)
+        tags = list(tags) + (["Heavy"] if kg >= 40 else [])
+        exp = rng.randint(*exr)
+        size = "sedan" if kg < 25 else ("SUV" if kg < 60 else "van")
+        karma = int(round(5 + dist * .8 + kg / 10 + (5 if exp < 120 else 0)))
+        out.append({"id": "uc%02d" % (len(out) + 1), "pickup": pick, "dropoff": drop, "item": item,
+                    "amount_kg": kg, "size_hint": size, "tags": tags, "expires_in_min": exp,
+                    "distance_km": dist, "karma": karma, "src": "sample_concept"})
+    meta = {"note": "FICTIONAL concept scenario (UberCharity). Sample requests generated with seed %d; "
+                    "pickups/drop-offs reuse real sites where named, '(sample)' points are invented; "
+                    "distance is straight-line." % UBER_SEED,
+            "seed": UBER_SEED, "n": len(out),
+            "leaderboard": [{"name": "Priya S.", "karma": 412}, {"name": "Marc L.", "karma": 365},
+                            {"name": "Jamal O.", "karma": 298}, {"name": "Wen T.", "karma": 251}]}
+    return {"requests": out, "meta": meta}
+
+
 def main():
     with SRC.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -511,7 +600,10 @@ def main():
     poverty = load_poverty()
     donors = load_donors()
     demand = load_demand()
-    payload = {"sites": sites, "meta": meta, "poverty": poverty, "donors": donors, "demand": demand}
+    uber = load_uber(sites)
+    payload = {"sites": sites, "meta": meta, "poverty": poverty, "donors": donors, "demand": demand, "uber": uber}
+    for _u in uber["requests"]:
+        print("uber:", _u["id"], _u["pickup"]["name"][:30], "->", _u["dropoff"]["name"][:30], _u["item"], _u["amount_kg"], _u["tags"], _u["expires_in_min"], _u["distance_km"], _u["karma"])
     text = "window.OURS_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
     OUT.write_text(text, encoding="utf-8")
     print("wrote %s (%d bytes, %d sites, skipped %d)" % (OUT, OUT.stat().st_size, len(sites), len(skipped)))

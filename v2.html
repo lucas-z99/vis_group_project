@@ -153,7 +153,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uitem{font-size:14px;font-weight:700;margin-top:6px}
 .q0-utags{display:flex;gap:5px;margin:6px 0}
 .q0-utag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;color:#fff}
-.q0-utag.Frozen{background:#1565c0}.q0-utag.Fridge{background:#00897b}.q0-utag.Heavy{background:#6d4c41}
+.q0-utag.Frozen{background:#1565c0}.q0-utag.Fridge{background:#00897b}.q0-utag.Heavy{background:#6d4c41}.q0-utag.Meat{background:#c62828}.q0-utag.Fragile{background:#8e24aa}
 .q0-usite{display:flex;gap:8px;margin:6px 0}
 .q0-usite i{flex:0 0 10px;height:10px;margin-top:4px;border-radius:50%;background:#111}
 .q0-usite i.sq{border-radius:2px}
@@ -721,7 +721,7 @@ function q0SyncDelivery(){q0ApplyLayers()}
 const Q0U={linked:false,sel:null,active:null,step:0,done:{},karma:0,code:'',confirmed:false,photo:false,t0:Date.now(),near:[]};
 const Q0U_Z=1.4;
 const Q0U_STEPS=['Accept','Arrive at pickup','Verify','Picked up','Deliver','Photo proof','Done'];
-const Q0U_TAGICON={Frozen:'❄',Fridge:'🧊',Heavy:'🏋'};
+const Q0U_TAGICON={Frozen:'❄',Fridge:'🧊',Heavy:'🏋',Meat:'🥩',Fragile:'🥚'};
 function q0UReqs(){return (window.OURS_DATA&&OURS_DATA.uber&&OURS_DATA.uber.requests)||[]}
 function q0UReq(id){return q0UReqs().find(_r=>_r.id===id)}
 function q0UMinLeft(r){return Math.max(0,r.expires_in_min-(Date.now()-Q0U.t0)/60000)}
@@ -748,6 +748,8 @@ function q0UHowTo(r){
   if(t.includes('Frozen'))lines.push('Frozen: use an insulated bag and drive straight to the drop-off.');
   if(t.includes('Fridge'))lines.push('Keep cold with a cooler bag or the AC on; deliver within ~2 h.');
   if(t.includes('Heavy'))lines.push('Heavy: bring a dolly or ask staff to help load.');
+  if(t.includes('Meat'))lines.push('Meat: keep sealed and separate from other food.');
+  if(t.includes('Fragile'))lines.push('Fragile: don\'t stack; place on the seat or floor.');
   if(!lines.length)lines.push('No special handling. Keep it dry and secured in the trunk.');
   return lines.slice(0,3).map(_l=>`<div>${_l}</div>`).join('');
 }

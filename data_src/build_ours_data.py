@@ -371,6 +371,13 @@ def _top_shares(row, cols, n=3):
     return [{"label": lab, "pct": round(100.0 * v / _tot, 1)} for lab, v in _vals[:n] if v > 0]
 
 
+def _all_shares(row, cols):
+    """Every category's share (same order as cols), for the compare-on-hover deltas."""
+    _vals = [_num(row.get(col)) or 0 for col, _ in cols]
+    _tot = sum(_vals)
+    return [round(100.0 * v / _tot, 1) for v in _vals] if _tot else []
+
+
 def load_demand():
     geo = json.loads(RIDINGS_SRC.read_text(encoding="utf-8"))
     pops = {int(f["properties"]["ED_ID"]): f["properties"].get("population") for f in geo["features"]}
@@ -412,6 +419,8 @@ def load_demand():
             "spark": spark,
             "hh": _top_shares(prof, HH_COLS) if prof and has else [],
             "inc": _top_shares(prof, INC_COLS) if prof and has else [],
+            "hhA": _all_shares(prof, HH_COLS) if prof and has else [],
+            "incA": _all_shares(prof, INC_COLS) if prof and has else [],
         }
     labels = ["< %d" % DEMAND_BREAKS[0]] + ["%d–%d" % (a, b) for a, b in zip(DEMAND_BREAKS, DEMAND_BREAKS[1:])] + ["≥ %d" % DEMAND_BREAKS[-1]]
     meta = {
@@ -422,6 +431,8 @@ def load_demand():
         "breaks": DEMAND_BREAKS,
         "labels": labels,
         "colors": DEMAND_COLORS,
+        "hhLabels": [lab for _, lab in HH_COLS],
+        "incLabels": [lab for _, lab in INC_COLS],
         "missing": missing,
         "note": "Counted by client home location; Feed Ontario members only; food bank use, not food insecurity.",
     }

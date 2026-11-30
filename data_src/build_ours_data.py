@@ -2,6 +2,7 @@
 """Build ours_data.js from the canonical food-program CSV, poverty tables, donor mix and Feed Ontario demand (+ geo_ridings.js)."""
 import csv
 import json
+import random
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -20,6 +21,10 @@ REGION_ORDER = ("Toronto", "Peel", "York", "Durham", "Halton", "Other Ontario")
 # reads as "low" rather than "no data" / white. Other four classes unchanged.
 POVERTY_COLORS = ["#e6e4f0", "#cbc9e2", "#9e9ac8", "#756bb1", "#54278f"]
 TORONTO_CDUID = "3520"
+# Food delivery reach guess: normal(mean, sd) km per site, clamped, fixed seed.
+REACH_SEED = 9721
+REACH_GUESS = {"Toronto": (8.0, 2.0), "_other": (15.0, 4.0)}
+REACH_MIN_KM, REACH_MAX_KM = 3.0, 25.0
 TORONTO_CSDUID = "3520005"
 N_CLASSES = 5
 
@@ -437,6 +442,7 @@ def main():
 
     sites = []
     skipped = []
+    _reach_rng = random.Random(REACH_SEED)
     source_tokens = Counter()
     for row in rows:
         lat, lon = row.get("lat") or "", row.get("lon") or ""
@@ -463,6 +469,11 @@ def main():
             "source": sources,
             "approx": (row.get("geocode") or "") == "town_centroid",
         })
+        if sites[-1]["type"] == "food_delivery":
+            # No published service areas: a randomised guess per site ("guess ranged").
+            _mu, _sd = REACH_GUESS.get(sites[-1]["region"], REACH_GUESS["_other"])
+            sites[-1]["reach_km"] = round(min(REACH_MAX_KM, max(REACH_MIN_KM, _reach_rng.gauss(_mu, _sd))), 1)
+            sites[-1]["reach_src"] = "guess_ranged"
 
     by_type = Counter(s["type"] for s in sites)
     by_region = Counter(s["region"] for s in sites)
@@ -491,6 +502,9 @@ def main():
         "counts_by_type": type_counts,
         "counts_by_region": region_counts,
         "approx_n": sum(1 for s in sites if s["approx"]),
+        "reach": ("food_delivery only: reach_km is a guess (reach_src=guess_ranged), normal(8, 2) km in Toronto, "
+                  "normal(15, 4) km elsewhere, clamped %g-%g km, random seed %d; no published service areas"
+                  % (REACH_MIN_KM, REACH_MAX_KM, REACH_SEED)),
         "sources": dict(source_tokens.most_common()),
     }
 

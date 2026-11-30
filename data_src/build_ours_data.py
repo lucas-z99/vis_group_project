@@ -442,9 +442,9 @@ DEMAND_COLORS = ["#edf8fb", "#b2e2e2", "#66c2a4", "#2ca25f", "#006d2c"]  # Color
 # households with a known value (unknown excluded).
 HH_COLS = [("single", "Single adults"), ("tw_prn_", "Two-parent families"),
            ("cpls___", "Couples, no children"), ("sngl_p_", "Single parents"), ("other_x", "Other")]
-INC_COLS = [("scl_sss", "Social assistance"), ("disblty", "Disability support"),
+INC_COLS = [("no_incm", "No income"), ("scl_sss", "Social assistance"), ("disblty", "Disability support"),
             ("emplym_", "Employment"), ("pension", "Pension"), ("EI", "EI"),
-            ("stdnt_l", "Student loans"), ("no_incm", "No income"), ("other", "Other")]
+            ("stdnt_l", "Student loans"), ("other", "Other")]
 
 
 def _top_shares(row, cols, n=3):

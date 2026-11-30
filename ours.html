@@ -63,9 +63,9 @@ svg.q0map.dragging{cursor:grabbing}
 svg.q0map.show-approx .q0-approx{fill:none;stroke:var(--c);stroke-width:1.6;r:5px}
 /* Q0 donor balls */
 .q0-ball{fill:#f07a2a;fill-opacity:.62;stroke:#7a3300;stroke-width:1}
+#q0donorlayer,#q0donorlayer *{pointer-events:none}
 .q0-hit{fill:transparent;stroke:none}
-.q0-donor{cursor:pointer}
-.q0-donor .q0-wedges{pointer-events:none}
+svg.q0map.over-ball{cursor:pointer}
 .q0-dpanel{position:absolute;z-index:3;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11px;line-height:1.4;color:var(--ink);pointer-events:none;max-width:290px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .q0-dpanel[hidden]{display:none}
 .q0-dpanel b{display:block;font-size:12px}
@@ -228,7 +228,7 @@ function q0(t,a){
 const Q0_BALL_RMAX=36,Q0_BALL_RMIN=3.5,Q0_BALL_HOVER_R=100,Q0_BALL_MS=420,Q0_BALL_HOLE=.55,Q0_BALL_FILL='#f07a2a';
 const Q0_BASIS={total_rescued_lb:'rescued',total_distributed_lb:'distributed',donated_lb:'donated',total_received_lb:'received',program_or_source_lb:'recovered','sum of published donor lb':'donated (itemized)'};
 const q0HoverParam=new URLSearchParams(location.search).get('q0hover');
-let q0BallActive=null;
+let q0BallActive=null,q0BallTimer=null;
 function q0Donors(){return (window.OURS_DATA&&OURS_DATA.donors&&OURS_DATA.donors.list)||[]}
 function q0BallMax(){return Math.max(1,...q0Donors().map(_d=>_d.total_lb))}
 function q0BallR(v){return Math.max(Q0_BALL_RMIN,Q0_BALL_RMAX*Math.sqrt(v/q0BallMax()))}
@@ -322,7 +322,9 @@ function q0DonorPanelPos(){
   panel.style.left=Math.max(6,left)+'px';panel.style.top=top+'px';
 }
 function q0BallEnter(el,instant){
-  if(q0BallActive&&q0BallActive!==el)q0BallLeave(q0BallActive);
+  if(q0BallTimer){clearTimeout(q0BallTimer);q0BallTimer=null}
+  if(q0BallActive===el)return;
+  if(q0BallActive)q0BallLeave(q0BallActive);
   q0BallActive=el;
   el.parentNode.appendChild(el);
   q0BallAnimate(el,1,instant);
@@ -330,21 +332,49 @@ function q0BallEnter(el,instant){
   if(d&&panel){panel.innerHTML=q0DonorPanelHtml(d);panel.hidden=false;q0DonorPanelPos()}
 }
 function q0BallLeave(el){
-  q0BallAnimate(el,0);
-  if(q0BallActive===el){q0BallActive=null;const panel=$('q0dpanel');if(panel)panel.hidden=true}
+  if(q0BallTimer){clearTimeout(q0BallTimer);q0BallTimer=null}
+  if(el)q0BallAnimate(el,0);
+  if(!el||q0BallActive===el){q0BallActive=null;const panel=$('q0dpanel');if(panel)panel.hidden=true}
+}
+function q0BallCollapse(){q0BallLeave(q0BallActive)}
+/* Hover is hit-tested geometrically from one svg pointermove handler (the
+   donor layer has pointer-events:none), so re-appending the ball, the growing
+   radius, pointer capture during drags or redraws can't strand it open.
+   Open ball: hit area = its expanded disc. Closed balls: their small radius. */
+function q0BallScreen(d){return [Q0.tx+Q0.scale*Q0_WORLD.X(d.lon),Q0.ty+Q0.scale*Q0_WORLD.Y(d.lat)]}
+function q0BallHit(sx,sy){
+  if(Q0.donors===false)return null;
+  const g=$('q0donorlayer');if(!g)return null;
+  if(q0BallActive&&q0BallActive.isConnected){
+    const d=q0Donors().find(_d=>_d.id===q0BallActive.dataset.donor);
+    if(d){const [x,y]=q0BallScreen(d),R=Math.max(q0BallR(d.total_lb),Q0_BALL_HOVER_R)*Math.max(.15,q0Ease(q0BallActive._t||0));
+      if(Math.hypot(sx-x,sy-y)<=Math.max(R,q0BallR(d.total_lb)))return q0BallActive}
+  }
+  // closed balls: topmost (smallest, drawn last) first
+  const els=[...g.querySelectorAll('.q0-donor')].reverse();
+  for(const el of els){
+    const d=q0Donors().find(_d=>_d.id===el.dataset.donor);if(!d)continue;
+    const [x,y]=q0BallScreen(d);
+    if(Math.hypot(sx-x,sy-y)<=Math.max(q0BallR(d.total_lb),5))return el;
+  }
+  return null;
+}
+function q0BallPointer(sx,sy){
+  const el=q0BallHit(sx,sy),svg=$('q0map');
+  if(svg)svg.classList.toggle('over-ball',!!el);
+  if(el){q0BallEnter(el);return}
+  if(q0BallActive&&!q0BallTimer)q0BallTimer=setTimeout(()=>{q0BallTimer=null;q0BallCollapse()},150);
 }
 function q0BindDonors(){
-  const g=$('q0donorlayer');if(!g)return;
-  q0BallActive=null;
-  g.querySelectorAll('.q0-donor').forEach(el=>{
-    el.addEventListener('pointerenter',()=>q0BallEnter(el));
-    el.addEventListener('pointerleave',()=>q0BallLeave(el));
-  });
+  const g=$('q0donorlayer');
+  q0BallLeave(null);
+  if(!g)return;
   if(q0HoverParam&&Q0.donors!==false){
     const el=g.querySelector(`[data-donor="${q0HoverParam}"]`);
     if(el)q0BallEnter(el,true);
   }
 }
+window.q0BallPointer=q0BallPointer;window.q0BallCollapse=q0BallCollapse;window.q0BallState=()=>q0BallActive?q0BallActive.dataset.donor:null;
 function q0SizeLegend(){
   const vals=[30e6,10e6,1e6],rs=vals.map(q0BallR),h=Math.ceil(rs[0]*2)+4,w=Math.ceil(rs[0]*2)+70;
   const cx=rs[0]+2,by=h-2;
@@ -645,19 +675,25 @@ function bindQ0Map(){
     start={x:e.clientX,y:e.clientY,tx:Q0.tx,ty:Q0.ty};
     moved=false;
   });
+  const toMap=e=>{const r=svg.getBoundingClientRect();return [(e.clientX-r.left)*(Q0.w/r.width),(e.clientY-r.top)*(Q0.h/r.height)]};
   svg.addEventListener('pointermove',e=>{
+    if(!start||!moved){const [mx,my]=toMap(e);if(!start)q0BallPointer(mx,my)}
     if(!start)return;
     let r=svg.getBoundingClientRect();
     let px=(e.clientX-start.x)*(Q0.w/r.width), py=(e.clientY-start.y)*(Q0.h/r.height);
     if(!moved&&Math.hypot(px,py)<4)return;
-    if(!moved){svg.setPointerCapture(e.pointerId);svg.classList.add('dragging');moved=true}
+    if(!moved){svg.setPointerCapture(e.pointerId);svg.classList.add('dragging');moved=true;q0BallCollapse()}
     Q0.tx=start.tx+px; Q0.ty=start.ty+py; q0Apply(false);
   });
   function endPtr(){start=null;svg.classList.remove('dragging');if(moved){suppressMapClick=true;setTimeout(()=>suppressMapClick=false,100)}moved=false}
   svg.addEventListener('pointerup',endPtr);
   svg.addEventListener('pointercancel',endPtr);
+  stage.addEventListener('pointerleave',()=>q0BallCollapse());
+  svg.addEventListener('click',e=>{if(suppressMapClick)return;const [mx,my]=toMap(e);if(!q0BallHit(mx,my))q0BallCollapse()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')q0BallCollapse()});
   svg.addEventListener('wheel',e=>{
     e.preventDefault();
+    q0BallCollapse();
     let r=svg.getBoundingClientRect();
     let sx=(e.clientX-r.left)*(Q0.w/r.width), sy=(e.clientY-r.top)*(Q0.h/r.height);
     let f=e.deltaY>0?1/1.18:1.18;

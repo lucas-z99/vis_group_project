@@ -175,6 +175,8 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-uthumb{width:200px;height:130px;margin:10px auto;border-radius:6px;background:repeating-linear-gradient(45deg,#ddd 0 10px,#eee 10px 20px);display:flex;align-items:center;justify-content:center;color:#666;font-size:12px}
 .q0-uflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7;transition:opacity .35s}
 .q0-uflash.on{opacity:.95;transition:none}
+.q0-uthanks{font-size:24px;font-weight:800;color:#2e7d32;margin-top:4px}
+.q0-uthanksub{font-size:15px;line-height:1.4;margin:8px 0 4px}
 .q0-ulocknote{font-size:12px;font-weight:700;color:#c62828;white-space:nowrap}
 .q0-ulocknote[hidden]{display:none}
 .q0-bar.locked input{pointer-events:none}
@@ -727,7 +729,7 @@ function q0USync(){
   const road=$('q0uroad');if(road){road.innerHTML=q0URoadHtml();road.classList.toggle('preview',!Q0U.active)}
   const board=$('q0uboard');if(board)board.innerHTML=q0UBoardHtml();
   const panel=$('q0upanel');
-  if(panel){const show=on&&!!(Q0U.active||Q0U.sel);panel.hidden=!show;if(show)panel.innerHTML=q0UPanelHtml()}
+  if(panel){const show=on&&!!(Q0U.active||Q0U.sel)&&!(Q0U.active&&Q0U.step===6);panel.hidden=!show;if(show)panel.innerHTML=q0UPanelHtml()}
   document.querySelectorAll('#q0upins .q0-upin').forEach(_p=>{
     const id=_p.dataset.ureq;
     _p.style.display=Q0U.active&&Q0U.active!==id?'none':'';
@@ -772,6 +774,12 @@ function q0UPhotoModal(){
     `<div class="q0-uitem">Photo captured</div><div class="q0-uthumb">📷 drop-off photo (demo)</div><div class="q0-uwait ok">✓ Receiver confirmed</div><div class="q0-ubtns"><button class="q0-ubtn ok" data-uact="finish">Submit</button></div>`:
     `<div class="q0-uitem">Take a photo at the drop-off to confirm</div><div class="q0-uthumb">camera</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="photo">Take photo</button><button class="q0-ulink" data-uact="modalclose">Back</button></div>`);
 }
+// people fed: ~1.2 kg of food per meal, ~3 meals per person per day
+function q0UPeopleFed(kg){return Math.max(1,Math.round(kg/1.2/3))}
+function q0UThanks(r){
+  const m=q0UPeopleFed(r.amount_kg);
+  q0UModal(`<div class="q0-uthanks">Thank you!</div><div class="q0-uthanksub">You earned ${r.karma} karma and fed about ${m} ${m===1?'person':'people'} today!</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="done">Done</button></div>`);
+}
 function q0UAct(act){
   const id=Q0U.active||Q0U.sel,r=id&&q0UReq(id);
   if(act==='near'){q0UNear();return}
@@ -785,8 +793,7 @@ function q0UAct(act){
   else if(act==='complete'){Q0U.step=5;Q0U.photo=false;q0UPhotoModal()}
   else if(act==='modalclose'){Q0U.step=4;q0UModal(null)}
   else if(act==='photo'){const f=$('q0uflash');if(f){f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60)}Q0U.photo=true;q0UPhotoModal()}
-  else if(act==='finish'&&r){Q0U.step=6;Q0U.karma+=r.karma;Q0U.done[r.id]=true;
-    q0UModal(`<div class="q0-uexp g">✓<small>Delivery complete · Thank you!</small></div><div class="q0-uitem">${r.amount_kg} kg of food saved</div><div>karma +${r.karma} · your total ${Q0U.karma}</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="done">Done</button></div>`)}
+  else if(act==='finish'&&r){Q0U.step=6;Q0U.karma+=r.karma;Q0U.done[r.id]=true;q0UThanks(r)}
   else if(act==='done'){q0UModal(null);Q0U.active=null;Q0U.sel=null;Q0U.step=0}
   else if(act==='cancel'){q0UModal(null);Q0U.active=null;Q0U.step=0;q0UToast('Delivery cancelled')}
   q0USync();
@@ -815,7 +822,8 @@ function q0UDevHooks(){
     Q0U.sel=id;
     if(st>=1){Q0U.active=id;Q0U.step=st>=4?4:st>=3?4:st;if(st===2){Q0U.code='4821';Q0U.confirmed=false}
       if(st===3){Q0U.step=2;Q0U.code='4821';Q0U.confirmed=true}
-      if(st>=5){Q0U.step=5;Q0U.photo=st>=6;q0UPhotoModal()}}
+      if(st>=5){Q0U.step=5;Q0U.photo=st>=6;q0UPhotoModal()}
+      if(st>=7){Q0U.step=6;Q0U.karma+=q0UReq(id).karma;Q0U.done[id]=true;q0UThanks(q0UReq(id))}}
   }
 }
 setInterval(()=>{if(Q0.zone==='uber')q0USync()},30000);

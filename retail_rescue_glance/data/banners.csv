@@ -1,0 +1,32 @@
+org_id,banner,format,provinces
+LOBLAW,Loblaws,supermarket (corporate),"ON, QC, AB, BC …"
+LOBLAW,Real Canadian Superstore,supermarket (corporate),ON and Western Canada
+LOBLAW,Zehrs,supermarket (corporate),ON
+LOBLAW,Fortinos,supermarket (franchised),ON
+LOBLAW,Your Independent Grocer,supermarket (franchised),several
+LOBLAW,Valu-mart,supermarket (franchised),ON
+LOBLAW,City Market,supermarket (franchised),several
+LOBLAW,Provigo,supermarket,QC
+LOBLAW,Atlantic Superstore,supermarket (corporate),Atlantic Canada
+LOBLAW,Dominion,supermarket (corporate),NL
+LOBLAW,No Frills,hard discount (franchised),several
+LOBLAW,Maxi,hard discount (corporate),QC
+LOBLAW,T&T Supermarket,other retail (corporate),several
+LOBLAW,Real Canadian Wholesale Club,wholesale (corporate),several
+LOBLAW,Shoppers Drug Mart / Pharmaprix,pharmacy (Associate-owned),all
+METRO,Metro,supermarket,"ON, QC"
+METRO,Food Basics,discount,ON
+METRO,Super C,discount,QC
+METRO,Adonis,supermarket,"QC, ON"
+METRO,Marché Richelieu,neighbourhood (affiliated),"QC, NB"
+METRO,Première Moisson,bakery,"QC, ON"
+WALMART,Walmart,supercentre / discount store,all provinces
+EMPIRE,Sobeys,supermarket,all except QC
+EMPIRE,Safeway,supermarket,"ON, West"
+EMPIRE,IGA,supermarket,"QC, West, NB"
+EMPIRE,IGA Extra,supermarket,"QC, NB"
+EMPIRE,FreshCo,discount,"ON, West"
+EMPIRE,Foodland,community,"ON, Atlantic"
+EMPIRE,Farm Boy,fresh market,ON
+EMPIRE,Longo's,supermarket,ON
+EMPIRE,Thrifty Foods,supermarket,BC

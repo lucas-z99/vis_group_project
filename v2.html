@@ -4664,7 +4664,7 @@ function renderChrome(){
     }).join("");
     const srcOn=state.rr==="sources";
     const nSrc=(window.App&&App.data&&App.data.sources)?App.data.sources.length:90;
-    sub.innerHTML=`<div class="rr-head"><b>Retail Rescue at a Glance</b><span class="ask">Which grocery partners and channels should an Ontario food-rescue organization pursue? Six charts, published data only.</span></div><div class="rr-tabs">${tabs}<button type="button" class="srclink${srcOn?" active":""}" data-rr="sources" ${srcOn?"aria-current=\"page\"":""}>Sources (${nSrc})</button></div>`;
+    sub.innerHTML=`<div class="rr-head"><span class="ask">Which grocery partners and channels should an Ontario food-rescue organization pursue? Six charts, published data only.</span></div><div class="rr-tabs">${tabs}<button type="button" class="srclink${srcOn?" active":""}" data-rr="sources" ${srcOn?"aria-current=\"page\"":""}>Sources (${nSrc})</button></div>`;
   }
   writeViewParams();
 }

@@ -311,14 +311,17 @@ button.toptab.active{color:var(--accent);border-bottom-color:var(--accent)}
 .subbar.sub-toronto button[data-sub]:hover,.subbar.sub-toronto button[data-sub]:focus-visible{color:var(--ink)}
 .subbar.sub-toronto button[data-sub].active{color:var(--accent);border-bottom-color:var(--accent)}
 
-/* Retail: recover her header + #cnav. Title row matches her .cbrand (16px/700, 10px top pad); tab row is her 38px nav */
+/* Retail: recover her header + #cnav. Title + subtitle like her .cbrand; tab row is her 38px nav */
 .subbar.sub-retail{display:block;height:auto;background:#fcfcfb;color:#0b0b0b;border-top-color:rgba(11,11,11,.10);padding:0}
 body.tab-retail{background:#f9f9f7;overflow:auto}
 body.tab-retail nav.chrome{border-bottom-color:rgba(11,11,11,.10)}
-.subbar.sub-retail .rr-head{display:flex;align-items:center;gap:12px;padding:10px 16px 0;min-width:0}
+.subbar.sub-retail .rr-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:10px 16px 0;min-width:0}
 .subbar.sub-retail .rr-head b{font-size:16px;font-weight:700;line-height:23.2px;color:#0b0b0b;white-space:nowrap}
-.subbar.sub-retail .rr-head .tab-i{margin-left:auto;border-color:rgba(11,11,11,.10);background:#fcfcfb;color:#52514e}
-.subbar.sub-retail .rr-head .tab-i:hover,.subbar.sub-retail .rr-head .tab-i[aria-expanded="true"]{color:#2a78d6;border-color:#2a78d6}
+.subbar.sub-retail .rr-head .ask{color:#52514e;font-size:13px;font-weight:400;line-height:18.85px;flex:1;min-width:0}
+@media (max-width:900px){
+  .subbar.sub-retail .rr-head .ask{order:3;flex-basis:100%}
+  .subbar.sub-retail .rr-head b{flex:1}
+}
 .subbar.sub-retail .rr-tabs{display:flex;align-items:stretch;gap:2px;overflow-x:auto;scrollbar-width:none;margin-top:6px;padding:0 16px}
 .subbar.sub-retail .rr-tabs::-webkit-scrollbar{display:none}
 .subbar.sub-retail .rr-tabs button{display:inline-flex;align-items:center;gap:7px;height:38px;padding:8px 12px;border:0;border-bottom:2px solid transparent;background:none;color:#52514e;font-size:14px;font-weight:400;line-height:20.3px;white-space:nowrap;flex:0 0 auto;cursor:pointer;font-family:inherit;text-decoration:none}
@@ -4653,7 +4656,7 @@ function renderChrome(){
     }).join("");
     const srcOn=state.rr==="sources";
     const nSrc=(window.App&&App.data&&App.data.sources)?App.data.sources.length:90;
-    sub.innerHTML=`<div class="rr-head"><b>Retail Rescue at a Glance</b>${infoBtn("retail")}</div><div class="rr-tabs">${tabs}<button type="button" class="srclink${srcOn?" active":""}" data-rr="sources" ${srcOn?"aria-current=\"page\"":""}>Sources (${nSrc})</button></div>`;
+    sub.innerHTML=`<div class="rr-head"><b>Retail Rescue at a Glance</b><span class="ask">Which grocery partners and channels should an Ontario food-rescue organization pursue? Six charts, published data only.</span></div><div class="rr-tabs">${tabs}<button type="button" class="srclink${srcOn?" active":""}" data-rr="sources" ${srcOn?"aria-current=\"page\"":""}>Sources (${nSrc})</button></div>`;
   }
   writeViewParams();
 }

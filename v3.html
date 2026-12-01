@@ -288,46 +288,60 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-srccard .links a{margin-right:8px;white-space:nowrap}
 
 
-/* === v3 chrome: compact 3-tab bar + optional second row === */
+/* === v3 chrome: 38px root bar + original-feel group rows === */
 nav.chrome{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex:0 0 auto;padding:0}
-.topbar{height:30px;display:flex;align-items:stretch;min-width:0}
-.topbar-in{display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:none;height:30px;flex:1;min-width:0;padding:0 8px}
+.topbar{height:38px;display:flex;align-items:stretch;min-width:0}
+.topbar-in{display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:none;height:38px;flex:1;min-width:0;padding:0 10px}
 .topbar-in::-webkit-scrollbar{display:none}
-button.toptab{height:30px;padding:0 10px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font-size:12.5px;font-weight:650;line-height:28px;white-space:nowrap;flex:0 0 auto}
+button.toptab{height:38px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font-size:14px;font-weight:650;line-height:36px;white-space:nowrap;flex:0 0 auto}
 button.toptab:hover,button.toptab:focus-visible{color:var(--ink);background:var(--pale)}
 button.toptab.active{color:var(--accent);border-bottom-color:var(--accent)}
-.subbar{height:28px;display:flex;align-items:center;gap:0;border-top:1px solid var(--line);padding:0 8px;overflow-x:auto;scrollbar-width:none;background:#f7f9fc;min-width:0}
-.subbar::-webkit-scrollbar{display:none}
+
+/* default subbar (hidden on Map); group modifiers override thickness/feel */
+.subbar{display:flex;align-items:center;min-width:0;border-top:1px solid var(--line)}
 .subbar[hidden]{display:none!important}
-.subbar button,.subbar a.sublink{height:26px;padding:0 8px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font-size:12px;font-weight:600;line-height:24px;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;cursor:pointer;font-family:inherit}
-.subbar button:hover,.subbar a.sublink:hover,.subbar button:focus-visible,.subbar a.sublink:focus-visible{color:var(--ink);background:rgba(37,99,184,.06)}
-.subbar button.active,.subbar a.sublink.active,.subbar a.sublink[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
-.subbar .n{font-size:10px;width:15px;height:15px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid #c6d4e7;font-variant-numeric:tabular-nums;font-weight:700;line-height:1}
-.subbar button.active .n,.subbar a.sublink.active .n{background:var(--accent);border-color:var(--accent);color:#fff}
-.subbar .srclink{margin-left:auto}
-.subbar .tab-i{margin-left:auto;width:22px;height:22px;padding:0;border:1px solid #c6d4e7;border-radius:50%;background:#fff;color:var(--muted);font-size:11px;font-weight:750;font-style:italic;font-family:Georgia,serif;line-height:20px;display:inline-grid;place-items:center;cursor:pointer;flex:0 0 auto}
-.subbar .srclink + .tab-i,.subbar .tab-i + .srclink{margin-left:6px}
+.subbar .tab-i{width:22px;height:22px;padding:0;border:1px solid #c6d4e7;border-radius:50%;background:#fff;color:var(--muted);font-size:11px;font-weight:750;font-style:italic;font-family:Georgia,serif;line-height:20px;display:inline-grid;place-items:center;cursor:pointer;flex:0 0 auto}
 .subbar .tab-i:hover,.subbar .tab-i[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
-.subbar .srclink{margin-left:auto}
-/* when both i and Sources sit on the right, group them */
 .subbar .sub-right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.subbar .sub-right .srclink,.subbar .sub-right .tab-i{margin-left:0}
-.intro-pop{position:absolute;right:8px;top:calc(30px + 28px + 4px);z-index:30;max-width:min(420px,calc(100vw - 16px));background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(23,43,77,.16);padding:8px 10px;font-size:12px;line-height:1.45}
+
+/* Toronto second row = v2 Q1–Q4 tab bar: 41px, 14px/650, 9px 17px, 3px underline */
+.subbar.sub-toronto{height:41px;background:#fff;padding:0 14px;gap:6px;overflow-x:auto;scrollbar-width:none}
+.subbar.sub-toronto::-webkit-scrollbar{display:none}
+.subbar.sub-toronto button[data-sub]{height:41px;padding:9px 17px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-size:14px;font-weight:650;line-height:19.6px;white-space:nowrap;flex:0 0 auto;cursor:pointer;font-family:inherit}
+.subbar.sub-toronto button[data-sub]:hover,.subbar.sub-toronto button[data-sub]:focus-visible{color:var(--ink)}
+.subbar.sub-toronto button[data-sub].active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* Retail: recover her header + #cnav. Title row matches her .cbrand (16px/700, 10px top pad); tab row is her 38px nav */
+.subbar.sub-retail{display:block;height:auto;background:#fcfcfb;color:#0b0b0b;border-top-color:rgba(11,11,11,.10);padding:0}
+body.tab-retail{background:#f9f9f7;overflow:auto}
+body.tab-retail nav.chrome{border-bottom-color:rgba(11,11,11,.10)}
+.subbar.sub-retail .rr-head{display:flex;align-items:center;gap:12px;padding:10px 16px 0;min-width:0}
+.subbar.sub-retail .rr-head b{font-size:16px;font-weight:700;line-height:23.2px;color:#0b0b0b;white-space:nowrap}
+.subbar.sub-retail .rr-head .tab-i{margin-left:auto;border-color:rgba(11,11,11,.10);background:#fcfcfb;color:#52514e}
+.subbar.sub-retail .rr-head .tab-i:hover,.subbar.sub-retail .rr-head .tab-i[aria-expanded="true"]{color:#2a78d6;border-color:#2a78d6}
+.subbar.sub-retail .rr-tabs{display:flex;align-items:stretch;gap:2px;overflow-x:auto;scrollbar-width:none;margin-top:6px;padding:0 16px}
+.subbar.sub-retail .rr-tabs::-webkit-scrollbar{display:none}
+.subbar.sub-retail .rr-tabs button{display:inline-flex;align-items:center;gap:7px;height:38px;padding:8px 12px;border:0;border-bottom:2px solid transparent;background:none;color:#52514e;font-size:14px;font-weight:400;line-height:20.3px;white-space:nowrap;flex:0 0 auto;cursor:pointer;font-family:inherit;text-decoration:none}
+.subbar.sub-retail .rr-tabs button:hover,.subbar.sub-retail .rr-tabs button:focus-visible{color:#0b0b0b;background:#f3f2ee}
+.subbar.sub-retail .rr-tabs button.active{color:#0b0b0b;font-weight:600;border-bottom-color:#2a78d6}
+.subbar.sub-retail .rr-tabs .n{font-size:11px;width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid #c3c2b7;font-variant-numeric:tabular-nums;font-weight:400;line-height:1;color:#52514e}
+.subbar.sub-retail .rr-tabs button.active .n{background:#0b0b0b;border-color:#0b0b0b;color:#fcfcfb;font-weight:600}
+.subbar.sub-retail .rr-tabs .srclink{margin-left:auto;font-weight:400}
+
+.intro-pop{position:absolute;right:8px;top:calc(100% + 4px);z-index:30;max-width:min(420px,calc(100vw - 16px));background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(23,43,77,.16);padding:8px 10px;font-size:12px;line-height:1.45}
 .intro-pop[hidden]{display:none!important}
-body.tab-q0 .intro-pop{top:calc(30px + 4px)}
+body.tab-retail .intro-pop{background:#fcfcfb;color:#0b0b0b;border-color:rgba(11,11,11,.10);box-shadow:0 6px 20px rgba(11,11,11,.12)}
 body.tab-retail .filters,body.tab-retail .footer-nav,body.tab-retail .foot{display:none!important}
 body.tab-toronto .footer-nav,body.tab-toronto .foot{display:none!important}
 body.tab-toronto .heading{margin-bottom:8px}
 body.tab-toronto .heading .eyebrow{display:none}
 body.tab-toronto .heading h2{font-size:18px;margin:0 0 2px;letter-spacing:-.3px}
 body.tab-toronto .heading p{font-size:13px;margin:0;max-width:70rem}
-body.tab-retail{overflow:auto}
 body.tab-retail main.wrap{display:none!important}
 #rr[hidden]{display:none!important}
 #rr{max-width:1400px;margin:0 auto}
 #rr-tip{position:fixed;z-index:50;pointer-events:none;background:var(--surface-1,#fcfcfb);color:var(--text-primary,#0b0b0b);border:1px solid var(--border,rgba(11,11,11,.1));border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:7px 9px;font-size:12.5px;max-width:320px;opacity:0;transition:opacity .08s}
 #rr-tip.on{opacity:1}
-/* slightly tighter chart title inside Retail */
 #rr .chead{margin-bottom:10px}
 #rr .chead h1{font-size:20px}
 #rr main.clean,#rr #view.clean{padding-block:14px 32px}
@@ -4620,23 +4634,26 @@ function renderChrome(){
   closeIntro();
   if(top==="map"){
     sub.hidden=true;
+    sub.className="subbar";
     sub.innerHTML="";
   }else if(top==="toronto"){
     sub.hidden=false;
+    sub.className="subbar sub-toronto";
     const tabs=names.map((n,i)=>{
       const id=i+1,on=state.tab===id;
-      return `<button type="button" class="${on?"active":""}" data-sub="${id}" ${on?"aria-current=\"page\"":""}><span class="n">${id}</span>${esc(n)}</button>`;
+      return `<button type="button" class="${on?"active":""}" data-sub="${id}" ${on?"aria-current=\"page\"":""}>Q${id} · ${esc(n)}</button>`;
     }).join("");
     sub.innerHTML=tabs+`<div class="sub-right">${infoBtn("toronto")}</div>`;
   }else{
     sub.hidden=false;
+    sub.className="subbar sub-retail";
     const tabs=RR_CHARTS.map((c,i)=>{
       const on=(state.rr||"c1")===c.id;
       return `<button type="button" class="${on?"active":""}" data-rr="${c.id}" ${on?"aria-current=\"page\"":""}><span class="n">${i+1}</span>${esc(c.nav)}</button>`;
     }).join("");
     const srcOn=state.rr==="sources";
     const nSrc=(window.App&&App.data&&App.data.sources)?App.data.sources.length:90;
-    sub.innerHTML=tabs+`<div class="sub-right">${infoBtn("retail")}<button type="button" class="srclink${srcOn?" active":""}" data-rr="sources" ${srcOn?"aria-current=\"page\"":""}>Sources (${nSrc})</button></div>`;
+    sub.innerHTML=`<div class="rr-head"><b>Retail Rescue at a Glance</b>${infoBtn("retail")}</div><div class="rr-tabs">${tabs}<button type="button" class="srclink${srcOn?" active":""}" data-rr="sources" ${srcOn?"aria-current=\"page\"":""}>Sources (${nSrc})</button></div>`;
   }
   writeViewParams();
 }

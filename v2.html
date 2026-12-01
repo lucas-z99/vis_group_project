@@ -4562,11 +4562,11 @@ window.q0FitTo=q0FitTo;
 
 /* === v3 chrome + top-level views ======================================== */
 const TOP_VIEWS=[
+  {id:"retail",short:"Retail",long:"Retail Rescue at a Glance",
+    intro:"Which grocery partners and channels should an Ontario food-rescue organization pursue? Six charts, published data only."},
   {id:"map",short:"Ontario Food Access Map",long:"Ontario Food Access Map"},
   {id:"toronto",short:"Toronto",long:"Toronto Food Redistribution Explorer",
-    intro:"Food Rescue Explorer / T7 simulated case study. Explore where surplus food is available, where needs remain, and what a feasible redistribution could look like."},
-  {id:"retail",short:"Retail",long:"Retail Rescue at a Glance",
-    intro:"Which grocery partners and channels should an Ontario food-rescue organization pursue? Six charts, published data only."}
+    intro:"Food Rescue Explorer / T7 simulated case study. Explore where surplus food is available, where needs remain, and what a feasible redistribution could look like."}
 ];
 const RR_CHARTS=[
   {id:"c1",nav:"Partners"},{id:"c2",nav:"Banners"},{id:"c3",nav:"Trends"},
@@ -4589,8 +4589,10 @@ function readViewParams(){
     state.rr=rrIds.includes(rr)?rr:(rrIds.includes(h)?h:"c1");
   }else if(rrIds.includes(h)){
     state.top="retail";state.rr=h;
-  }else{
+  }else if(v==="map"||[...u.keys()].some(k=>k.startsWith("q0"))){
     state.top="map";state.tab=0;
+  }else{
+    state.top="retail";state.rr="c1";
   }
 }
 function writeViewParams(){

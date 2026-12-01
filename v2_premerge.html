@@ -1,0 +1,1798 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>T7 | Toronto Food Redistribution Explorer</title><style>
+:root{--ink:#172b4d;--muted:#53657e;--line:#dbe4f0;--bg:#f2f6fc;--paper:#fff;--accent:#2563b8;--orange:#bc582d;--blue:#514b9b;--pale:#e8f0fd}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}header{background:#173b70;color:#fff;padding:24px 0 20px}header .eyebrow{color:#c2dcff}h1{font-size:clamp(23px,3vw,34px);margin:3px 0 4px;letter-spacing:-.7px;line-height:1.2}h2{font-size:24px;line-height:1.25;margin:0 0 6px;letter-spacing:-.4px}h3{font-size:16px;margin:0 0 10px}p{margin:0 0 10px}.wrap{max-width:1320px;margin:auto;padding:0 28px}.eyebrow{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:1.4px}.subtitle{color:#dceaff;font-size:14px}.badge{display:inline-block;border:1px solid #8daedc;color:#dceaff;padding:3px 9px;border-radius:20px;font-size:11px;margin-left:8px;letter-spacing:.3px}nav{background:white;border-bottom:1px solid var(--line);position:relative;z-index:3}nav .wrap{display:flex;gap:6px;overflow:auto}button,select{font:inherit;color:inherit}button{cursor:pointer}nav button{white-space:nowrap;padding:15px 17px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-size:14px;font-weight:650}nav button.active{color:var(--accent);border-color:var(--accent)}main{padding-top:20px!important;padding-bottom:32px!important}.filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);padding:12px 16px;border-radius:12px;margin-bottom:18px}label{font-size:12px;color:var(--muted);font-weight:650;display:block}select{display:block;max-width:100%;padding:8px 28px 8px 10px;border:1px solid #c6d4e7;border-radius:7px;background:white;margin-top:4px;font-size:14px}button.small{padding:8px 12px;background:white;border:1px solid #c6d4e7;border-radius:7px;font-size:13px;font-weight:650}button.small:hover,button.small:focus-visible{background:var(--pale)}button.primary{background:var(--accent);color:white;border-color:var(--accent)}.filter-note{margin-left:auto;max-width:340px;font-size:12px;color:var(--muted)}.heading{margin-bottom:14px}.heading p{color:var(--muted);max-width:900px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.kpi{background:white;border:1px solid var(--line);border-radius:10px;padding:12px 16px}.kpi span{font-size:12px;color:var(--muted)}.kpi strong{font-size:26px;display:block;line-height:1.25;font-variant-numeric:tabular-nums}.kpi small{font-size:11px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(270px,1fr);gap:16px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:17px;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}.panelhead h3{margin:0}.caption{font-size:12px;color:var(--muted)}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center;margin:7px 0}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--accent);margin-right:5px}.square{display:inline-block;width:10px;height:10px;background:var(--orange);margin-right:5px;transform:rotate(45deg)}svg{width:100%;height:auto;display:block;overflow:visible}svg text{font-family:inherit}.map{background:#f8faff;border-radius:7px;touch-action:none}svg .interactive{cursor:pointer}svg .interactive:focus{outline:none;stroke:#111;stroke-width:3}.muted{color:var(--muted)}.detail-title{font-size:22px;font-weight:750;margin:0 0 4px}.detail-block{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.metricrow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0}.metricrow b{font-variant-numeric:tabular-nums}.bar{height:8px;border-radius:4px;background:#e6edf7;overflow:hidden;margin:4px 0 10px}.bar i{height:100%;display:block;border-radius:4px}.listbutton{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:white;text-align:left;padding:9px 3px;font-size:13px}.listbutton:hover,.listbutton.selected{background:var(--pale)}.listbutton b{float:right}.scroll{max-height:260px;overflow:auto}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chip{font-size:11px;border-radius:4px;padding:3px 7px;background:#eaf0fa;display:inline-block}.callout{background:#edf4ff;border-left:3px solid var(--accent);padding:10px 12px;font-size:13px;margin-top:12px}.warn{background:#fff3e8;border-left-color:var(--orange)}.toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.toolbar label{display:flex;align-items:center;gap:5px;font-size:13px}.toolbar select{margin:0}.toolbar input{accent-color:var(--accent)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);background:#f4f7fc}th,td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}tr.pick{cursor:pointer}tr.pick:hover,tr.pick.selected{background:var(--pale)}.footer-nav{display:flex;justify-content:space-between;align-items:center;margin:18px 0}.course{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 16px;font-size:13px;margin-top:16px}.course summary{cursor:pointer;font-weight:700}.course p{margin:10px 0 0}.foot{font-size:12px;color:var(--muted);margin-top:14px}.tooltip{position:fixed;pointer-events:none;display:none;background:#173b70;color:white;padding:7px 10px;border-radius:6px;font-size:12px;z-index:9;max-width:250px;box-shadow:0 3px 10px #0002}button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid #2563b8;outline-offset:2px}@media(max-width:800px){.wrap{padding:0 14px}.layout{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.filter-note{margin-left:0}.two{grid-template-columns:1fr}nav button{padding:12px 10px}.panel{padding:12px}}
+
+/* Version 2: keep the question and main representation in focus */
+body{font-size:14px;line-height:1.4;background:#f1f5fb}.wrap{max-width:1400px;padding:0 26px}header{padding:13px 0 11px}header h1{font-size:clamp(23px,2.5vw,29px)}header .subtitle{margin:0;font-size:13px}.badge{font-size:10px;padding:2px 7px}nav{position:sticky;top:0}nav button{padding:11px 17px}.filters{padding:8px 12px;margin-bottom:11px;gap:10px;border-radius:9px}select{padding:6px 24px 6px 9px;margin-top:2px}button.small{padding:6px 10px}.filter-note{font-size:11px;max-width:365px}main{padding-top:12px!important}h2{font-size:21px;margin:0 0 3px}h3{font-size:15px;margin-bottom:7px}.heading{margin-bottom:9px}.heading p{margin:0;font-size:13px}.kpis{gap:8px;margin-bottom:12px}.kpi{padding:7px 12px}.kpi strong{font-size:23px}.kpi span,.kpi small{font-size:11px}.layout{grid-template-columns:minmax(0,1.95fr) minmax(315px,1fr);gap:12px}.panel{padding:12px 14px;border-radius:10px}.panelhead{gap:7px;margin-bottom:4px}.legend{gap:10px;margin:5px 0;font-size:11px}.map{max-height:390px;background:#f7faff}.caption{font-size:11px;margin:4px 0}.metricrow{font-size:12px;padding:3px 0}.detail-block{padding-top:7px;margin-top:7px}.bar{margin:2px 0 5px;height:8px}.callout{padding:8px 10px;margin-top:8px;font-size:12px}.scroll{max-height:195px}.listbutton{padding:7px 3px}.footer-nav{margin:11px 0}.course{margin-top:10px;padding:10px 13px}.foot{margin-top:8px}.detail-title{font-size:20px}.compare-row{padding:6px 0;border-bottom:1px solid #edf1f7}.compare-row:last-child{border:0}.compare-label{font-weight:650;font-size:12px;margin-bottom:3px}.compare-track{display:grid;grid-template-columns:1fr 57px;align-items:center;gap:7px;line-height:1.15}.compare-track .bar{margin:2px 0;height:7px}.compare-track b{font-size:11px;text-align:right;font-variant-numeric:tabular-nums}.scale{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);flex-wrap:wrap}.ramp{display:inline-block;width:92px;height:9px;border:1px solid #d3ddeb;border-radius:2px}.blend{border:1px solid #c3d1e7;padding:5px 8px;border-radius:7px;background:#edf4ff;color:#173b70!important}.blend:has(input:checked){background:#dbe9fc;border-color:#2563b8}.linkLegend{display:inline-flex;align-items:center;gap:5px}.linkSample{height:0;width:20px;border-top:solid #514b9b;display:inline-block}.q4summary{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0}.q4summary span{background:#f1f5fb;border:1px solid #e0e7f1;border-radius:5px;padding:4px 7px;font-size:11px}.timeline{border:1px solid #e2e9f3;border-radius:8px;padding:8px;background:#fbfdff;margin:9px 0}.timeline svg{max-height:195px}.tablewrap.scroll{max-height:145px}th{position:sticky;top:0}th,td{padding:6px 7px}.impact{background:#edf4ff;border-radius:7px;padding:8px 10px;margin:8px 0}.impact strong{font-size:19px;color:#174e9d}.compact-details summary{cursor:pointer;font-weight:650;font-size:12px;color:var(--muted)}.map-note{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.map-note a{color:#245fa7}.refplace{paint-order:stroke;stroke:#f5f8fc;stroke-width:3px;stroke-linejoin:round}.toolbar label{font-size:12px}.site-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.site-nav button{font-size:11px}.listbutton:focus-visible{outline:2px solid #2563b8}.listbutton b{font-size:12px}@media(max-width:850px){.layout{grid-template-columns:1fr}.wrap{padding:0 14px}.kpis{grid-template-columns:1fr 1fr}.map{max-height:none}.filter-note{margin-left:0}nav button{padding:10px}.panel{padding:11px}.scale{gap:4px}}
+header{padding:8px 0 8px}header h1{font-size:27px;margin:1px 0 2px}header .eyebrow{font-size:10px}nav button{padding:9px 17px}main{padding-top:10px!important}.filters{padding:6px 12px;margin-bottom:9px}.heading{margin-bottom:8px}.kpi{padding:5px 12px}.kpi strong{font-size:22px}.kpis{margin-bottom:10px}.map{max-height:370px}.compare-row{padding:4px 0}.compare-label{margin-bottom:1px}.compare-track .bar{height:7px;margin:1px 0}.timeline svg{max-height:165px}.timeline{padding:7px;margin:7px 0}.q4summary{margin:5px 0}.tablewrap.scroll{max-height:140px}.foot{margin-top:8px}.q3status{display:flex;justify-content:space-between;gap:7px;align-items:center;flex-wrap:wrap}.map-note .caption{margin:0}.map .refplace{font-size:9px}@media(max-width:850px){.map{max-height:none}header h1{font-size:23px}.q3status{align-items:start}}
+
+/* Q0 interactive map: large viewport-filling stage. Scoped so Q1–Q4 layout stays as-is. */
+body.tab-q0{height:100vh;overflow:hidden;display:flex;flex-direction:column}
+body.tab-q0 header{padding:8px 0;flex:0 0 auto}
+body.tab-q0 header h1{font-size:22px;margin:0}
+body.tab-q0 header .subtitle{display:none}
+body.tab-q0 nav{flex:0 0 auto}
+body.tab-q0 main.wrap{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;width:100%;padding:8px 16px 0;padding-top:8px!important;padding-bottom:0!important}
+body.tab-q0 .filters,body.tab-q0 .foot,body.tab-q0 .footer-nav{display:none}
+body.tab-q0 #screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.q0{flex:1;min-height:0;display:flex;flex-direction:column}
+.q0-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;flex:0 0 auto}
+@media (min-width:1100px){
+.q0-bar,.q0-bar .toolbar,.q0-leg{flex-wrap:nowrap;align-items:center}
+.q0-bar{gap:8px;margin-bottom:4px}
+.q0-leg{flex:0 0 auto}
+.q0-leg .q0-note,.q0-leg .caption{display:none}
+.q0-bar .toolbar{flex:1 1 auto;min-width:0;gap:4px;justify-content:flex-end}
+.q0-zones{gap:5px;font-size:12px}
+.q0-bar .q0-toggle{font-size:12px;gap:3px}
+.q0-bar button.small{padding:4px 8px;font-size:12px}
+}
+.q0-stage{flex:1;min-height:0;position:relative;background:#d5dfe8;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+svg.q0map{width:100%;height:100%;display:block;background:transparent;touch-action:none;cursor:grab;overflow:hidden}
+svg.q0map.dragging{cursor:grabbing}
+.q0-csd{fill:transparent;stroke:#8a8a8a;stroke-width:.45;vector-effect:non-scaling-stroke;cursor:pointer}
+.q0-land{fill:none;stroke:#7a7a7a;stroke-width:.7;vector-effect:non-scaling-stroke;pointer-events:none}
+.q0-nh{fill:transparent;stroke:#8a8a8a;stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.q0-city{fill:none;stroke:#222;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
+.q0-gta{fill:none;stroke:#111;stroke-width:1.8;vector-effect:non-scaling-stroke;pointer-events:none}
+.q0-stage.basemap-off{background:#d7e1ea}
+.q0-stage.basemap-off .q0-csd{fill:#ececec;stroke:#9a9a9a}
+.q0-stage.basemap-off .q0-nh{fill:#f4f4f4;stroke:#b3b3b3}
+.q0-stage.basemap-off #q0tiles,.q0-stage.basemap-off .q0-attrib{display:none}
+.q0-attrib{position:absolute;left:8px;bottom:6px;z-index:2;font-size:10px;line-height:1.3;color:#334;background:rgba(255,255,255,.75);padding:2px 7px;border-radius:3px;max-width:min(280px,32%);text-align:left}
+.q0-attrib a{color:#223;text-decoration:none}
+.q0-attrib a:hover{text-decoration:underline}
+#q0tiles image{pointer-events:none;image-rendering:auto}
+.q0-toggle{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13px;font-weight:650;color:var(--ink);cursor:pointer;white-space:nowrap}
+.q0-toggle input{margin:0}
+.q0-leg{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);flex:1;min-width:0}
+.q0-leg label{display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:650;color:var(--ink);cursor:pointer;font-size:12px;white-space:nowrap}
+.q0-leg input{margin:0}
+.q0-sw{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto;box-sizing:border-box}
+.q0-sw.hollow{background:#fff;border:2px solid #555}
+.q0-note{font-size:11px;color:var(--muted);white-space:nowrap}
+
+
+/* Q0 poverty choropleth (LIM-AT) and zoom-dependent approx marks. */
+.q0-stage.poverty-on path.q0-pov-c{fill:var(--pc);fill-opacity:.64}
+.q0-stage.poverty-on.basemap-off path.q0-pov-c{fill-opacity:.88}
+.q0-stage.poverty-on path.q0-pov-0{fill:#eff3ff;fill-opacity:.62}
+.q0-stage.poverty-on path.q0-pov-1{fill:#c6dbef;fill-opacity:.62}
+.q0-stage.poverty-on path.q0-pov-2{fill:#9ecae1;fill-opacity:.62}
+.q0-stage.poverty-on path.q0-pov-3{fill:#6baed6;fill-opacity:.65}
+.q0-stage.poverty-on path.q0-pov-4{fill:#4292c6;fill-opacity:.68}
+.q0-stage.poverty-on path.q0-pov-na{fill:#d0d0d0;fill-opacity:.5}
+.q0-stage.poverty-on.basemap-off path.q0-pov-0,.q0-stage.poverty-on.basemap-off path.q0-pov-1,.q0-stage.poverty-on.basemap-off path.q0-pov-2{fill-opacity:.88}
+.q0-stage.poverty-on.basemap-off path.q0-pov-3,.q0-stage.poverty-on.basemap-off path.q0-pov-4{fill-opacity:.9}
+.q0-stage.poverty-on.basemap-off path.q0-pov-na{fill-opacity:.7}
+.q0-povleg i.na{background:repeating-linear-gradient(45deg,#c8c8c8 0 2px,#eee 2px 4px)}
+.q0-povleg{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;padding:7px 9px 6px;font-size:11px;color:var(--ink);line-height:1.3;max-width:220px;pointer-events:none}
+.q0-povleg[hidden]{display:none}
+.q0-povleg.dark{background:rgba(28,32,36,.82);border-color:transparent;color:#fff;border-radius:10px;padding:9px 12px 8px;max-width:none;width:250px}
+.q0-dlhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.q0-dlhead b{font-size:12px}.q0-dlhead span{font-size:9.5px;opacity:.75}
+.q0-dlbar{height:6px;border-radius:3px}
+.q0-dlticks{display:flex;justify-content:space-between;font-size:9.5px;opacity:.85;margin-top:3px}
+.q0-dlna{display:flex;align-items:center;gap:5px;font-size:9.5px;opacity:.8;margin-top:5px}
+.q0-dlna i{width:10px;height:10px;border-radius:2px;background:#c8c8c8}
+.q0-povleg strong{display:block;font-size:11px;margin:0 0 5px;font-weight:700}
+.q0-povleg .q0-povrow{display:flex;align-items:center;gap:6px;margin:2px 0}
+.q0-povleg i{display:inline-block;width:12px;height:12px;border-radius:2px;flex:0 0 auto;border:1px solid rgba(0,0,0,.15)}
+.q0-povleg .q0-note{display:block;white-space:normal;margin-top:5px;font-size:10px;line-height:1.35}
+svg.q0map.show-approx .q0-approx{fill:none;stroke:var(--c);stroke-width:1.6;r:5px}
+/* Q0 donor balls */
+.q0-ball{fill:#f07a2a;fill-opacity:.62;stroke:#7a3300;stroke-width:1}
+#q0donorlayer,#q0donorlayer *{pointer-events:none}
+.q0-hit{fill:transparent;stroke:none}
+.q0-donor.hov .q0-ball{stroke:#5a2400;stroke-width:2.2;fill-opacity:.78}
+svg.q0map.over-ball{cursor:pointer}
+.q0-dpanel{position:absolute;z-index:5;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11px;line-height:1.4;color:var(--ink);pointer-events:none;max-width:290px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.q0-dpanel[hidden]{display:none}
+.q0-dpanel b{display:block;font-size:12px}
+.q0-dpanel .q0-dparts{margin-top:4px}
+.q0-dpanel .r{display:flex;gap:6px;align-items:center}
+.q0-dpanel .r i{width:9px;height:9px;border-radius:2px;flex:0 0 auto}
+.q0-dpanel .r span{flex:1}
+.q0-dpanel .r em{font-style:normal;color:var(--muted);white-space:nowrap}
+.q0-sizeleg{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;padding:5px 8px 4px;font-size:11px;line-height:1.3;pointer-events:none}
+.q0-sizeleg[hidden]{display:none}
+.q0-sizeleg strong{display:block;font-size:11px;margin-bottom:2px}
+.q0-sizeleg svg{display:block}
+.q0-sizeleg .q0-note{display:block;font-size:10px}
+/* Q0 zone selector + food demand (riding) layer */
+.q0-zones{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--ink);white-space:nowrap}
+.q0-zones label{display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;font-weight:600}
+.q0-zones input{margin:0}
+.q0-rd{fill:none;stroke:none;pointer-events:none}
+.q0-stage.demand-on .q0-rd{pointer-events:all;stroke:rgba(63,0,125,.35);stroke-width:.5;vector-effect:non-scaling-stroke;fill-opacity:.62}
+.q0-stage.demand-on .q0-rd.q0-dem{fill:var(--dc);fill-opacity:.66}
+.q0-stage.demand-on .q0-rd.q0-dem-0{fill:#f2f0f7}
+.q0-stage.demand-on .q0-rd.q0-dem-1{fill:#cbc9e2}
+.q0-stage.demand-on .q0-rd.q0-dem-2{fill:#9e9ac8}
+.q0-stage.demand-on .q0-rd.q0-dem-3{fill:#6a51a3;fill-opacity:.65}
+.q0-stage.demand-on .q0-rd.q0-dem-4{fill:#3f007d;fill-opacity:.68}
+.q0-stage.demand-on .q0-rd.q0-dem-na{fill:#9c9c9c;fill-opacity:.55}
+.q0-stage.demand-on.basemap-off .q0-rd{fill-opacity:.9}
+/* In-demand (est.): MODELLED deep-poverty head count, teal (BrBG teal arm); not purple/blue (other zones), not orange/red (balls, food-bank dots) */
+.q0-stage.need-on .q0-rd.q0-need{fill:var(--nc);fill-opacity:.7}
+.q0-stage.need-on .q0-rd.q0-need-na{fill:#9c9c9c;fill-opacity:.55}
+.q0-stage.need-on.basemap-off .q0-rd{fill-opacity:.9}
+.q0-delivsw.q0-needsw button.on{background:#01665e}
+/* Supply vs need (test): riding border = empty tank; fill = clients ÷ est. need */
+.q0-stage.tank-on .q0-rd{pointer-events:all;fill:none;stroke:#2c4a5c;stroke-opacity:.9;stroke-width:1.15;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.q0-stage.tank-on .q0-rd.q0-tank-na{fill:none;stroke:#777;stroke-dasharray:4 3}
+#q0zone-census,#q0zone-ridings{pointer-events:auto}
+.q0-stage.tank-on #q0rdhl{fill:none;stroke:#1d2b2b;stroke-width:2.4;stroke-opacity:.9;fill-opacity:0}
+.q0-tankleg{display:flex;flex-direction:column;gap:5px;margin:2px 0 4px}
+.q0-tankleg-row{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:1.3}
+.q0-tankleg-row svg{flex:0 0 auto;width:auto!important;height:22px!important;max-width:40px;display:block;overflow:visible}
+.q0-tankleg-row.q0-tankleg-scale svg{height:56px!important;max-width:72px}
+.q0-rpanel .q0-tankblock{display:grid;grid-template-columns:22px minmax(0,1fr) 16px;grid-template-rows:24px 18px;column-gap:8px;align-items:center;height:42px;margin:2px 0 0;position:relative}
+.q0-rpanel .q0-tanksw{grid-column:1;grid-row:1 / span 2;display:flex;align-items:center;justify-content:center}
+.q0-rpanel .q0-tanksw svg{width:18px!important;height:24px!important;max-width:18px;display:block;overflow:visible}
+.q0-rpanel .q0-tankhead{grid-column:2;grid-row:1;display:flex;align-items:baseline;gap:7px;min-width:0;overflow:hidden;white-space:nowrap}
+.q0-rpanel .q0-tankpct{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:24px;width:4em;min-width:4em;overflow:hidden}
+.q0-rpanel .q0-tankgap{font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:18px;width:5.8em;min-width:5.8em;overflow:hidden}
+.q0-rpanel .q0-tankpct[aria-hidden="true"],.q0-rpanel .q0-tankgap[aria-hidden="true"]{visibility:hidden}
+.q0-rpanel .q0-tankrest{grid-column:2;grid-row:2;font-size:11.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.q0-rpanel .q0-tankinfo{grid-column:3;grid-row:1;align-self:center}
+.q0-tankinfo{position:relative;display:inline-flex;align-self:center;flex:0 0 auto}
+.q0-tanki{width:15px;height:15px;border-radius:50%;border:1px solid #8aa3b3;background:#f4f7fa;color:#3a5a6a;font-size:10px;font-weight:800;font-style:italic;font-family:Georgia,serif;line-height:1;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.q0-tanki:hover,.q0-tanki:focus-visible{background:#e6eef3;border-color:#5e7a8a}
+.q0-tankipop{display:none;position:absolute;z-index:8;top:calc(100% + 6px);right:0;width:214px;padding:8px 9px;background:#1c2024;color:#fff;font-size:10.5px;font-weight:500;font-style:normal;line-height:1.4;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:normal;text-align:left}
+.q0-tankinfo:hover .q0-tankipop,.q0-tankinfo.is-open .q0-tankipop{display:block}
+
+.q0-rpanel .q0-rest{margin-top:6px;padding-top:5px;border-top:1px dashed #cfd8d6}
+.q0-rpanel .q0-rest .q0-rnote{display:block;font-size:9.5px;color:#777;margin-top:2px}
+.q0-stage.demand-on .q0-csd,.q0-stage.demand-on .q0-nh{pointer-events:none;stroke-opacity:.35}
+#q0rdhl{fill:var(--lc,#9c9c9c);fill-opacity:.95;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;paint-order:normal;vector-effect:non-scaling-stroke;pointer-events:none}
+#q0rdlg{will-change:transform}
+#q0rdrim{fill:none;stroke:#1d2b2b;stroke-opacity:.6;stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.q0-stage.demand-on .q0-gta{stroke:rgba(30,40,40,.3);stroke-width:1}
+.q0-stage.demand-on .q0-city{stroke:rgba(30,40,40,.38);stroke-width:1.1}
+.q0-stage.demand-on .q0-land{stroke-opacity:.6}
+.q0-rpanel{position:absolute;left:7px;top:6px;bottom:8px;zoom:1.4;overflow:auto;overscroll-behavior:contain;z-index:5;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:8px;padding:10px 8px 11px 14px;scrollbar-gutter:stable;scrollbar-width:thin;font-size:11px;line-height:1.4;color:var(--ink);width:290px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.q0-rpanel[hidden]{display:none}
+.q0-rclose{float:right;border:0;background:none;font-size:16px;line-height:1;color:#777;cursor:pointer;padding:0 0 0 6px}
+#q0rdhov{fill:none;stroke:#333;stroke-width:1.4;stroke-opacity:.7;vector-effect:non-scaling-stroke;pointer-events:none}
+#q0rdhov.cmp{stroke:#e8890c;stroke-width:2.2;stroke-opacity:1;stroke-dasharray:5 3}
+.q0-rpanel b{display:block;font-size:13.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q0-rpanel .q0-rvs{height:15px;line-height:15px;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.q0-rpanel .q0-rvs span{color:var(--ink);font-weight:700}
+.q0-rpanel .q0-rk{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:4px;margin:8px 0 4px}
+.q0-rpanel .q0-rk div{min-width:0}
+.q0-rpanel .q0-rk .q0-rn{display:flex;align-items:baseline;gap:2px;height:19px;line-height:19px;white-space:nowrap;overflow:hidden}
+.q0-rpanel .q0-rk strong{font-size:13.5px;flex:none;min-width:0;font-variant-numeric:tabular-nums}
+.q0-rpanel .q0-rk .q0-dlt{font-size:9.5px;flex:none;width:38px;min-width:38px;font-variant-numeric:tabular-nums}
+.q0-rpanel .q0-rk span{display:block;color:var(--muted);font-size:10px;line-height:13px}
+.q0-rpanel .q0-rsec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:9px;margin-bottom:2px;height:14px;line-height:14px;font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap}
+.q0-rpanel .q0-rbar{display:flex;align-items:center;gap:6px;font-size:11px;height:19px}
+.q0-rpanel .q0-rbar span{width:118px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q0-rpanel .q0-rbt{position:relative;width:56px;flex:none}
+.q0-rpanel .q0-rbt i{display:block;height:7px;background:#807dba;border-radius:2px}
+.q0-rpanel .q0-rbt u{position:absolute;top:-2px;width:2px;height:11px;background:#555;border-radius:1px;margin-left:-1px}
+.q0-rpanel .q0-rbar em{font-style:normal;color:var(--muted);width:30px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.q0-rpanel .q0-dlt{font-style:normal;font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+.q0-rpanel .q0-dlt.up{color:#c62828}.q0-rpanel .q0-dlt.dn{color:#1b8a3a}
+.q0-rpanel .q0-dlt.off{visibility:hidden}
+.q0-rpanel .q0-rbar .q0-dpt{width:36px;flex:none;text-align:right;font-weight:600;color:#555}
+.q0-rpanel .q0-rleg{font-weight:400;min-width:0;flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis}.q0-rpanel .q0-rleg.off{visibility:hidden}.q0-rpanel .q0-rleg i{font-style:normal;color:#888}
+/* right dock: colour legend bottom-right; size legend stacks above it; reach/dots sits left of the gradient. zoom 1.4 like before. */
+.q0-dock{position:absolute;right:6px;bottom:6px;z-index:4;zoom:1.4;pointer-events:none}
+.q0-dock-row{display:flex;flex-direction:row;align-items:flex-end;gap:6px}
+.q0-dock-col{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.q0-delivsw{position:static;display:flex;background:#fff;border:1px solid var(--line);border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.18);overflow:hidden;pointer-events:auto;flex:0 0 auto}
+.q0-delivsw[hidden]{display:none}
+.q0-delivsw button{border:0;background:#fff;color:var(--ink);font:600 13px/1 inherit;padding:7px 12px;cursor:pointer;border-radius:0;margin:0}
+.q0-delivsw button+button{border-left:1px solid var(--line)}
+.q0-delivsw button.on{background:#2e7d32;color:#fff}
+/* Q0 UberCharity (fictional concept layer) */
+#q0uber{display:none}
+.q0-stage.uber-on #q0uber{display:inline}
+.q0-upin{cursor:pointer}
+.q0-upin.near .q0-uring,.q0-upin.sel .q0-uring{display:inline}
+.q0-upin.sel .q0-uring{stroke-dasharray:none;stroke-width:2.5}
+.q0-uring{display:none;fill:none;stroke:#111;stroke-width:2;stroke-dasharray:3 2}
+.q0-upin.done{opacity:.35;pointer-events:none}
+.q0-uroute{fill:none;stroke:#111;stroke-width:3;stroke-dasharray:7 5;vector-effect:non-scaling-stroke;pointer-events:none}
+.q0-ufloat{position:absolute;z-index:4}
+/* delivery card: top-right under the gear. karma: bottom-left above attribution. mid: bottom centre. */
+.q0-udock{position:absolute;right:8px;top:52px;bottom:auto;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;width:auto;max-width:calc(100% - 40px);height:auto;overflow:visible}
+.q0-udock .q0-upanel{position:relative !important;left:auto;right:auto;top:auto;bottom:auto;margin:0;flex:0 1 auto;min-height:0;overflow:visible;width:300px;max-width:100%;pointer-events:auto;zoom:1.4}
+.q0-uleft{position:absolute;left:8px;bottom:44px;z-index:4;pointer-events:none;width:auto;height:auto}
+.q0-uleft .q0-uboard{position:relative !important;left:auto;right:auto;top:auto;bottom:auto;margin:0;zoom:1.4}
+.q0-umid{position:absolute;left:0;right:0;bottom:36px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.q0-umid .q0-ufloat{position:relative !important;left:auto;right:auto;top:auto;bottom:auto;margin:0;flex:0 0 auto;zoom:1.4}
+.q0-umid .q0-unear,.q0-umid .q0-uroad{pointer-events:auto}
+.q0-umid .q0-uroad{width:max-content;max-width:min(480px,100%)}
+@media (min-width:1100px){.q0-umid .q0-uroad{flex-wrap:nowrap;max-width:none;font-size:11px;padding:6px 10px;gap:3px}.q0-umid .q0-uroad .sep{width:10px}.q0-umid .q0-uroad .st{gap:3px}.q0-umid .q0-uroad .st i{width:16px;height:16px;font-size:9px}.q0-umid .q0-uroad .lbl{margin-right:4px}}
+.q0-ucard.hover,.q0-utoast,.q0-umodal>.q0-ucard{zoom:1.4}
+.q0-ufloat[hidden]{display:none!important}
+.q0-ubadge{top:7px;left:7px;background:#111;color:#fff;font-size:12px;font-weight:600;padding:5px 10px;border-radius:14px;opacity:.85;pointer-events:none}
+.q0-unear{width:max-content;background:#111;color:#fff;border:0;border-radius:20px;padding:8px 14px;font:600 13px/1 inherit;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
+.q0-ucard{background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.22);font-size:12px;line-height:1.4;color:#111;width:300px;max-width:100%;box-sizing:border-box;padding:12px 14px}
+.q0-ucard.hover{position:absolute;z-index:5;pointer-events:none;width:250px;padding:9px 11px}
+.q0-upanel{min-height:0;max-width:100%}
+.q0-upanel>.q0-ucard{max-height:inherit;overflow:visible;box-sizing:border-box}
+.q0-uitem{font-size:14px;font-weight:700;margin:0 0 6px}
+.q0-utags{display:flex;gap:5px;margin:6px 0}
+.q0-utag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;color:#fff}
+.q0-utag.Frozen{background:#1565c0}.q0-utag.Fridge{background:#00897b}.q0-utag.Heavy{background:#6d4c41}.q0-utag.Meat{background:#c62828}.q0-utag.Fragile{background:#8e24aa}
+.q0-usite{display:flex;gap:8px;margin:6px 0}
+.q0-usite i{flex:0 0 10px;height:10px;margin-top:4px;border-radius:50%;background:#111}
+.q0-usite i.sq{border-radius:2px}
+.q0-usite b{display:block;font-size:12px}
+.q0-usite span{color:#666;font-size:11px}
+.q0-umeta{display:flex;gap:12px;color:#333;font-weight:600;margin:6px 0}
+.q0-uhow{background:#f4f4f4;border-radius:6px;padding:6px 8px;font-size:11px;margin:6px 0}
+.q0-uhow b{display:block}
+.q0-uproof{font-size:11px;color:#555}
+.q0-ubtns{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.q0-upanel .q0-ubtns{position:static;background:none;padding:0;margin-top:10px;margin-bottom:0}
+.q0-ubtn{border:0;border-radius:7px;padding:10px;font:700 14px/1 inherit;cursor:pointer;background:#111;color:#fff}
+.q0-ubtn.ghost{background:#eee;color:#111;font-weight:600;font-size:13px}
+.q0-ubtn.browse{background:#fff;color:#111;border:1.5px solid #ccc;font-weight:600;font-size:13px}
+.q0-ubtn.ok{background:#2e7d32}
+.q0-ubtn.held,.q0-ubtn:disabled{background:#bbb;color:#fff;cursor:not-allowed}
+.q0-ulink{background:none;border:0;color:#666;text-decoration:underline;font:12px inherit;cursor:pointer;padding:2px;margin-top:4px}
+.q0-ucode{font-size:30px;font-weight:800;letter-spacing:6px;text-align:center;margin:6px 0;background:#f4f4f4;border-radius:6px;padding:6px}
+.q0-uwait{text-align:center;color:#666;font-size:12px}
+.q0-uwait.ok{color:#2e7d32;font-weight:700}
+.q0-uroad{width:100%;max-width:100%;box-sizing:border-box;background:#fff;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:7px 14px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12px;white-space:normal;pointer-events:none}
+.q0-uroad .st{display:flex;align-items:center;gap:5px;color:#999;font-weight:600}
+.q0-uroad .st i{width:18px;height:18px;border-radius:50%;border:2px solid #ccc;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800;box-sizing:border-box}
+.q0-uroad .st.past{color:#2e7d32}.q0-uroad .st.past i{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.q0-uroad .st.cur{color:#111}.q0-uroad .st.cur i{background:#111;border-color:#111;color:#fff}
+.q0-uroad .sep{width:16px;height:2px;background:#ddd}
+.q0-uroad .sep.past{background:#2e7d32}
+.q0-uroad .lbl{font-weight:800;color:#111;margin-right:6px}
+.q0-uroad.preview .st{color:#777}
+.q0-uboard{background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:7px 10px;font-size:11px;width:150px;pointer-events:none}
+.q0-uboard b{display:block;font-size:11px;margin-bottom:0;line-height:1.25}
+.q0-uboard-sub{display:block;font-size:10px;font-weight:600;color:#666;margin:1px 0 5px}
+.q0-uboard div{display:flex;justify-content:space-between}
+.q0-uboard .you{font-weight:800;color:#2e7d32}
+.q0-utoast{left:8px;right:auto;top:8px;width:max-content;background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;pointer-events:none}
+.q0-umodal{inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:6}
+.q0-umodal .q0-ucard{width:300px;text-align:center}
+.q0-uthumb{width:200px;height:130px;margin:10px auto;border-radius:6px;background:repeating-linear-gradient(45deg,#ddd 0 10px,#eee 10px 20px);display:flex;align-items:center;justify-content:center;color:#666;font-size:12px}
+.q0-uflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7;transition:opacity .35s}
+.q0-uflash.on{opacity:.95;transition:none}
+.q0-uthanks{font-size:24px;font-weight:800;line-height:1.25;color:#2e7d32;margin-top:4px}
+.q0-uthanksub{font-size:12px;color:#888;margin:6px 0 4px}
+.q0-ulinkt{font-size:20px;font-weight:800;margin-top:2px}
+.q0-ulinkb{font-size:13px;line-height:1.45;color:#333;margin:8px 0 4px}
+.q0-ulocknote{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:4;background:#fff;color:#c62828;font-size:12px;font-weight:700;white-space:nowrap;padding:4px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none}
+.q0-ulocknote[hidden]{display:none!important}
+.q0-bar.locked input{pointer-events:none}
+.q0-povleg,.q0-povleg.dark,.q0-sizeleg{background:rgba(28,32,36,.82);border-color:transparent;color:#fff;border-radius:10px;padding:9px 12px 8px}
+.q0-povleg{width:250px;max-width:none}
+.q0-povleg .q0-note,.q0-sizeleg .q0-note{color:#ccc}
+.q0-dlsw{display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:9.5px;opacity:.9}
+.q0-dlsw div{display:flex;align-items:center;gap:6px}
+.q0-dlsw i{width:10px;height:10px;border-radius:2px;flex:0 0 auto;border:0}
+.q0-dlticks span:only-child{margin-left:auto}
+/* gear menu + sources */
+.q0-gear{position:absolute;top:7px;right:7px;z-index:6;zoom:1.4;display:flex;flex-direction:column;align-items:flex-end}
+.q0-gearbtn{width:26px;height:26px;border-radius:7px;border:0;background:rgba(28,32,36,.82);color:#fff;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.q0-gearmenu{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.q0-gearmenu[hidden]{display:none}
+.q0-gearmenu button{border:0;border-radius:7px;background:rgba(28,32,36,.82);color:#fff;font:600 12px/1 inherit;padding:7px 11px;text-align:left;cursor:pointer;white-space:nowrap}
+.q0-src{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.q0-src[hidden]{display:none}
+.q0-srccard{zoom:1.4;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);width:440px;max-height:calc(100% / 1.4 - 40px);overflow:auto;padding:12px 16px;font-size:11px;line-height:1.45;color:#111}
+.q0-srccard h3{margin:0 0 6px;font-size:15px}
+.q0-srccard .q0-srcx{float:right;border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:#777}
+.q0-srccard .it{margin:7px 0}
+.q0-srccard .it b{display:block;font-size:12px}
+.q0-srccard .it .ill{display:inline-block;font-size:9.5px;font-weight:700;color:#8a5a00;background:#fff1d6;border-radius:3px;padding:0 5px;margin-left:5px}
+.q0-srccard a{color:#1565c0;text-decoration:none}
+.q0-srccard .links a{margin-right:8px;white-space:nowrap}
+</style></head><body><nav><div class="wrap" id="nav"></div></nav><main class="wrap"><div class="filters"><label>Food category<select id="cat"></select></label><label>Scenario date<select id="day"></select></label><button class="small" id="reset">Reset filters</button><div class="filter-note">October 1–30, 2026 · Hypothetical operations, historical site coordinates. Filters carry across screens.</div></div><div id="screen"></div><div class="footer-nav"><button class="small" id="prev">← Previous</button><span class="caption" id="progress"></span><button class="small primary" id="next">Next →</button></div><div class="foot">LIS 9721 / CS 9639 · Information Visualization · Standalone T7 · Version 2 · Source workbook unchanged</div></main><div id="tip" class="tooltip"></div><script src="data.js"></script>
+<script src="geo.js"></script>
+<script src="ours_data.js"></script>
+<script src="geo_ridings.js"></script>
+<script>
+const D = window.APP_DATA;
+const $=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString('en-CA'), sum=(a,k)=>a.reduce((s,r)=>s+(r[k]||0),0), catName=id=>D.cats.find(c=>c.id===id)?.name||id;
+const sites=[...D.donors.map(x=>({...x,kind:'donor'})),...D.receivers.map(x=>({...x,kind:'receiver'}))], S=Object.fromEntries(sites.map(x=>[x.id,x])), C=Object.fromEntries(D.cats.map(x=>[x.id,x]));
+const state={tab:0,q:0,cat:'all',day:'all',site:null,cell:null,edge:null,layer:'both',zoom:1,dx:0,dy:0,overlay:false,offer:null,candidate:0,linkLimit:20,kind:'both',refmap:true,offerDonor:null};
+const names=['Locations','Supply & demand','Transfer network','Feasible matches'];
+const headings=['Where are the potential donors and receivers?','Where do surplus and unmet demand remain?','How does food move between donors and receivers?','Which additional transfers could be feasible?'];
+const desc=['Locate the historical sites used in our scenario. Select a site to examine its simulated activity.','Compare remaining supply and unmet requests in the same spatial grid. Select a cell to examine its sites and food categories.','Trace simulated completed transfers. Direction runs from donor circles to receiver diamonds; thicker links carry more kilograms.','Explore a single additional trip from an unallocated offer to an unmet request. Candidate matches must satisfy the simplified scenario constraints.'];
+function filt(a){return a.filter(r=>(state.cat==='all'||r.cat===state.cat)&&(state.day==='all'||r.day===state.day))}
+function stats(){let o=filt(D.offers),r=filt(D.demand),f=filt(D.flows);return {o,r,f,off:sum(o,'kg'),req:sum(r,'kg'),sent:sum(f,'kg'),sur:sum(o,'left'),un:sum(r,'left')}}
+function siteStats(t){let a={};sites.forEach(s=>a[s.id]={kg:0,left:0,done:0,count:0});for(let r of t.o){let v=a[r.donor];v.kg+=r.kg;v.left+=r.left;v.done+=r.sent;v.count++}for(let r of t.r){let v=a[r.receiver];v.kg+=r.kg;v.left+=r.left;v.done+=r.got;v.count++}return a}
+function kpi(n,v,s){return `<div class="kpi"><span>${n}</span><strong>${v}</strong><small>${s}</small></div>`}
+function metrics(t){return `<div class="kpis">${kpi('Offered',fmt(t.off)+' kg','Simulated supply')}${kpi('Requested',fmt(t.req)+' kg','Simulated demand')}${kpi('Redistributed',fmt(t.sent)+' kg',t.req?`${(100*t.sent/t.req).toFixed(1)}% of requested kg`:'No requests in selection')}${kpi('Unmet demand',fmt(t.un)+' kg','Unallocated supply: '+fmt(t.sur)+' kg')}</div>`}
+function row(k,v){return `<div class="metricrow"><span>${k}</span><b>${v}</b></div>`}function bar(v,max,col){return `<div class="bar"><i style="width:${max?Math.min(100,v/max*100):0}%;background:${col}"></i></div>`}
+const W=650,H=420,L=65,R=575,T=12,B=390, xmin=-79.62,xmax=-79.12,ymin=43.58,ymax=43.85;
+const X=x=>L+(x-xmin)/(xmax-xmin)*(R-L),Y=y=>B-(y-ymin)/(ymax-ymin)*(B-T), pos=s=>[X(s.lon),Y(s.lat)];
+const NX=8,NY=6,cw=(R-L)/NX,ch=(B-T)/NY;
+function cellOf(s){let [x,y]=pos(s);return Math.max(0,Math.min(NX-1,Math.floor((x-L)/cw)))+NX*Math.max(0,Math.min(NY-1,Math.floor((y-T)/ch)))}
+function cells(a){let g=Array.from({length:NX*NY},(_,i)=>({i,sur:0,un:0,sites:[]}));for(let s of sites){let c=g[cellOf(s)];c.sites.push(s);c[s.kind==='donor'?'sur':'un']+=a[s.id].left}return g}
+const baselineGrid=cells(siteStats({o:D.offers,r:D.demand})), gridMax=Math.ceil(Math.max(1,...baselineGrid.flatMap(c=>[c.sur,c.un]))/100)*100;
+function cellName(i){return String.fromCharCode(65+i%NX)+(1+Math.floor(i/NX))}
+const lake=[[-79.59412999256682,43.55],[-79.58778381347656,43.564720153808594],[-79.51139068603516,43.59527587890625],[-79.46778106689453,43.646942138671875],[-79.36250305175781,43.64332580566406],[-79.13777923583984,43.776939392089844],[-79.09249877929688,43.826385498046875],[-79.08,43.82731917659273],[-79.08,43.55],[-79.59412999256682,43.55]];
+function geography(){if(!state.refmap)return '';let labels=[['ETOBICOKE',-79.535,43.715],['NORTH YORK',-79.422,43.795],['SCARBOROUGH',-79.235,43.81],['DOWNTOWN',-79.396,43.664],['Lake Ontario',-79.245,43.615]];return `<g pointer-events="none"><path d="${lake.map((p,i)=>(i?'L':'M')+X(p[0])+' '+Y(p[1])).join(' ')}Z" fill="#e3ebf0" stroke="#9ab5ce" stroke-width="1" stroke-dasharray="3 2"/>${labels.map(([label,x,y])=>`<text class="refplace" x="${X(x)}" y="${Y(y)}" font-size="${label==='Lake Ontario'?13:10}" font-weight="${label==='Lake Ontario'?500:650}" font-style="${label==='Lake Ontario'?'italic':'normal'}" fill="#56718d" text-anchor="middle">${label}</text>`).join('')}</g>`}
+function geographyControls(){return `<label><input id="refmap" type="checkbox" ${state.refmap?'checked':''}> Geographical context</label>`}
+function geoNote(){return `<div class="map-note caption"><span>${state.refmap?'Generalized Lake Ontario shoreline and approximate area labels; not street or municipal boundaries.':'Coordinate view; north is up.'}</span><a href="https://www.openstreetmap.org/#map=11/43.72/-79.37" target="_blank" rel="noopener noreferrer">Open detailed street map ↗</a></div>`}
+function gridLegend(){return `<div class="scale"><span>Unallocated</span><i class="ramp" style="background:linear-gradient(to right,#f4f7fb,#2563b8)"></i><span>Unmet</span><i class="ramp" style="background:linear-gradient(to right,#f4f7fb,#bc582d)"></i><b>0 – ${fmt(gridMax)} kg</b><span>shared, fixed scale</span></div>`}
+function mapBase(){const cx=(L+R)/2,cy=(T+B)/2,invX=x=>(x-cx-state.dx)/state.zoom+cx,invY=y=>(y-cy-state.dy)/state.zoom+cy;let s=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="#f1f5fc" stroke="#d3deee"/>`;for(let i=0;i<=NX;i++){let x=L+i*cw;s+=`<path d="M${x} ${T}V${B}" stroke="#dce5f2" stroke-width=".8"/>`;if(i<NX)s+=`<text x="${x+cw/2}" y="${B+15}" text-anchor="middle" font-size="10" fill="#667891">${(xmin+(invX(x+cw/2)-L)/(R-L)*(xmax-xmin)).toFixed(3)}°</text>`}for(let i=0;i<=NY;i++){let y=T+i*ch;s+=`<path d="M${L} ${y}H${R}" stroke="#dce5f2" stroke-width=".8"/>`;if(i<NY)s+=`<text x="${L-8}" y="${y+ch/2+4}" text-anchor="end" font-size="10" fill="#667891">${(ymax-(invY(y+ch/2)-T)/(B-T)*(ymax-ymin)).toFixed(3)}°</text>`}return s+`<text x="${(L+R)/2}" y="${B+34}" text-anchor="middle" font-size="11" fill="#53657e">Longitude (west → east)</text><text x="14" y="201" transform="rotate(-90 14 201)" text-anchor="middle" font-size="11" fill="#53657e">Latitude (south → north)</text>`}
+function heatColor(v,col){let base=[244,247,251],target=col==='sur'?[37,99,184]:[188,88,45],f=.08+.92*Math.min(1,v/gridMax);return `rgb(${base.map((x,i)=>Math.round(x+(target[i]-x)*f)).join(',')})`}
+function heat(g,interactive=true){let maxS=gridMax,maxU=gridMax;return g.map(c=>{let x=L+(c.i%NX)*cw,y=T+Math.floor(c.i/NX)*ch;let both=state.layer==='both'||state.q===2;let left=both?cw/2:cw;let h='';if((both||state.layer==='sur')&&c.sur)h+=`<rect x="${x+1}" y="${y+1}" width="${left-2}" height="${ch-2}" fill="${heatColor(c.sur,'sur')}"/>`;if((both||state.layer==='un')&&c.un)h+=`<rect x="${x+(both?cw/2:0)+1}" y="${y+1}" width="${left-2}" height="${ch-2}" fill="${heatColor(c.un,'un')}"/>`;if(interactive)h+=`<rect class="interactive" tabindex="0" data-cell="${c.i}" data-tip="${cellName(c.i)} · ${fmt(c.sur)} kg unallocated · ${fmt(c.un)} kg unmet" x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" fill="transparent" stroke="${state.cell===c.i?'#172b4d':'#d1ddeb'}" stroke-width="${state.cell===c.i?2:0.65}"/><text x="${x+4}" y="${y+11}" font-size="9" fill="#405471" pointer-events="none">${cellName(c.i)}</text>`;return h}).join('')}
+function nodes(a,mode){return sites.filter(s=>mode!=='site'||state.kind==='both'||s.kind===state.kind).map(s=>{let [x,y]=pos(s),v=a[s.id],active=!!v.count,sel=state.site===s.id,dim=mode==='network'&&((state.site&&!sel)||(state.edge&&!state.edge.split('-').includes(s.id)));let fill=s.kind==='donor'?'#2563b8':'#bc582d',r=mode==='network'?4.5:5.8;let attr=`class="interactive" tabindex="0" data-site="${s.id}" data-tip="${s.id} · ${s.kind} · ${fmt(v.kg)} kg ${s.kind==='donor'?'offered':'requested'}" fill="${fill}" stroke="${sel?'#142b4d':'white'}" stroke-width="${sel?3:1.2}" opacity="${sel?1:dim?.24:active?.95:.25}"`;return s.kind==='donor'?`<circle cx="${x}" cy="${y}" r="${sel?r+3:r}" ${attr}/>`:`<path d="M${x} ${y-r-1}L${x+r+1} ${y}L${x} ${y+r+1}L${x-r-1} ${y}Z" ${attr}/>`}).join('')}
+function map(inner){return `<svg class="map" id="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Toronto spatial reference map of historical sites and simulated activity"><defs><clipPath id="clip"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#514b9b"/></marker></defs>${mapBase()}<g clip-path="url(#clip)"><g transform="translate(${(1-state.zoom)*(L+R)/2+state.dx} ${(1-state.zoom)*(T+B)/2+state.dy}) scale(${state.zoom})">${geography()}${inner}</g></g><text x="${R-7}" y="${T+14}" text-anchor="end" font-size="10" fill="#53657e">N ↑</text></svg>`}
+function zoomButtons(){return `<div class="toolbar"><button class="small" id="minus" aria-label="Zoom out">−</button><button class="small" id="plus" aria-label="Zoom in">+</button><button class="small" id="homeMap">Fit</button></div>`}
+function siteDetail(a,t){if(!state.site)return `<h3>Explore a location</h3><p class="muted">Select a donor circle or receiver diamond. The selected site's totals and food categories will appear here.</p><div class="detail-block">${row('Potential donors',D.donors.length)}${row('Potential receivers',D.receivers.length)}${row('Donors with offers',D.donors.filter(s=>a[s.id].count).length)}${row('Receivers with requests',D.receivers.filter(s=>a[s.id].count).length)}</div><div class="callout">Site coordinates are historical; all activity is simulated.</div>`;let s=S[state.site],v=a[s.id],don=s.kind==='donor',rs=(don?t.o:t.r).filter(r=>r[don?'donor':'receiver']===s.id);return `<div class="eyebrow">${don?'Potential donor':'Potential receiver'}</div><div class="detail-title">${s.id}</div><p class="caption">${don?s.type+' · ':''}${s.zone} demo zone · ${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}</p>${row(don?'Offered':'Requested',fmt(v.kg)+' kg')}${row(don?'Transferred':'Received',fmt(v.done)+' kg')}${row(don?'Unallocated':'Unmet',fmt(v.left)+' kg')}${bar(v.done,v.kg,'#2563b8')}${!don?row('Daily intake limit (sim.)',s.cap+' kg')+row('Cold storage (sim.)',s.cold):''}<div class="detail-block"><h3>Food categories</h3>${D.cats.map(c=>{let n=sum(rs.filter(r=>r.cat===c.id),'kg');return n?row(c.name,fmt(n)+' kg')+bar(n,v.kg,'#2563b8'):''}).join('')||'<p class="caption">No activity under these filters.</p>'}</div><div class="site-nav"><button class="small" id="goNetwork">View transfer network →</button>${don?'<button class="small" id="goMatches" data-donor="'+s.id+'">Explore remaining offers →</button>':''}</div>`}
+function q1(t,a){return `<div class="layout"><section class="panel"><div class="panelhead"><h3>Potential food rescue sites</h3><div class="toolbar"><label>Sites <select id="kind"><option value="both" ${state.kind==='both'?'selected':''}>Both</option><option value="donor" ${state.kind==='donor'?'selected':''}>Donors</option><option value="receiver" ${state.kind==='receiver'?'selected':''}>Receivers</option></select></label>${zoomButtons()}</div></div><div class="legend"><span><i class="dot"></i>Donor</span><span><i class="square"></i>Receiver</span><span>Faded = no activity</span>${geographyControls()}</div>${map(nodes(a,'site'))}${geoNote()}<p class="caption">Select a symbol for details. Zoom in and drag to pan.</p></section><aside class="panel">${siteDetail(a,t)}</aside></div>`}
+function compareBars(o,r){let vals=D.cats.map(cat=>({n:cat.name,u:sum(o.filter(x=>x.cat===cat.id),'left'),v:sum(r.filter(x=>x.cat===cat.id),'left')})),max=Math.max(1,...vals.flatMap(c=>[c.u,c.v]));return `<div class="legend"><span style="color:#2563b8">● Remaining supply</span><span style="color:#bc582d">◆ Unmet demand</span></div><p class="caption">Paired bars share a 0–${fmt(max)} kg scale in this view.</p>${vals.map(c=>`<div class="compare-row"><div class="compare-label">${c.n}</div><div class="compare-track">${bar(c.u,max,'#2563b8')}<b>${fmt(c.u)} kg</b></div><div class="compare-track">${bar(c.v,max,'#bc582d')}<b>${fmt(c.v)} kg</b></div></div>`).join('')}`}
+function q2(t,a){let g=cells(a),c=state.cell===null?null:g[state.cell];let scope=c?c.sites:sites,ids=new Set(scope.map(s=>s.id)),o=t.o.filter(r=>ids.has(r.donor)),r=t.r.filter(r=>ids.has(r.receiver));return `<div class="layout"><section class="panel"><div class="panelhead"><h3>Remaining supply and need by grid cell</h3><div class="toolbar"><label>Show <select id="layer"><option value="both">Both</option><option value="sur">Unallocated</option><option value="un">Unmet</option></select></label>${zoomButtons()}</div></div><div class="legend">${gridLegend()}${geographyControls()}</div>${map(heat(g))}${geoNote()}<p class="caption">Darker tint = more kg. Both mode splits each cell left (supply) and right (need). No colored half = zero. Cells are analytical bins, not neighbourhoods.</p></section><aside class="panel"><div class="panelhead"><h3>${c?'Cell '+cellName(c.i):'All grid cells'}</h3>${c?'<button class="small" id="clearCell">Clear cell</button>':''}</div>${row('Unallocated supply',fmt(sum(o,'left'))+' kg')}${row('Unmet demand',fmt(sum(r,'left'))+' kg')}<div class="detail-block"><h3>Remaining kg by category</h3>${compareBars(o,r)}</div>${c?`<div class="detail-block"><h3>Sites in ${cellName(c.i)}</h3><div class="scroll">${c.sites.map(s=>`<button class="listbutton" data-locate="${s.id}">${s.id} · ${s.kind}<b>${fmt(a[s.id].left)} kg</b></button>`).join('')||'<p class="caption">No sites in this cell.</p>'}</div></div>`:''}</aside></div>`}
+function aggregate(f){let m={};for(let r of f){let id=r.donor+'-'+r.receiver;let v=m[id]??={id,donor:r.donor,receiver:r.receiver,kg:0,count:0};v.kg+=r.kg;v.count++}return Object.values(m).sort((a,b)=>b.kg-a.kg)}
+function q3(t,a){let all=aggregate(t.f),filtered=state.site?all.filter(e=>e.donor===state.site||e.receiver===state.site):all,edges=filtered.slice(0,state.linkLimit),max=Math.max(1,...all.map(e=>e.kg));let paths=[...edges].sort((a,b)=>(a.id===state.edge)-(b.id===state.edge)).map(e=>{let [x,y]=pos(S[e.donor]),[xx,yy]=pos(S[e.receiver]),dx=xx-x,dy=yy-y,len=Math.hypot(dx,dy)||1,ex=xx-dx/len*8,ey=yy-dy/len*8,sel=state.edge===e.id;return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${sel?'#173b70':'#514b9b'}" stroke-width="${Math.max(.7,5*e.kg/max)}" stroke-opacity="${sel?1:state.edge?.16:.6}" fill="none" ${state.edge&&!sel?'':'marker-end="url(#arr)"'}/><path class="interactive" tabindex="0" data-edge="${e.id}" data-tip="${e.donor} → ${e.receiver} · ${fmt(e.kg)} kg" d="M${x} ${y}L${ex} ${ey}" stroke="transparent" stroke-width="10" fill="none"/>`}).join('');let e=all.find(e=>e.id===state.edge);return `<div class="layout"><section class="panel"><div class="panelhead"><h3>Simulated donor → receiver flows</h3><div class="toolbar"><label class="blend"><input id="overlay" type="checkbox" ${state.overlay?'checked':''}>Blend network + gap grid</label>${zoomButtons()}</div></div><div class="legend"><span><i class="dot"></i>Donor</span><span><i class="square"></i>Receiver</span><span class="linkLegend">Link width: <i class="linkSample" style="border-top-width:${Math.max(.7,5*.25)}px"></i>${fmt(Math.round(max*.25))} kg <i class="linkSample" style="border-top-width:5px"></i>${fmt(max)} kg</span>${geographyControls()}</div>${state.overlay?gridLegend():''}<div class="q3status"><span class="caption">Showing ${edges.length} of ${filtered.length} links · ${fmt(sum(edges,'kg'))} of ${fmt(sum(filtered,'kg'))} kg</span><div class="toolbar"><label>Link limit <select id="linkLimit"><option>20</option><option>40</option><option>100</option><option value="9999">All</option></select></label>${state.site||state.edge?'<button class="small" id="clearNetwork">Clear selection</button>':''}</div></div>${map((state.overlay?heat(cells(a),false):'')+paths+nodes(a,'network'))}${geoNote()}<p class="caption">Straight connections, not road routes. ${state.overlay?'Grid halves share the fixed scale used in Q2.':''}</p></section><aside class="panel"><h3>${e?'Selected connection':state.site?'Connections for '+state.site:'Largest connections'}</h3>${e?`<div class="detail-title">${e.donor} → ${e.receiver}</div>${row('Transferred',fmt(e.kg)+' kg')}${row('Deliveries',e.count)}<div class="detail-block">${D.cats.map(c=>{let n=sum(t.f.filter(r=>r.donor===e.donor&&r.receiver===e.receiver&&r.cat===c.id),'kg');return n?row(c.name,fmt(n)+' kg'):''}).join('')}</div>`:'<p class="caption">Select a node to isolate its connections, or select a link to inspect its quantities.</p>'}<div class="scroll">${edges.map(e=>`<button class="listbutton ${state.edge===e.id?'selected':''}" data-edge="${e.id}">${e.donor} → ${e.receiver}<b>${fmt(e.kg)} kg</b></button>`).join('')||'<p class="caption">No transfers in this selection.</p>'}</div>${state.site&&S[state.site].kind==='donor'?`<div class="site-nav"><button class="small" id="goMatches" data-donor="${state.site}">Explore remaining offers →</button></div>`:e?`<div class="site-nav"><button class="small" id="goMatches" data-donor="${e.donor}">Explore donor’s remaining offers →</button></div>`:''}<div class="callout">Switch on <b>Blend network + gap grid</b> to compare completed flows with remaining needs.</div></aside></div>`}
+function minOf(s,day){return Math.round((Date.parse(s)-Date.parse(day+'T00:00'))/60000)}function hh(n){return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`}function shift(s){let [h,m]=s.split(':').map(Number);return h*60+m}function dist(a,b){let rad=x=>x*Math.PI/180,p=rad(b.lat-a.lat),q=rad(b.lon-a.lon);return 6371*2*Math.asin(Math.sqrt(Math.sin(p/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(q/2)**2))}
+function matches(o){let cold=C[o.cat].cold==='Yes',day=o.day,dayFlows=D.flows.filter(f=>f.day===day),out=[];for(let r of D.demand.filter(r=>r.day===day&&r.cat===o.cat&&r.left>0)){let s=S[r.receiver],received=dayFlows.filter(f=>f.receiver===r.receiver),cap=s.cap-sum(received,'kg'),coldCap=cold?s.coldCap-sum(received.filter(f=>C[f.cat].cold==='Yes'),'kg'):Infinity;if(cold&&s.cold!=='Yes')continue;let km=dist(S[o.donor],s),duration=Math.max(15,Math.ceil((km/25*60+10)/5)*5);for(let v of D.vehicles){if(cold&&v.cold!=='Yes')continue;let kg=Math.min(o.left,r.left,v.cap,cap,coldCap);if(kg<=0)continue;let start=Math.max(minOf(o.ready,day),shift(v.start),minOf(r.start,day)-duration),latest=Math.min(minOf(o.by,day),shift(v.end)-duration,minOf(o.use,day)-duration,minOf(r.end,day)-duration);let busy=dayFlows.filter(f=>f.vehicle===v.id).map(f=>[minOf(f.pickup,day),minOf(f.delivery,day)]).sort((a,b)=>a[0]-b[0]);for(let [a,b] of busy){if(start+duration<=a)break;if(start<b&&start+duration>a)start=b}if(start>latest)continue;out.push({r,v,kg,km,duration,start,end:start+duration,busy,cap,coldCap})}}return out.sort((a,b)=>b.kg-a.kg||a.km-b.km||a.start-b.start)}
+function timeline(o,m){let day=o.day,lo=6*60,hi=20*60,x=n=>140+(Math.max(lo,Math.min(hi,n))-lo)/(hi-lo)*560;let rows=[['Offer pickup window',minOf(o.ready,day),minOf(o.by,day),'#2563b8'],['Receiver acceptance',minOf(m.r.start,day),minOf(m.r.end,day),'#bc582d'],['Vehicle shift',shift(m.v.start),shift(m.v.end),'#a0acbf'],['Proposed trip',m.start,m.end,'#514b9b']];let s='';for(let h=6;h<=20;h+=2)s+=`<line x1="${x(h*60)}" y1="25" x2="${x(h*60)}" y2="188" stroke="#dce5f2"/><text x="${x(h*60)}" y="16" font-size="10" text-anchor="middle" fill="#53657e">${h}:00</text>`;rows.forEach(([name,a,b,col],i)=>{let y=37+i*40;s+=`<text x="130" y="${y+12}" text-anchor="end" font-size="11" fill="#172b4d">${name}</text><rect x="${x(a)}" y="${y}" width="${Math.max(1,x(b)-x(a))}" height="19" rx="4" fill="${col}"/>`;if(i===2)for(let [u,v] of m.busy)s+=`<rect x="${x(u)}" y="${y}" width="${Math.max(1,x(v)-x(u))}" height="19" fill="#586273"/>`;if(i===3)s+=`<text x="${x(a)}" y="${y+32}" font-size="10" fill="#514b9b">${hh(a)}–${hh(b)}</text>`});return `<svg viewBox="0 0 720 210" aria-label="Time windows and proposed transfer"><title>Time windows and proposed transfer</title>${s}</svg>`}
+function q4(t){let offers=t.o.filter(o=>o.left>0&&(!state.offerDonor||o.donor===state.offerDonor)),o=offers.find(o=>o.id===state.offer);if(!o){o=offers.find(o=>matches(o).some(m=>m.kg>=20))||offers.find(o=>matches(o).length)||offers[0];state.offer=o?.id;state.candidate=0}let ms=o?matches(o):[],m=ms[state.candidate]||ms[0];return `<div class="layout"><section class="panel"><div class="panelhead"><h3>Explore a possible additional transfer</h3>${state.offerDonor?`<button class="small" id="clearDonor">All donors (clear ${state.offerDonor})</button>`:''}</div><label>Unallocated offer<select id="offer" style="width:100%">${offers.map(o=>`<option value="${o.id}" ${o.id===state.offer?'selected':''}>${o.id} · ${o.donor} · Oct ${Number(o.day.slice(-2))} · ${catName(o.cat)} · ${o.left} kg remaining</option>`).join('')||'<option>No unallocated offers</option>'}</select></label>${o?`<div class="q4summary"><span><b>${fmt(o.left)} kg</b> available</span><span>Pickup ${o.ready.slice(11)}–${o.by.slice(11)}</span><span>Use-by ${o.use.replace('T',' ')}</span><span>Cold chain: ${C[o.cat].cold}</span></div>`:''}${m?`<div class="timeline"><h3>Time-window alignment</h3>${timeline(o,m)}<div class="legend"><span style="color:#2563b8">Blue = pickup</span><span style="color:#bc582d">Orange = acceptance</span><span>Gray = vehicle / existing trips</span><span style="color:#514b9b">Indigo = proposed trip</span></div></div>`:''}<div class="detail-block"><h3>${ms.length} candidate receiver–vehicle combinations</h3><p class="caption">Sorted by transferable kg, then shortest straight-line distance. Each row is an independent alternative; do not sum them.</p><div class="tablewrap scroll"><table><thead><tr><th>Receiver / request</th><th>Vehicle</th><th>kg</th><th>km</th><th>Pickup</th></tr></thead><tbody>${ms.map((m,i)=>`<tr class="pick ${i===state.candidate?'selected':''}" tabindex="0" data-candidate="${i}"><td>${m.r.receiver} / ${m.r.id}</td><td>${m.v.id}</td><td>${m.kg}</td><td>${m.km.toFixed(1)}</td><td>${hh(m.start)}</td></tr>`).join('')||'<tr><td colspan="5">No feasible additional match under these assumptions.</td></tr>'}</tbody></table></div></div></section><aside class="panel"><h3>${m?'Selected candidate':'Matching constraints'}</h3>${m?`<div class="detail-title">${o.donor} → ${m.r.receiver}</div><span class="chip">Scenario-feasible, not booked</span><div class="impact"><strong>${fmt(m.kg)} kg</strong> potentially redistributed<div class="caption">Request unmet: ${m.r.left} → ${m.r.left-m.kg} kg · ${Math.round(100*m.kg/m.r.left)}% covered</div>${bar(m.kg,m.r.left,'#2563b8')}<div class="caption">Offer unallocated: ${o.left} → ${o.left-m.kg} kg · ${Math.round(100*m.kg/o.left)}% used</div>${bar(m.kg,o.left,'#2563b8')}</div>${row('Request / vehicle',m.r.id+' / '+m.v.id)}${row('Vehicle capacity',m.v.cap+' kg')}${row('Receiver daily capacity left',m.cap+' kg')}${row('Cold intake capacity left',Number.isFinite(m.coldCap)?m.coldCap+' kg':'Not required')}${row('Refrigerated vehicle',m.v.cold)}${row('Estimated duration',m.duration+' min')}${row('Straight-line distance',m.km.toFixed(2)+' km')}${row('Proposed pickup / delivery',hh(m.start)+' / '+hh(m.end))}<p class="caption">An independent what-if trip. Baseline totals do not change.</p>`:'<p class="caption">Choose another offer or change the category/date filter.</p>'}<details class="detail-block compact-details"><summary>What the model checks & assumptions</summary><p class="caption">Same date and category; remaining quantities; vehicle and receiver capacity; refrigeration; pickup, acceptance and use-by windows; vehicle shift and existing trip overlap.</p><div class="callout warn">Travel estimate: 25 km/h straight-line + 10 min handling, rounded up to 5 min (minimum 15). No road network, repositioning time or routing optimization. Not a food safety assessment.</div></details></aside></div>`}
+const course=[['Exploration','Locate and recognize sites; compare selected site attributes.','Coordinate + Token (Area as reference context)','Position encodes historical coordinates; shape and hue distinguish entity type; opacity indicates filtered activity.','Filtering, selecting, drilling; click and zoom/pan.','Spatial overview with linked details.'],['Diagnosis','Detect and compare spatial concentrations of remaining supply and need.','Coordinate + Cell + Spectrum; linked bars','Cell position encodes location; split cells encode two quantities using a shared fixed intensity scale. Paired bars share a kg scale within the selected view.','Filtering, selecting, comparing; click a cell, change layer.','Suppression and zoom/pan; linked detail.'],['Exploration / reasoning','Trace relationships and compare transfer quantities with remaining gaps.','Coordinate + Token + Link; optional Cell + Spectrum','Position, shape, link direction and width; user-controlled overlay combines grid and network.','Filtering, selecting, drilling, comparing and user-controlled blending; toggle the gap grid and select links.','Suppression via link limit; zoom/pan and linked detail.'],['Decision-making','Evaluate a possible additional trip against multiple constraints.','List + Coordinate + Track','Rows encode alternative matches; horizontal position and length encode time windows and trip duration.','Filtering, selecting, comparing, what-if examination; select offer and candidate.','Scrolling and linked detail; candidate time-window context.']];
+
+const GEO=window.GEO_DATA;
+const Q0={focus:null,scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,zone:'poverty',deliv:'reach',needView:'n',layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true},donors:true};
+const Q0_TILE_SIZE=256,Q0_TILE_MAXZ=16,Q0_TILE_MINZ=5;
+const Q0_PREFETCH_MAX=8,Q0_PREFETCH_IDLE=300;
+let q0TileGen=0,q0PrefetchTimer=null,q0PrefetchQueue=[],q0PrefetchInflight=0,q0PrefetchSeen=new Set(),q0FirstPrefetch=false,q0VisiblePending=0;
+const Q0_WORLD=(function(){
+  const S=Q0_TILE_SIZE,maxLat=85.05112878;
+  const X=lon=>(lon+180)/360*S;
+  const Y=lat=>{lat=Math.max(-maxLat,Math.min(maxLat,lat));const s=Math.sin(lat*Math.PI/180);return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*S};
+  return {S,X,Y};
+})();
+const Q0_TYPES=[
+  {id:'food_bank',label:'Food bank',color:'#d62728',kind:'program'},
+  {id:'meal_program',label:'Meal program',color:'#1f77b4',kind:'program'},
+  {id:'food_delivery',label:'Food delivery',color:'#2ca02c',kind:'program'},
+  {id:'other_food_program',label:'Other program',color:'#ff7f0e',kind:'program'}
+];
+const Q0_GTA_IDS={3518:1,3519:1,3520:1,3521:1,3524:1};
+function q0Pad(b,f){f=f||.08;let dx=(b[2]-b[0])*f,dy=(b[3]-b[1])*f;return [b[0]-dx,b[1]-dy,b[2]+dx,b[3]+dy]}
+function q0Fit(w,h,bbox){
+  let X=Q0_WORLD.X,Y=Q0_WORLD.Y,x0=X(bbox[0]),x1=X(bbox[2]),y0=Y(bbox[1]),y1=Y(bbox[3]);
+  let scale=Math.min(w/Math.abs(x1-x0),h/Math.abs(y1-y0));
+  let cx=(x0+x1)/2,cy=(y0+y1)/2;
+  return {scale,tx:w/2-scale*cx,ty:h/2-scale*cy};
+}
+function q0Path(geom){
+  if(!geom)return '';
+  const X=Q0_WORLD.X,Y=Q0_WORLD.Y;
+  const ring=r=>r.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(6)+' '+Y(p[1]).toFixed(6)).join(' ')+'Z';
+  const poly=p=>p.map(ring).join('');
+  if(geom.type==='Polygon')return poly(geom.coordinates);
+  if(geom.type==='MultiPolygon')return geom.coordinates.map(poly).join('');
+  if(geom.type==='GeometryCollection')return (geom.geometries||[]).map(q0Path).join('');
+  return '';
+}
+function q0Esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+
+const Q0_APPROX_Z=11;
+function q0ShowApproxHollow(){return Math.log2(Math.max(Q0.scale,1e-6))>=Q0_APPROX_Z}
+function q0Poverty(){return (window.OURS_DATA&&OURS_DATA.poverty)||{nbhd:{},csd:{},meta:{}}}
+function q0PovertyBin(pct){
+  if(pct==null||pct!==pct)return -1;
+  const breaks=(q0Poverty().meta&&q0Poverty().meta.breaks)||[7.5,10.5,12.5,16.5];
+  let i=0;while(i<breaks.length&&pct>=breaks[i])i++;
+  return i;
+}
+function q0FmtMoney(n){return n==null?'n/a':'$'+Math.round(n).toLocaleString('en-CA')}
+function q0FmtPct(n){return n==null?'n/a':(Math.round(n*10)/10).toFixed(1)+'%'}
+function q0FmtK(v){return (v==null||!isFinite(v))?'n/a':(Math.round(v/100)/10).toFixed(1)+'k'}
+const Q0_CSD_TYPES={C:'City',CV:'City',CY:'City',IRI:'Indian reserve',M:'Municipality',MU:'Municipality',NO:'Unorganized','S-É':'Indian settlement',T:'Town',TP:'Township',TV:'Town',VL:'Village'};
+function q0UnitName(name,rec){
+  const typ=(rec&&(rec.type_label||Q0_CSD_TYPES[rec.type]||rec.type))||'';
+  return typ?name+' ('+typ+')':name;
+}
+function q0PovertyTip(name,rec){
+  const bits=[name];
+  if(rec&&rec.lim_pct!=null&&rec.lim_pct===rec.lim_pct){
+    bits.push('Low income (LIM-AT): '+q0FmtPct(rec.lim_pct));
+    bits.push('Median household income (after tax, 2020): '+q0FmtMoney(rec.med_aftertax));
+    bits.push('Census 2021 · income year 2020 (CERB-boosted)');
+  }else bits.push('no data');
+  return bits.join(' · ');
+}
+/* continuous purple scale for LIM-AT %, 5..20+ (clamped) */
+/* ColorBrewer Blues, capped at a mid-dark blue so blue meal-program dots stay legible */
+const Q0_POV_STOPS=[[5,'#eff3ff'],[8.75,'#c6dbef'],[12.5,'#9ecae1'],[16.25,'#6baed6'],[20,'#4292c6']];
+function q0PovertyLegend(){
+  return q0LegCard({title:'Low income',unit:'% of people (LIM-AT), 2021',stops:Q0_POV_STOPS,ticks:['5%','10%','15%','20%+'],sw:[{cls:'na',style:'',label:'no data'}]});
+}
+function q0Counts(){
+  const c={food_bank:0,meal_program:0,food_delivery:0,other_food_program:0};
+  const ours=(window.OURS_DATA&&OURS_DATA.sites)||[];
+  for(const s of ours) if(c[s.type]!==undefined) c[s.type]++;
+  return c;
+}
+function q0Legend(){
+  const c=q0Counts();
+  const items=Q0_TYPES.filter(t=>t.id!=='food_delivery').map(t=>{
+    const on=Q0.layers[t.id]!==false?' checked':'';
+    return `<label><input type="checkbox" data-q0layer="${t.id}"${on}><i class="q0-sw" style="background:${t.color}"></i>${t.label} (${c[t.id]||0})</label>`;
+  });
+  const hollow=q0ShowApproxHollow();
+  items.push(`<span class="q0-note q0-approx-note"${hollow?'':' hidden'}><i class="q0-sw hollow"></i>hollow = approx. town-centre geocode</span>`);
+  items.push(`<span class="caption">Scroll to zoom · drag to pan</span>`);
+  return items.join('');
+}
+function q0(t,a){
+  const off=Q0.basemap?'':' basemap-off';
+  const pov=((Q0.zone==='demand'||Q0.zone==='need')?' demand-on':'')+(Q0.zone==='need'?' need-on':'')+(Q0.zone==='tank'?' tank-on':'')+(Q0.poverty?' poverty-on':'');
+  const bm=Q0.basemap?' checked':'';
+  const povOn=Q0.poverty?' checked':'';
+  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><label class="q0-toggle"><input type="checkbox" id="q0donors"${Q0.donors!==false?' checked':''}>Donors</label><span class="q0-zones">Zones:<label><input type="radio" name="q0zone" value="poverty"${Q0.zone==='poverty'?' checked':''}>Low income</label><label><input type="radio" name="q0zone" value="demand"${Q0.zone==='demand'?' checked':''}>Food bank</label><label title="Modelled estimate: people in deep poverty (below half the LIM-AT line)"><input type="radio" name="q0zone" value="need"${Q0.zone==='need'?' checked':''}>In-demand (est.)</label><label title="Test: fill each riding like a tank. Fill level = food bank clients ÷ estimated people in deep poverty."><input type="radio" name="q0zone" value="tank"${Q0.zone==='tank'?' checked':''}>Supply vs need</label><label><input type="radio" name="q0zone" value="delivery"${Q0.zone==='delivery'?' checked':''}>Food delivery</label><label><input type="radio" name="q0zone" value="uber"${Q0.zone==='uber'?' checked':''}>UberCharity</label></span><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-ulocknote" id="q0ulock" hidden>Finish or cancel the active delivery</div>${q0GearHtml()}<div class="q0-dock" id="q0dock"><div class="q0-dock-row"><div class="q0-delivsw" id="q0delivsw"${Q0.zone==='delivery'?'':' hidden'} role="group" aria-label="Food delivery view"><button type="button" data-deliv="reach" class="${Q0.deliv!=='dots'?'on':''}">Reach</button><button type="button" data-deliv="dots" class="${Q0.deliv==='dots'?'on':''}">Dots</button></div><div class="q0-delivsw q0-needsw" id="q0needsw"${Q0.zone==='need'?'':' hidden'} role="group" aria-label="In-demand view"><button type="button" data-need="n" class="${Q0.needView!=='per1k'?'on':''}">Count</button><button type="button" data-need="per1k" class="${Q0.needView==='per1k'?'on':''}">Per 1,000</button></div><div class="q0-dock-col"><div class="q0-sizeleg" id="q0sizeleg"${Q0.donors!==false?'':' hidden'}>${q0SizeLegend()}</div><div class="q0-povleg" id="q0povleg"${Q0.zone==='uber'?' hidden':''}>${Q0.zone==='demand'?q0DemandLegend():Q0.zone==='need'?q0NeedLegend():Q0.zone==='tank'?q0TankLegend():Q0.zone==='delivery'?q0DeliveryLegend():q0PovertyLegend()}</div></div></div></div>${q0UFloatsHtml()}<div class="q0-dpanel" id="q0dpanel" hidden></div><div class="q0-rpanel" id="q0rpanel" hidden></div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
+}
+/* Q0 donor balls: one solid circle per food bank (area ~ total food input, lb).
+   Hover "breaks down" the ball into a donut of published donor categories. */
+const Q0_BALL_RMAX=36,Q0_BALL_RMIN=3.5,Q0_BALL_HOVER_R=100,Q0_BALL_MS=420,Q0_BALL_HOLE=.55,Q0_BALL_FILL='#f07a2a';
+const Q0_BASIS={total_rescued_lb:'rescued',total_distributed_lb:'distributed',donated_lb:'donated',total_received_lb:'received',program_or_source_lb:'recovered','sum of published donor lb':'donated (itemized)'};
+/* Remember Q0 controls (+ map view) across refresh. Dev URL params override. */
+const Q0_STORE='vis_v2_q0_s2',Q0_STORE_OLD=['vis_v2_q0'];
+try{Q0_STORE_OLD.forEach(_k=>localStorage.removeItem(_k))}catch(_e){}
+let q0SavedView=null,q0SaveTimer=null;
+try{
+  const _st=JSON.parse(localStorage.getItem(Q0_STORE)||'null');
+  if(_st&&typeof _st==='object'){
+    if(_st.layers&&typeof _st.layers==='object')for(const _k in Q0.layers)if(typeof _st.layers[_k]==='boolean')Q0.layers[_k]=_st.layers[_k];
+    if(typeof _st.basemap==='boolean')Q0.basemap=_st.basemap;
+    if(typeof _st.donors==='boolean')Q0.donors=_st.donors;
+    if(_st.zone==='demand'||_st.zone==='need'||_st.zone==='tank'||_st.zone==='poverty'||_st.zone==='delivery'||_st.zone==='uber'){Q0.zone=_st.zone;Q0.poverty=_st.zone==='poverty'}
+    if(_st.deliv==='dots'||_st.deliv==='reach')Q0.deliv=_st.deliv;
+    if(_st.needView==='n'||_st.needView==='per1k')Q0.needView=_st.needView;
+    const _v=_st.view;if(_v&&typeof _v==='object'&&[_v.wx,_v.wy,_v.scale].every(_n=>typeof _n==='number'&&isFinite(_n))&&_v.scale>1e-3&&_v.scale<Math.pow(2,22)&&_v.wx>=0&&_v.wx<=Q0_WORLD.S&&_v.wy>=0&&_v.wy<=Q0_WORLD.S)q0SavedView={wx:_v.wx,wy:_v.wy,scale:_v.scale};
+  }
+}catch(_e){}
+function q0Save(){
+  try{
+    const _view=Q0.w&&Q0.scale>0?{wx:(Q0.w/2-Q0.tx)/Q0.scale,wy:(Q0.h/2-Q0.ty)/Q0.scale,scale:Q0.scale}:null;
+    localStorage.setItem(Q0_STORE,JSON.stringify({layers:Q0.layers,basemap:Q0.basemap,donors:Q0.donors,zone:Q0.zone,deliv:Q0.deliv,needView:Q0.needView,view:_view}));
+  }catch(_e){}
+}
+function q0SaveSoon(){if(q0SaveTimer)clearTimeout(q0SaveTimer);q0SaveTimer=setTimeout(()=>{q0SaveTimer=null;q0Save()},300)}
+{const _u=new URLSearchParams(location.search),_z=_u.get('q0zone'),_d=_u.get('q0deliv'),_nv=_u.get('q0need');if(_nv==='n'||_nv==='per1k')Q0.needView=_nv;if(_z==='demand'||_z==='need'||_z==='tank'||_z==='poverty'||_z==='delivery'||_z==='uber'){Q0.zone=_z;Q0.poverty=_z==='poverty'}if(_d==='dots'||_d==='reach')Q0.deliv=_d}
+const q0DonorParam=new URLSearchParams(location.search).get('q0donor')||new URLSearchParams(location.search).get('q0hover');
+let q0BallActive=null,q0BallTimer=null,q0BallHov=null,q0BallTipText=null;
+function q0Donors(){return (window.OURS_DATA&&OURS_DATA.donors&&OURS_DATA.donors.list)||[]}
+function q0BallMax(){return Math.max(1,...q0Donors().map(_d=>_d.total_lb))}
+function q0BallR(v){return Math.max(Q0_BALL_RMIN,Q0_BALL_RMAX*Math.sqrt(v/q0BallMax()))}
+function q0Ease(t){t=Math.max(0,Math.min(1,t));return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function q0Sector(r0,r1,a0,a1){
+  const _p=(r,a)=>(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2);
+  const big=a1-a0>Math.PI?1:0;
+  if(r0<.05) return `M0 0L${_p(r1,a0)}A${r1} ${r1} 0 ${big} 1 ${_p(r1,a1)}Z`;
+  return `M${_p(r0,a0)}L${_p(r1,a0)}A${r1} ${r1} 0 ${big} 1 ${_p(r1,a1)}L${_p(r0,a1)}A${r0} ${r0} 0 ${big} 0 ${_p(r0,a0)}Z`;
+}
+function q0DonorLayer(){
+  const list=q0Donors().slice().sort((_a,_b)=>_b.total_lb-_a.total_lb);
+  const hidden=Q0.donors===false?' display="none"':'';
+  return `<g id="q0donorlayer"${hidden}>`+list.map(_d=>{
+    const x=Q0_WORLD.X(_d.lon),y=Q0_WORLD.Y(_d.lat),base=`translate(${x.toFixed(6)} ${y.toFixed(6)})`,r=q0BallR(_d.total_lb).toFixed(2);
+    return `<g class="q0-donor" data-q0pt="1" data-base="${base}" data-donor="${_d.id}" transform="${base}"><circle class="q0-ball" r="${r}"/><g class="q0-wedges"></g><circle class="q0-hit" r="${r}"/></g>`;
+  }).join('')+`</g>`;
+}
+function q0FmtShort(n){return n>=1e6?(Math.round(n/1e5)/10)+'M lb':Math.round(n/1e3)+'k lb'}
+function q0BallRender(el,t){
+  const d=q0Donors().find(_d=>_d.id===el.dataset.donor); if(!d)return;
+  const r0=q0BallR(d.total_lb),e=q0Ease(t),parts=d.parts||[];
+  const ball=el.querySelector('.q0-ball'),hit=el.querySelector('.q0-hit'),wg=el.querySelector('.q0-wedges');
+  const R=r0+(Math.max(r0,Q0_BALL_HOVER_R)-r0)*e;
+  const split=Math.min(1,t/.35);
+  hit.setAttribute('r',Math.max(R,6).toFixed(2));
+  ball.setAttribute('r',R.toFixed(2));
+  if(t<=0){wg.innerHTML='';ball.removeAttribute('style');return}
+  if(!parts.length){
+    // totals-only: grow the same way, fade orange -> plain white disc with "no breakdown".
+    ball.style.fill=split>=1?'#fff':'';ball.style.fillOpacity=(.62*(1-split)).toFixed(3);ball.style.strokeOpacity=(1-split).toFixed(3);
+    const txt=q0Ease((t-.35)/.65);
+    wg.innerHTML=`<circle r="${R.toFixed(2)}" fill="#fff" fill-opacity="${(.97*split).toFixed(3)}" stroke="#bbb" stroke-opacity="${split.toFixed(3)}" stroke-width="1.5"/>`+
+      `<text text-anchor="middle" font-size="15" font-weight="700" fill="#555" opacity="${txt.toFixed(3)}" y="-2">no breakdown</text>`+
+      `<text text-anchor="middle" font-size="12" fill="#777" opacity="${txt.toFixed(3)}" y="16">${q0FmtShort(d.total_lb)}</text>`;
+    return;
+  }
+  const hole=Q0_BALL_HOLE*q0Ease((t-.25)/.75)*R;
+  ball.style.fillOpacity=(.62*(1-split)).toFixed(3);ball.style.strokeOpacity=(1-split).toFixed(3);
+  const tot=parts.reduce((_s,_p)=>_s+_p.pct,0)||1;
+  const lab=q0Ease((t-.6)/.4);
+  let a=-Math.PI/2,html='',labels='';
+  for(const _p of parts){
+    const a1=a+2*Math.PI*_p.pct/tot;
+    html+=`<path d="${q0Sector(hole,R,a,a1)}" fill="${_p.color}" fill-opacity="${(.95*split).toFixed(3)}" stroke="#fff" stroke-opacity="${split.toFixed(3)}" stroke-width="2" stroke-linejoin="round"/>`;
+    if(lab>0&&_p.pct/tot>=.05){
+      const _m=(a+a1)/2,_r=(hole+R)/2;
+      labels+=`<text x="${(_r*Math.cos(_m)).toFixed(1)}" y="${(_r*Math.sin(_m)+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2.5" paint-order="stroke" opacity="${lab.toFixed(3)}">${Math.round(_p.pct)}%</text>`;
+    }
+    a=a1;
+  }
+  if(lab>0){
+    labels+=`<circle r="${Math.max(0,hole-1).toFixed(1)}" fill="#fff" fill-opacity="${(.92*lab).toFixed(3)}"/>`+
+      `<text text-anchor="middle" font-size="15" font-weight="700" fill="#333" opacity="${lab.toFixed(3)}" y="-1">${q0FmtShort(d.total_lb)}</text>`+
+      `<text text-anchor="middle" font-size="11" fill="#666" opacity="${lab.toFixed(3)}" y="15">food in</text>`;
+  }
+  wg.innerHTML=html+labels;
+}
+function q0BallAnimate(el,target,instant){
+  el._target=target;
+  if(instant){el._t=target;q0BallRender(el,target);return}
+  if(el._raf)return;
+  let last=null;
+  const step=now=>{
+    if(last===null)last=now;
+    const dt=Math.max(0,now-last)/Q0_BALL_MS;last=now;
+    const t=el._t||0,next=target=>t<target?Math.min(target,t+dt):Math.max(target,t-dt);
+    el._t=next(el._target);
+    q0BallRender(el,el._t);
+    if(el._t!==el._target)el._raf=requestAnimationFrame(step);else el._raf=null;
+  };
+  el._raf=requestAnimationFrame(step);
+}
+function q0FmtLb(n){return Math.round(n).toLocaleString('en-CA')+' lb'}
+function q0DonorPanelHtml(d){
+  const basis=Q0_BASIS[d.total_basis]||'';
+  const tot=d.approx_total?'≈ '+q0FmtLb(d.total_lb)+' (over)':q0FmtLb(d.total_lb)+(basis?' '+basis:'');
+  let html=`<b>${q0Esc(d.name)}</b><div>${q0Esc(d.year)} · ${tot}</div>`;
+  if(d.parts&&d.parts.length){
+    html+=`<div class="q0-dparts">`+d.parts.map(_p=>`<div class="r"><i style="background:${_p.color}"></i><span>${q0Esc(_p.cat)}</span><em>${(Math.round(_p.pct*10)/10)}%${_p.lb!=null?' · '+q0FmtLb(_p.lb):''}</em></div>`).join('')+`</div>`;
+  }
+  return html;
+}
+function q0DonorPanelPos(){
+  const panel=$('q0dpanel');if(!panel||!q0BallActive||panel.hidden)return;
+  const d=q0Donors().find(_d=>_d.id===q0BallActive.dataset.donor);if(!d)return;
+  const sx=Q0.tx+Q0.scale*Q0_WORLD.X(d.lon),sy=Q0.ty+Q0.scale*Q0_WORLD.Y(d.lat);
+  const R=Math.max(q0BallR(d.total_lb),Q0_BALL_HOVER_R);
+  const pw=panel.offsetWidth,ph=panel.offsetHeight;
+  let left=sx+R+14;if(left+pw>Q0.w-6)left=sx-R-14-pw;
+  let top=Math.max(6,Math.min(Q0.h-ph-6,sy-ph/2));
+  const stage=$('q0stage');
+  if(stage){
+    const sb=stage.getBoundingClientRect();
+    const hit=id=>{const el=$(id);if(!el||el.hidden||getComputedStyle(el).display==='none')return null;const b=el.getBoundingClientRect();return {l:b.left-sb.left,t:b.top-sb.top,r:b.right-sb.left,b:b.bottom-sb.top}};
+    const overlaps=(a,l,t)=>(l<a.r&&l+pw>a.l&&t<a.b&&t+ph>a.t);
+    for(const id of ['q0dock','q0udock','q0uleft','q0uboard','q0umid','q0gear']){
+      const a=hit(id);if(!a)continue;
+      if(overlaps(a,left,top)){
+        const up=a.t-ph-8;
+        if(up>=6&&!overlaps(a,left,up))top=up;
+        else if(left+pw/2< (a.l+a.r)/2)left=Math.max(6,a.r+8);
+        else left=Math.min(Q0.w-pw-6,a.l-8-pw);
+      }
+    }
+  }
+  panel.style.left=Math.max(6,Math.min(Q0.w-pw-6,left))+'px';panel.style.top=Math.max(6,Math.min(Q0.h-ph-6,top))+'px';
+}
+function q0BallEnter(el,instant){
+  if(q0BallTimer){clearTimeout(q0BallTimer);q0BallTimer=null}
+  if(q0BallActive===el)return;
+  if(q0BallActive)q0BallLeave(q0BallActive);
+  q0BallActive=el;
+  el.parentNode.appendChild(el);
+  q0BallAnimate(el,1,instant);
+  const d=q0Donors().find(_d=>_d.id===el.dataset.donor),panel=$('q0dpanel');
+  if(d&&panel){panel.innerHTML=q0DonorPanelHtml(d);panel.hidden=false;q0DonorPanelPos()}
+}
+function q0BallLeave(el){
+  if(q0BallTimer){clearTimeout(q0BallTimer);q0BallTimer=null}
+  if(el)q0BallAnimate(el,0);
+  if(!el||q0BallActive===el){q0BallActive=null;const panel=$('q0dpanel');if(panel)panel.hidden=true}
+}
+function q0BallCollapse(){q0BallLeave(q0BallActive)}
+/* Balls expand on CLICK (focus kind 'donor', see q0SetFocus). Hit-testing is
+   geometric (the donor layer has pointer-events:none), so re-appending the
+   ball, the growing radius, pointer capture or redraws can't strand it.
+   Open ball: hit area = its expanded disc. Closed balls: their small radius. */
+function q0BallScreen(d){return [Q0.tx+Q0.scale*Q0_WORLD.X(d.lon),Q0.ty+Q0.scale*Q0_WORLD.Y(d.lat)]}
+function q0BallHit(sx,sy){
+  if(Q0.donors===false||Q0.zone==='uber')return null;
+  const g=$('q0donorlayer');if(!g)return null;
+  if(q0BallActive&&q0BallActive.isConnected){
+    const d=q0Donors().find(_d=>_d.id===q0BallActive.dataset.donor);
+    if(d){const [x,y]=q0BallScreen(d),R=Math.max(q0BallR(d.total_lb),Q0_BALL_HOVER_R)*Math.max(.15,q0Ease(q0BallActive._t||0));
+      if(Math.hypot(sx-x,sy-y)<=Math.max(R,q0BallR(d.total_lb)))return q0BallActive}
+  }
+  // closed balls: topmost (smallest, drawn last) first
+  const els=[...g.querySelectorAll('.q0-donor')].reverse();
+  for(const el of els){
+    const d=q0Donors().find(_d=>_d.id===el.dataset.donor);if(!d)continue;
+    const [x,y]=q0BallScreen(d);
+    if(Math.hypot(sx-x,sy-y)<=Math.max(q0BallR(d.total_lb),5))return el;
+  }
+  return null;
+}
+/* hover = light cue only (pointer, thicker rim, name tooltip); no expansion */
+function q0BallPointer(sx,sy){
+  const el=q0BallHit(sx,sy),svg=$('q0map');
+  if(svg)svg.classList.toggle('over-ball',!!el);
+  if(q0BallHov!==el){if(q0BallHov)q0BallHov.classList.remove('hov');q0BallHov=el;if(el)el.classList.add('hov')}
+  const d=el&&el!==q0BallActive?q0Donors().find(_d=>_d.id===el.dataset.donor):null;
+  q0BallTipText=d?d.name+' · click for donor mix':null;
+  return !!el;
+}
+function q0BallHoverClear(){
+  if(q0BallHov)q0BallHov.classList.remove('hov');q0BallHov=null;q0BallTipText=null;
+  const svg=$('q0map');if(svg)svg.classList.remove('over-ball');
+}
+function q0BindDonors(){
+  const g=$('q0donorlayer');
+  q0BallLeave(null);q0BallHov=null;q0BallTipText=null;
+  if(!g)return;
+  if(q0DonorParam&&!q0BindDonors._p){q0BindDonors._p=true;Q0.focus={kind:'donor',id:q0DonorParam}}
+  const f=q0FocusOk(Q0.focus);
+  if(f&&f.kind==='donor'){const el=g.querySelector(`[data-donor="${f.id}"]`);if(el)q0BallEnter(el,true)}
+}
+/* ONE focus model: Q0.focus = null | {kind:'riding',id} | {kind:'donor',id}.
+   Every open/close goes through q0SetFocus(); q0FocusSync() renders it
+   (riding panel + raised riding, or the expanded donor ball). Not persisted. */
+function q0FocusOk(f){
+  if(!f)return null;
+  if(f.kind==='riding')return q0IsRd()&&(q0Demand().ridings||{})[f.id]?f:null;
+  if(f.kind==='donor')return Q0.donors!==false&&Q0.zone!=='uber'&&q0Donors().some(_d=>_d.id===f.id)?f:null;
+  return null;
+}
+function q0SetFocus(f){Q0.focus=f?{kind:f.kind,id:String(f.id)}:null;q0FocusSync()}
+function q0FocusSync(){
+  const f=Q0.focus=q0FocusOk(Q0.focus);
+  const rid=f&&f.kind==='riding'?f.id:null;
+  if(rid!==q0RidingSel){q0RidingCmp=null;q0RidingSel=rid}
+  const did=f&&f.kind==='donor'?f.id:null,g=$('q0donorlayer');
+  const el=did&&g?g.querySelector(`[data-donor="${did}"]`):null;
+  if(el){if(q0BallActive!==el)q0BallEnter(el)}else if(q0BallActive)q0BallCollapse();
+  if(el&&q0BallHov===el)q0BallTipText=null;
+  q0RidingSync();
+}
+window.q0BallPointer=q0BallPointer;window.q0BallCollapse=q0BallCollapse;window.q0BallState=()=>q0BallActive?q0BallActive.dataset.donor:null;
+function q0SizeLegend(){
+  const vals=[30e6,10e6,1e6],rs=vals.map(q0BallR),h=Math.ceil(rs[0]*2)+4,w=Math.ceil(rs[0]*2)+70;
+  const cx=rs[0]+2,by=h-2;
+  const circ=vals.map((v,i)=>`<circle cx="${cx}" cy="${(by-rs[i]).toFixed(1)}" r="${rs[i].toFixed(1)}" fill="none" stroke="#ffb985" stroke-width="1.2"/><line x1="${cx}" x2="${cx+rs[0]+8}" y1="${(by-2*rs[i]).toFixed(1)}" y2="${(by-2*rs[i]).toFixed(1)}" stroke="#bbb" stroke-width=".6" stroke-dasharray="2 2"/><text x="${cx+rs[0]+10}" y="${(by-2*rs[i]+3).toFixed(1)}" font-size="10" fill="#eee">${v/1e6}M lb</text>`).join('');
+  return `<div class="q0-dlhead"><b>Food in</b><span>lb per year</span></div><svg width="${w}" height="${h}">${circ}</svg><span class="q0-note">click a ball for its donor mix</span>`;
+}
+/* Two zone UI layers: #q0zone-ridings (food bank / in-demand / tank) and
+   #q0zone-census (low income). q0ApplyLayers() enables exactly one. */
+const q0UrlParams=new URLSearchParams(location.search);
+const q0RidingParam=q0UrlParams.get('q0riding');
+let q0RidingActive=null,q0RidingTimer=null;
+function q0IsRd(){return Q0.zone==='demand'||Q0.zone==='need'||Q0.zone==='tank'}
+function q0Demand(){return (window.OURS_DATA&&OURS_DATA.demand)||{ridings:{},meta:{}}}
+/* continuous scale, 0..120+ clients per 1,000 (clamped at 120) */
+/* ColorBrewer Purples (more need = deeper violet; green read as 'good', RdPu too red) */
+const Q0_DEM_STOPS=[[0,'#f2f0f7'],[30,'#cbc9e2'],[60,'#9e9ac8'],[90,'#6a51a3'],[120,'#3f007d']];
+function q0DemColor(v){return q0Ramp(Q0_DEM_STOPS,v)}
+/* Electricity-Maps-style legend card: title + unit, then a gradient bar with even ticks, and/or swatch rows */
+function q0LegCard(o){
+  let h=`<div class="q0-dlhead"><b>${o.title}</b>${o.unit?`<span>${o.unit}</span>`:''}</div>`;
+  if(o.stops){const S=o.stops,lo=S[0][0],hi=S[S.length-1][0];
+    h+=`<div class="q0-dlbar" style="background:linear-gradient(90deg,${S.map(([v,c])=>c+' '+((v-lo)/(hi-lo)*100).toFixed(1)+'%').join(',')})"></div>`;
+    if(o.ticks)h+=`<div class="q0-dlticks">${o.ticks.map(_t=>`<span>${_t}</span>`).join('')}</div>`}
+  if(o.sw)h+=`<div class="q0-dlsw">${o.sw.map(_w=>`<div><i style="${_w.style}"${_w.cls?` class="${_w.cls}"`:''}></i>${_w.label}</div>`).join('')}</div>`;
+  return h;
+}
+function q0Ramp(S,v){v=Math.max(S[0][0],Math.min(S[S.length-1][0],v));
+  for(let i=1;i<S.length;i++)if(v<=S[i][0]){
+    const t=(v-S[i-1][0])/(S[i][0]-S[i-1][0]),c0=parseInt(S[i-1][1].slice(1),16),c1=parseInt(S[i][1].slice(1),16);
+    const ch=k=>Math.round(((c0>>k)&255)*(1-t)+((c1>>k)&255)*t);
+    return 'rgb('+ch(16)+','+ch(8)+','+ch(0)+')';
+  }
+  return S[S.length-1][1];
+}
+function q0DemandLegend(){
+  return q0LegCard({title:'Food bank clients',unit:'per 1,000 people, 2024',stops:Q0_DEM_STOPS,ticks:['0','30','60','90','120+'],sw:[{style:'background:#9c9c9c',label:'no data'}]});
+}
+/* In-demand (est.): MODELLED people in deep poverty per riding (OURS_DATA.est, built in
+   build_ours_data.py from Census 2021 income groups + LIM-AT). Not observed data.
+   View: count (persons) or per 1,000 residents. Colour = BrBG teal arm. */
+const Q0_NEED_STOPS={n:[[0,'#f0f9f8'],[1000,'#c7eae5'],[2000,'#80cdc1'],[3000,'#35978f'],[4000,'#01665e'],[5000,'#003c30']],
+  per1k:[[0,'#f0f9f8'],[10,'#c7eae5'],[20,'#80cdc1'],[30,'#35978f'],[40,'#01665e'],[50,'#003c30']]};
+function q0Est(){return (window.OURS_DATA&&OURS_DATA.est)||{ridings:{},meta:{}}}
+function q0NeedVal(id){const e=(q0Est().ridings||{})[id];if(!e)return null;return Q0.needView==='per1k'?e.est_per1k:e.est_n}
+function q0NeedColor(id){const v=q0NeedVal(id);return v==null?null:q0Ramp(Q0_NEED_STOPS[Q0.needView==='per1k'?'per1k':'n'],v)}
+function q0NeedLegend(){
+  const per=Q0.needView==='per1k';
+  return q0LegCard({title:'In-demand (modelled estimate)',unit:per?'per 1,000 people':'people',
+    stops:Q0_NEED_STOPS[per?'per1k':'n'],ticks:per?['0','10','20','30','40','50+']:['0','1k','2k','3k','4k','5k+'],
+    sw:[]})+`<span class="q0-note">in deep poverty (below half the LIM-AT low-income line) · fitted to Census 2021 income groups, not counted</span>`;
+}
+
+/* Supply vs need (TEST): each riding is a tank. Fill = clients ÷ est. deep-poverty
+   headcount (raw ratio, both are people). Up to 100% the muted water is linear.
+   Past 100% a brighter bar fills bottom-up to (ratio-1)/7, so ×8 is a full bright
+   tank (Orléans, the max, is about 99%). Exact % and ×N stay in the panel. */
+const Q0_TANK_WATER='#4a9ec2',Q0_TANK_OVER='#36baf2',Q0_TANK_OVER_SPAN=7;
+function q0TankOverFrac(ratio){
+  return ratio>1?Math.min(1,(ratio-1)/Q0_TANK_OVER_SPAN):0;
+}
+function q0TankInfo(id){
+  const r=(q0Demand().ridings||{})[id]||{},e=(q0Est().ridings||{})[id];
+  const clients=r.clients,need=e&&e.est_n,name=r.name||'';
+  if(clients==null)return {kind:'nodata',name,clients:null,need:need||null,ratio:null};
+  if(!(need>0))return {kind:'noneed',name,clients,need:null,ratio:null};
+  return {kind:'ok',name,clients,need,ratio:clients/need};
+}
+function q0TankParts(ratio){
+  const pct=Math.round(ratio*100),bars=Math.min(99,Math.floor(ratio)),frac=ratio-Math.floor(ratio);
+  const over=ratio>1?(frac<1e-9?1:frac):0;
+  const tag=ratio>1?'×'+Math.max(1,frac<1e-9?bars:bars):'';
+  const extra=ratio>1?(frac<1e-9?` (x${Math.max(1,bars)})`:` (x${bars} + ${Math.round(frac*100)}%)`):'';
+  return {pct,bars,frac,over,tag,extra};
+}
+function q0TankPctFill(ratio,onMap){
+  if(onMap)return ratio>1?Q0_TANK_OVER:Q0_TANK_WATER;
+  /* slightly darker, same hue, so the % stays readable on the white panel */
+  return ratio>1?'#0b86b8':'#2d7a9a';
+}
+function q0TankFmt(info){
+  const n=v=>v==null?'n/a':Math.round(v).toLocaleString('en-CA');
+  if(info.kind!=='ok'){
+    const counts=info.need!=null?`${n(info.need)} in need`:'';
+    const text=info.need!=null?`No client data · ${n(info.need)} in need`:'No client data';
+    return {ok:false,pct:null,gap:'',counts,text,ratio:null};
+  }
+  const raw=q0TankParts(info.ratio).pct,pct=raw+'%',g=raw-100;
+  const gap=`(${g>0?'+':g<0?'−':'±'}${Math.abs(g)}%)`;
+  const counts=`${n(info.clients)} clients / ${n(info.need)} in need`;
+  return {ok:true,pct,gap,counts,text:`${pct} ${gap} · ${counts}`,ratio:info.ratio};
+}
+function q0TankLine(info){return q0TankFmt(info).text}
+function q0TankInfoBtn(){
+  const tip='Clients are unique people who used a food bank over the year; need is an estimated, modelled point-in-time count of people below 50% of the LIM-AT line.';
+  return `<span class="q0-tankinfo"><button type="button" class="q0-tanki" aria-label="About this ratio" aria-expanded="false">i</button><span class="q0-tankipop" role="tooltip">${q0Esc(tip)}</span></span>`;
+}
+function q0TankLineHtml(info){
+  const f=q0TankFmt(info);
+  const sw=!f.ok?q0TankIcon(0,0,'',true,'q0thp'):info.ratio>1?q0TankIcon(1,q0TankOverFrac(info.ratio),'',false):q0TankIcon(info.ratio,0,'',false);
+  const head=f.ok?`<span class="q0-tankpct">${q0Esc(f.pct)}</span><span class="q0-tankgap">${q0Esc(f.gap)}</span>`:`<span class="q0-tankpct" aria-hidden="true">000%</span><span class="q0-tankgap" aria-hidden="true">(+000%)</span>`;
+  const rest=f.ok?f.counts:(f.counts?`No client data · ${f.counts}`:'No client data');
+  return `<span class="q0-tanksw" aria-hidden="true">${sw}</span><span class="q0-tankhead">${head}</span>${q0TankInfoBtn()}<span class="q0-tankrest">${q0Esc(rest)}</span>`;
+}
+function q0TankIcon(fill,over,tag,na,pid){
+  const w=16,h=22,x=1,y=1,iw=w-2,ih=h-2,pat=pid||'q0thl';
+  let water='';
+  if(na)water=`<defs><pattern id="${pat}" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><path d="M0 0H4" stroke="#9a9a9a" stroke-width="1.2"/></pattern></defs><rect x="${x}" y="${y}" width="${iw}" height="${ih}" fill="url(#${pat})" fill-opacity=".85"/>`;
+  else{
+    const fh=ih*Math.max(0,Math.min(1,fill||0)),oy=y+ih-fh;
+    if(fill>=1||fh>0)water+=`<rect x="${x}" y="${oy}" width="${iw}" height="${fh}" fill="${Q0_TANK_WATER}"/>`;
+    if(over>0){const oh=ih*over;water+=`<rect x="${x}" y="${y+ih-oh}" width="${iw}" height="${oh}" fill="${Q0_TANK_OVER}"/>`}
+  }
+  const t=tag?`<text x="${w+3}" y="${h-4}" font-size="8" font-weight="700" fill="#eee">${q0Esc(tag)}</text>`:'';
+  return `<svg width="${tag?34:16}" height="22" viewBox="0 0 ${tag?34:16} 22" aria-hidden="true"><rect x="${x}" y="${y}" width="${iw}" height="${ih}" rx="1.5" fill="#f4f8fb" fill-opacity=".15" stroke="#d0d6dc" stroke-width="1.2"/>${water}<rect x="${x}" y="${y}" width="${iw}" height="${ih}" rx="1.5" fill="none" stroke="#d0d6dc" stroke-width="1.2"/>${t}</svg>`;
+}
+function q0TankOverScale(){
+  const tw=14,th=48,x=2,y=4,W=58,H=56;
+  const ticks=[{r:2,label:'×2'},{r:4,label:'×4'},{r:8,label:'×8'}];
+  let marks='';
+  ticks.forEach(t=>{
+    const f=Math.min(1,(t.r-1)/Q0_TANK_OVER_SPAN),ty=y+th-f*th;
+    const dy=f>0.92?'.9em':'.35em';
+    marks+=`<line x1="${x+tw}" y1="${ty}" x2="${x+tw+5}" y2="${ty}" stroke="#d0d6dc" stroke-width="1"/>`+
+      `<text x="${x+tw+7}" y="${ty}" dy="${dy}" font-size="8" font-weight="700" fill="#eee">${t.label}</text>`;
+  });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`+
+    `<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="1.5" fill="#f4f8fb" fill-opacity=".15" stroke="#d0d6dc" stroke-width="1.2"/>`+
+    `<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="1.5" fill="${Q0_TANK_OVER}"/>`+
+    `<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="1.5" fill="none" stroke="#d0d6dc" stroke-width="1.2"/>`+
+    `${marks}</svg>`;
+}
+function q0TankLegend(){
+  return `<div class="q0-dlhead"><b>Supply vs need</b><span>clients ÷ est. need</span></div>`+
+    `<div class="q0-tankleg"><div class="q0-tankleg-row">${q0TankIcon(.55,0,'')}<span>up to 100%: fill = clients ÷ estimated people in need</span></div>`+
+    `<div class="q0-tankleg-row q0-tankleg-scale">${q0TankOverScale()}<span>past 100%: a brighter fill, linear up to ×8</span></div>`+
+    `<div class="q0-tankleg-row">${q0TankIcon(0,0,'',true)}<span>no client data</span></div></div>`+
+    `<span class="q0-note">clients = unique people at a food bank over the year; need = modelled point-in-time count below 50% of LIM-AT</span>`;
+}
+function q0TankPanelHtml(id,cid){
+  /* Preview the hovered riding in the ratio block; fall back to the selection. */
+  const view=(cid&&cid!==id)?cid:id;
+  return `<div class="q0-rest"><div class="q0-tankblock">${q0TankLineHtml(q0TankInfo(view))}</div></div>`;
+}
+function q0TankPaint(){
+  const g=$('q0tanks');if(!g)return;
+  const on=Q0.zone==='tank';
+  if(!on){g.setAttribute('display','none');g.innerHTML='';return}
+  g.removeAttribute('display');
+  const inv=1/Math.max(Q0.scale,1e-9),D=q0Demand().ridings||{};
+  let clips='',body='';
+  const hatch=`<pattern id="q0tankhatch" patternUnits="userSpaceOnUse" width="${(7*inv).toFixed(5)}" height="${(7*inv).toFixed(5)}" patternTransform="rotate(45)"><path d="M0 0H${(7*inv).toFixed(5)}" stroke="#6a6a6a" stroke-width="${Math.max(.4,1.1*inv)}" stroke-opacity=".8"/></pattern>`;
+  document.querySelectorAll('#q0ridings [data-ed]').forEach(p=>{
+    const id=p.dataset.ed,d=p.getAttribute('d'),info=q0TankInfo(id),rec=D[id];
+    p.classList.toggle('q0-tank-na',info.kind!=='ok');
+    p.setAttribute('data-tip',q0Esc((info.name?info.name+' · ':'')+q0TankLine(info)));
+    let bb;try{bb=p.getBBox()}catch(_e){return}
+    if(!(bb.width>0&&bb.height>0))return;
+    const clip='q0tc'+id;
+    clips+=`<clipPath id="${clip}"><path d="${d}"/></clipPath>`;
+    const sw=bb.width*Q0.scale,sh=bb.height*Q0.scale,area=sw*sh;
+    if(info.kind!=='ok'){
+      body+=`<path d="${d}" fill="url(#q0tankhatch)" fill-opacity=".7" stroke="none" pointer-events="none"/>`;
+    }else{
+      const x=bb.x,y=bb.y,w=bb.width,h=bb.height,of=q0TankOverFrac(info.ratio);
+      body+=`<g clip-path="url(#${clip})" pointer-events="none">`;
+      body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dce6ee" fill-opacity=".78" stroke="none"/>`;
+      if(info.ratio>1){
+        body+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${Q0_TANK_WATER}" fill-opacity=".7" stroke="none"/>`;
+        if(of>0){const oh=h*of,oy=y+h-oh,lh=Math.max(oh*0.002,1.2*inv);
+          body+=`<rect x="${x}" y="${oy}" width="${w}" height="${oh}" fill="${Q0_TANK_OVER}" fill-opacity=".86" stroke="none"/>`;
+          body+=`<rect x="${x}" y="${oy}" width="${w}" height="${lh}" fill="#d4f3fc" fill-opacity=".85" stroke="none"/>`}
+      }else{
+        const fh=h*Math.max(0,Math.min(1,info.ratio)),oy=y+h-fh;
+        if(fh>0)body+=`<rect x="${x}" y="${oy}" width="${w}" height="${fh}" fill="${Q0_TANK_WATER}" fill-opacity=".8" stroke="none"/>`;
+        if(fh>0&&fh<h){const lh=Math.max(fh*0.002,1.2*inv);body+=`<rect x="${x}" y="${oy}" width="${w}" height="${lh}" fill="#d7f0fa" fill-opacity=".9" stroke="none"/>`}
+      }
+      body+=`</g>`;
+    }
+    const showLab=area>=2200&&Math.min(sw,sh)>=24;
+    if(showLab&&info.kind!=='ok'){
+      const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
+      body+=`<g pointer-events="none" transform="translate(${cx} ${cy}) scale(${inv.toFixed(5)})">`+
+        `<text text-anchor="middle" dy=".35em" font-size="12" font-weight="800" fill="#152028" stroke="#fff" stroke-width="3.4" paint-order="stroke">no data</text>`+
+        `</g>`;
+    }
+  });
+  g.innerHTML=`<defs>${hatch}${clips}</defs>${body}`;
+  q0TankSelLabel();
+}
+function q0TankMapLabel(id,kind){
+  const info=id&&q0TankInfo(id),p=id&&q0RidingPath(id);
+  if(!info||info.kind!=='ok'||!p)return '';
+  let bb;try{bb=p.getBBox()}catch(_e){return ''}
+  const inv=1/Math.max(Q0.scale,1e-9),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
+  const pct=q0TankParts(info.ratio).pct+'%',fill=q0TankPctFill(info.ratio,true);
+  const attr=kind==='hov'?'data-tank-hov-pct':'data-tank-sel-pct';
+  return `<g pointer-events="none" transform="translate(${cx} ${cy}) scale(${inv.toFixed(5)})">`+
+    `<text ${attr}="${q0Esc(pct)}" text-anchor="middle" dy=".35em" font-size="16" font-weight="800" fill="${fill}" stroke="#fff" stroke-width="3.8" paint-order="stroke">${q0Esc(pct)}</text>`+
+    `</g>`;
+}
+function q0TankSelLabel(){
+  const g=$('q0tanksel');if(!g)return;
+  if(Q0.zone!=='tank'){g.innerHTML='';return}
+  const sel=q0RidingSel,hov=q0RidingActive;
+  let html='';
+  if(sel)html+=q0TankMapLabel(sel,'sel');
+  if(hov&&hov!==sel)html+=q0TankMapLabel(hov,'hov');
+  g.innerHTML=html;
+}
+function q0RidingFill(p){
+  if(Q0.zone==='tank')return 'none';
+  if(Q0.zone==='need')return p.classList.contains('q0-need')?p.style.getPropertyValue('--nc'):'#9c9c9c';
+  return p.classList.contains('q0-dem')?p.style.getPropertyValue('--dc'):'#9c9c9c';
+}
+/* repaint the need colours (count / per 1,000) and the riding tooltips for the active zone */
+function q0NeedPaint(){
+  const E=q0Est().ridings||{},D=q0Demand().ridings||{},need=Q0.zone==='need';
+  document.querySelectorAll('#q0ridings [data-ed]').forEach(p=>{
+    const id=p.dataset.ed,e=E[id],r=D[id],nc=q0NeedColor(id);
+    if(nc)p.style.setProperty('--nc',nc);
+    p.classList.toggle('q0-need',!!nc);p.classList.toggle('q0-need-na',!nc);
+    if(!r)return;
+    p.setAttribute('data-tip',need?r.name+(e?' · est. '+e.est_n.toLocaleString('en-CA')+' in deep poverty ('+e.est_per1k+' per 1,000, modelled)':' · no estimate'):r.name+(r.per1k!=null?' · '+r.per1k+' per 1,000':' · no data'));
+  });
+  const lift=$('q0rdlift'),hl=$('q0rdhl');
+  if(lift&&hl&&lift.dataset.ed){const p=q0RidingPath(lift.dataset.ed);if(p)hl.style.setProperty('--lc',q0RidingFill(p))}
+}
+/* panel block: estimate next to clients 2024 and their ratio (need zone only) */
+function q0NeedPanelHtml(id,cid){
+  const e=(q0Est().ridings||{})[id],r=(q0Demand().ridings||{})[id]||{};
+  if(!e)return `<div class="q0-rest">No estimate</div>`;
+  const c=cid&&cid!==id?(q0Est().ridings||{})[cid]:null;
+  const sg=_d=>_d>0?'+':_d<0?'−':'±';
+  const dl=(a,b,dec,neu)=>{if(!c||a==null||b==null)return `<em class="q0-dlt off">+0</em>`;const _d=b-a;return `<em class="q0-dlt ${neu?'':_d>0?'up':_d<0?'dn':''}">${sg(_d)}${dec?Math.abs(_d).toFixed(dec):q0FmtK(Math.abs(_d))}</em>`};
+  const k=(txt,lab,d)=>`<div><div class="q0-rn"><strong>${txt}</strong>${d}</div><span>${lab}</span></div>`;
+  const ratio=e.est_ratio!=null?e.est_ratio.toFixed(1)+'×':'n/a';
+  return `<div class="q0-rest"><div class="q0-rk">${k(q0FmtK(e.est_n),'est. deep poverty',dl(e.est_n,c&&c.est_n,0))}${k(e.est_per1k,'est. per 1,000',dl(e.est_per1k,c&&c.est_per1k,1))}${k(ratio,'clients ÷ est.',dl(e.est_ratio,c&&c.est_ratio,1,1))}</div>`+
+    `<span class="q0-rnote">Modelled estimate of people below half the low-income line${e.est_cov!=null&&e.est_cov<99.5?' · covers '+e.est_cov+'% of residents':''}. A low ratio can mean an access gap.</span></div>`;
+}
+function q0RidingLayer(){
+  const R=window.GEO_RIDINGS;if(!R)return '';
+  const dem=q0Demand().ridings||{};
+  return `<g id="q0ridings">`+R.features.map(f=>{
+    const id=String(f.properties.ED_ID),rec=dem[id];
+    const ok=rec&&rec.per1k!=null&&rec.bin!=null;
+    const tip=rec?(rec.name+(ok?' · '+rec.per1k+' per 1,000':' · no data')):'';
+    const nc=q0NeedColor(id);
+    return `<path class="q0-rd ${ok?'q0-dem':'q0-dem-na'} ${nc?'q0-need':'q0-need-na'}" style="${ok?`--dc:${q0DemColor(rec.per1k)};`:''}${nc?`--nc:${nc}`:''}" data-ed="${id}" data-tip="${q0Esc(tip)}" d="${q0Path(f.geometry)}"/>`;
+  }).join('')+`</g>`;
+}
+/* Overlays drawn above all area/outline layers but below sites + donor balls:
+   compare-hover outline, then the selected (base) riding as a raised copy
+   (filled, white rim, drop shadow, lifted a few screen px). */
+function q0RidingTopLayer(){
+  q0RidingActive=null;/* fresh overlay paths on every redraw */
+  return `<g id="q0rdtop" pointer-events="none"><defs><filter id="q0lift" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow id="q0liftsh" dx="0" dy="0.01" stdDeviation="0.01" flood-color="#000" flood-opacity=".38"/></filter></defs><path id="q0rdhov" d="" display="none"/><g id="q0rdlift" display="none"><g id="q0rdlg" filter="url(#q0lift)"><path id="q0rdrim" d=""/><path id="q0rdhl" d=""/></g></g></g>`;
+}
+function q0SparkPer1k(spark,pop){return (spark||[]).map(_v=>_v==null||!pop?null:_v/pop*1000)}
+function q0SparkNiceMax(x){if(!(x>0))return 1;const exp=Math.floor(Math.log10(x)),f=x/Math.pow(10,exp);const nf=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10;return nf*Math.pow(10,exp)}
+function q0SparkYMax(){
+  if(q0SparkYMax._v)return q0SparkYMax._v;
+  const D=q0Demand().ridings||{};
+  let m=0;
+  for(const k in D){const r=D[k],pop=r.pop;if(!pop||!r.spark)continue;for(const v of r.spark)if(v!=null){const p=v/pop*1000;if(p>m)m=p}}
+  return q0SparkYMax._v=q0SparkNiceMax(m);
+}
+/* Shared 0..yMax scale (clients per 1,000). vals are already per 1,000. */
+function q0Spark(vals,years,cmp){
+  const yrs=years||[];
+  vals=yrs.map((_,i)=>vals&&vals[i]!=null?vals[i]:null);
+  cmp=cmp?yrs.map((_,i)=>cmp[i]!=null?cmp[i]:null):null;
+  const w=260,h=88,padL=20,padR=3,padB=14,padT=6,yMax=q0SparkYMax();
+  const denom=Math.max(vals.length-1,1);
+  const X=i=>padL+i*(w-padL-padR)/denom,Y=v=>padT+(1-(v||0)/yMax)*(h-padT-padB);
+  let d='',pts='',bridge='';
+  let lastI=null;
+  vals.forEach((v,i)=>{
+    if(v==null)return;
+    if(lastI!=null&&i>lastI+1)bridge+=`<path d="M${X(lastI).toFixed(1)} ${Y(vals[lastI]).toFixed(1)}L${X(i).toFixed(1)} ${Y(v).toFixed(1)}" fill="none" stroke="#54278f" stroke-width="1" stroke-dasharray="3 2" stroke-opacity=".4"/>`;
+    const prevNull=i===0||vals[i-1]==null;
+    d+=(prevNull?'M':'L')+X(i).toFixed(1)+' '+Y(v).toFixed(1);
+    pts+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="1.8" fill="#54278f"/>`;
+    lastI=i;
+  });
+  let cd='';
+  (cmp||[]).forEach((v,i)=>{if(v==null)return;cd+=(i===0||cmp[i-1]==null?'M':'L')+X(i).toFixed(1)+' '+Y(v).toFixed(1)});
+  let gaps=cd?`<path class="q0-rshadow" d="${cd}" fill="none" stroke="#888" stroke-width="1.4" stroke-dasharray="3 2" stroke-opacity=".75"/>`:'';
+  vals.forEach((v,i)=>{if(v==null)gaps+=`<text x="${X(i).toFixed(1)}" y="${h-padB+2}" text-anchor="middle" font-size="8" fill="#999">${yrs[i]||''} n/a</text>`});
+  const axis=`<text x="0" y="${padT+7}" font-size="8" fill="#777">${yMax}</text><text x="${padL}" y="${h-1}" font-size="9" fill="#777">${yrs[0]||''}</text><text x="${w-padR}" y="${h-1}" font-size="9" fill="#777" text-anchor="end">${yrs[yrs.length-1]||''}</text>`;
+  return `<svg width="${w}" height="${h}">${bridge}<path d="${d}" fill="none" stroke="#54278f" stroke-width="1.6"/>${pts}${gaps}${axis}</svg>`;
+}
+/* cid = hovered riding to compare against (B − A): demand numbers red when B
+   is higher (more need), green when lower; composition bars get a neutral
+   signed pt delta + a ghost tick at B's share; B's trend = dashed grey line. */
+function q0RidingPanelHtml(id,cid){
+  const D=q0Demand().ridings||{},r=D[id],m=q0Demand().meta||{};
+  if(!r)return '';
+  const c=cid&&cid!==id?D[cid]:null,cok=c&&c.per1k!=null&&r.per1k!=null;
+  const fmtN=v=>v==null?'n/a':q0FmtK(v);
+  const sg=_d=>_d>0?'+':_d<0?'−':'±';
+  const fmtD=(_a,dec)=>dec?_a.toFixed(dec):q0FmtK(_a);
+  const dl=(a,b,dec)=>{if(!cok)return `<em class="q0-dlt off">+0</em>`;const _d=b-a;return `<em class="q0-dlt ${_d>0?'up':_d<0?'dn':''}">${sg(_d)}${fmtD(Math.abs(_d),dec)}</em>`};
+  /* fixed-height subtitle: region normally, "vs <name>" while comparing */
+  let html=`<b title="${q0Esc(r.name)}">${q0Esc(r.name)}</b><div class="q0-rvs">${c?`vs <span>${q0Esc(c.name)}</span>${c.per1k==null?' · no data':''}`:q0Esc(r.region||'')}</div>`;
+  const k=(v,b,lab,dec,txt)=>`<div><div class="q0-rn"><strong>${txt}</strong>${dl(v,b,dec)}</div><span>${lab}</span></div>`;
+  html+=`<div class="q0-rk">${k(r.clients,cok&&c.clients,'clients 2024',0,fmtN(r.clients))}${k(r.visits,cok&&c.visits,'visits',0,fmtN(r.visits))}${k(r.per1k,cok&&c.per1k,'per 1,000',1,r.per1k==null?'n/a':r.per1k)}</div>`;
+  if(Q0.zone==='need')html+=q0NeedPanelHtml(id,cid);
+  if(Q0.zone==='tank')html+=q0TankPanelHtml(id,cid);
+  html+=`<div class="q0-rsec"><span>Clients per 1,000, ${m.years[0]}–${m.years[m.years.length-1]}</span><span class="q0-rleg${cok?'':' off'}">— this · <i>- -</i> ${cok?q0Esc(c.name):'—'}</span></div>`+q0Spark(q0SparkPer1k(r.spark,r.pop),m.years,cok?q0SparkPer1k(c.spark,c.pop):null);
+  /* Full category lists in a fixed type order (meta.hhLabels / incLabels), 0–100% bars. */
+  const bars=(title,arr,cmpArr,labs)=>{
+    const rows=(labs||[]).map((lab,i)=>{
+      const pct=arr&&arr.length?arr[i]:null;
+      const _b=cok&&cmpArr&&cmpArr.length?cmpArr[i]:null;
+      const _d=_b!=null&&pct!=null?_b-pct:null;
+      const w=pct==null?0:Math.max(0,Math.min(54,pct*.54));
+      const tick=_b!=null?`<u style="left:${Math.min(54,Math.max(0,_b*.54)).toFixed(0)}px"></u>`:'';
+      return `<div class="q0-rbar"><span>${q0Esc(lab)}</span><div class="q0-rbt"><i style="width:${w.toFixed(0)}px"></i>${tick}</div><em>${pct==null?'n/a':Math.round(pct)+'%'}</em><em class="q0-dlt q0-dpt${_d!=null?'':' off'}">${_d!=null?sg(_d)+Math.abs(_d).toFixed(1):'+0.0'}</em></div>`;
+    }).join('');
+    return `<div class="q0-rsec"><span>${title}</span></div>`+rows;
+  };
+  html+=bars('Households',r.hhA,c&&c.hhA,m.hhLabels)+bars('Main income',r.incA,c&&c.incA,m.incLabels);
+  return html;
+}
+/* Food demand: hover = light outline + name tooltip; click = details in the
+   left side panel (selected riding outlined). Click empty map / switch zone /
+   Esc clears it. Selection is in-memory only (not persisted). */
+let q0RidingSel=null,q0RidingCmp=null;
+function q0RidingSetCmp(id){
+  if(!q0RidingSel||id===q0RidingSel)id=null;
+  if(id===q0RidingCmp)return;
+  q0RidingCmp=id;q0RidingSync();
+}
+function q0RidingPath(id){return document.querySelector(`#q0ridings [data-ed="${id}"]`)}
+function q0RidingShow(id){
+  if(q0RidingTimer){clearTimeout(q0RidingTimer);q0RidingTimer=null}
+  q0RidingSetCmp(id);
+  if(q0RidingActive===id){q0TankSelLabel();return}
+  const hv=$('q0rdhov'),p=q0RidingPath(id);if(!hv||!p)return;
+  hv.setAttribute('d',p.getAttribute('d'));hv.removeAttribute('display');q0RidingActive=id;
+  q0RidingHovCls();
+  q0TankSelLabel();
+}
+function q0RidingHide(){
+  if(q0RidingTimer){clearTimeout(q0RidingTimer);q0RidingTimer=null}
+  q0RidingActive=null;q0RidingSetCmp(null);
+  const hv=$('q0rdhov');if(hv)hv.setAttribute('display','none');
+  q0TankSelLabel();
+}
+function q0RidingPointer(target,sx,sy){
+  const p=q0IsRd()&&target&&target.closest?target.closest('#q0zone-ridings #q0ridings [data-ed]'):null;
+  if(p){q0RidingShow(p.dataset.ed);return}
+  q0RidingSetCmp(null);
+  if(q0RidingActive&&!q0RidingTimer)q0RidingTimer=setTimeout(()=>{q0RidingTimer=null;q0RidingHide()},150);
+}
+function q0RidingSelect(id){q0SetFocus(id?{kind:'riding',id}:null)}
+function q0RidingSync(){
+  const panel=$('q0rpanel'),hl=$('q0rdhl');
+  const id=q0IsRd()?q0RidingSel:null,p=id&&q0RidingPath(id);
+  const lift=$('q0rdlift');q0RidingHovCls();
+  if(!p){q0RidingCmp=null;if(!q0IsRd())q0RidingSel=null;if(Q0.focus&&Q0.focus.kind==='riding')Q0.focus=null;if(panel)panel.hidden=true;if(lift){lift.setAttribute('display','none');lift.dataset.ed=''}q0TankSelLabel();return}
+  if(hl&&lift&&lift.dataset.ed!==id){
+    hl.setAttribute('d',p.getAttribute('d'));$('q0rdrim').setAttribute('d',p.getAttribute('d'));
+    hl.style.setProperty('--lc',q0RidingFill(p));
+    lift.removeAttribute('display');lift.dataset.ed=id;q0RidingLiftPos(true);
+  }
+  if(q0RidingCmp&&!q0RidingActive)q0RidingShow(q0RidingCmp);/* overlay redrawn mid-compare */
+  if(panel){
+    const cmp=q0RidingCmp||'';
+    if(panel.dataset.ed!==id||panel.dataset.cmp!==cmp){const _st=panel.dataset.ed===id?panel.scrollTop:0;panel.innerHTML=`<button type="button" class="q0-rclose" data-rclose="1" aria-label="Close">×</button>`+q0RidingPanelHtml(id,cmp);panel.dataset.ed=id;panel.dataset.cmp=cmp;panel.scrollTop=_st}
+    panel.hidden=false;panel.style.maxHeight='';
+  }
+  q0TankSelLabel();
+}
+function q0RidingHovCls(){
+  const hv=$('q0rdhov');if(!hv||!q0RidingActive)return;
+  const isBase=q0RidingActive===q0RidingSel&&q0IsRd();
+  hv.classList.toggle('cmp',!!q0RidingSel&&!isBase);
+  if(isBase)hv.setAttribute('display','none');else hv.removeAttribute('display');
+}
+/* lift + shadow are screen-px constants: divide by the map zoom */
+function q0RidingLiftPos(anim){
+  const g=$('q0rdlg'),sh=$('q0liftsh');if(!g||!sh)return;
+  const k=1/Q0.scale,up=-3.5*k;
+  sh.setAttribute('dy',(4*k).toPrecision(4));sh.setAttribute('stdDeviation',(3*k).toPrecision(4));
+  g.style.transform=`translate(0px,${up}px)`;
+  if(anim&&g.animate)g.animate([{transform:'translate(0px,0px)'},{transform:`translate(0px,${up}px)`}],{duration:160,easing:'ease-out'});
+}
+function q0HoverCollapse(){q0BallHoverClear();q0RidingHide();q0UHoverHide()}
+function q0SyncZone(){
+  Q0.poverty=Q0.zone==='poverty';
+  const stage=$('q0stage');
+  if(stage){stage.classList.toggle('demand-on',Q0.zone==='demand'||Q0.zone==='need');stage.classList.toggle('need-on',Q0.zone==='need');stage.classList.toggle('tank-on',Q0.zone==='tank');stage.classList.toggle('uber-on',Q0.zone==='uber')}
+  q0SyncPoverty();
+  const leg=$('q0povleg');
+  if(leg){if(Q0.zone==='uber')leg.hidden=true;else{leg.innerHTML=Q0.zone==='demand'?q0DemandLegend():Q0.zone==='need'?q0NeedLegend():Q0.zone==='tank'?q0TankLegend():Q0.zone==='delivery'?q0DeliveryLegend():q0PovertyLegend();leg.hidden=false;leg.classList.add('dark')}}
+  if(!q0IsRd())q0RidingHide();
+  q0NeedPaint();
+  q0TankPaint();
+  q0RidingSync();
+  q0SyncDelivery();
+  q0USync();
+}
+function q0ForceRiding(){
+  if(q0ForceRiding._done)return;q0ForceRiding._done=true;
+  if(q0RidingParam&&q0IsRd())q0RidingSelect(q0RidingParam);
+  if(q0UrlParams.get('q0cmp')&&q0RidingSel)q0RidingShow(q0UrlParams.get('q0cmp'));
+}
+/* Q0 food delivery zone: no published service areas, so reach = a per-site
+   guessed radius (reach_km, "guess ranged": normal around 8 km Toronto /
+   15 km elsewhere, generated in build_ours_data.py with a fixed seed).
+   Merged outline (mask trick: circle strokes hidden inside any circle) +
+   soft density shading (radial-gradient kernels; darker = more programs nearby). */
+const Q0_DELIV_KM={Toronto:8,_other:15},Q0_DELIV_HUE='#2e7d32';
+function q0DelivSites(){return ((window.OURS_DATA&&OURS_DATA.sites)||[]).filter(_s=>_s.type==='food_delivery')}
+function q0DelivR(s){
+  const km=s.reach_km||(s.region==='Toronto'?Q0_DELIV_KM.Toronto:Q0_DELIV_KM._other);
+  return km*1000/(40075016.686*Math.cos(s.lat*Math.PI/180)/Q0_WORLD.S);
+}
+function q0DeliveryLayer(){
+  const list=q0DelivSites().map(_s=>[Q0_WORLD.X(_s.lon).toFixed(6),Q0_WORLD.Y(_s.lat).toFixed(6),q0DelivR(_s).toExponential(4)]);
+  const disc=(fill,extra)=>list.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"${extra||''}/>`).join('');
+  return `<g id="q0deliv" pointer-events="none" display="none">`+
+    `<defs><radialGradient id="q0dkern"><stop offset="0" stop-color="${Q0_DELIV_HUE}" stop-opacity=".11"/><stop offset=".6" stop-color="${Q0_DELIV_HUE}" stop-opacity=".05"/><stop offset="1" stop-color="${Q0_DELIV_HUE}" stop-opacity="0"/></radialGradient>`+
+    `<mask id="q0dmask" maskUnits="userSpaceOnUse" x="-1" y="-1" width="${Q0_WORLD.S+2}" height="${Q0_WORLD.S+2}"><rect x="-1" y="-1" width="${Q0_WORLD.S+2}" height="${Q0_WORLD.S+2}" fill="#fff"/>${disc('#000')}</mask></defs>`+
+    `<g opacity=".10">${disc(Q0_DELIV_HUE)}</g>`+
+    `<g>${disc('url(#q0dkern)')}</g>`+
+    `<g mask="url(#q0dmask)">${disc('none',` stroke="#1b5e20" stroke-width="3.2" vector-effect="non-scaling-stroke"`)}</g>`+
+    `</g>`;
+}
+function q0DeliveryLegend(){
+  return q0LegCard({title:'Food delivery reach',unit:'approx., assumed',
+    stops:[[0,'rgba(46,125,50,.10)'],[1,'rgba(46,125,50,.65)']],ticks:['fewer programs nearby','more'],
+    sw:[{style:'background:rgba(46,125,50,.15);border:1.5px solid #66bb6a',label:'outline = approx. reach of '+q0DelivSites().length+' offices (randomised guess)'}]});
+}
+function q0UberLegend(){
+  return q0LegCard({title:'Pickup expires in',unit:'sample requests',
+    sw:[{style:'background:#d32f2f;border-radius:50%',label:'under 2 h'},{style:'background:#f29900;border-radius:50%',label:'under 6 h'},{style:'background:#2e7d32;border-radius:50%',label:'later'}]});
+}
+function q0Show(el,on){if(!el)return;el.style.removeProperty('display');if(on)el.removeAttribute('display');else el.setAttribute('display','none')}
+function q0ApplyLayers(){
+  const svg=$('q0map'),uber=Q0.zone==='uber',deliv=Q0.zone==='delivery',dots=Q0.deliv==='dots';
+  if(svg){
+    Q0_TYPES.forEach(t=>{
+      const g=svg.querySelector(`[data-layer="${t.id}"]`);
+      q0Show(g,t.id==='food_delivery'?deliv&&dots:!uber&&Q0.layers[t.id]!==false);
+    });
+    q0Show($('q0deliv'),deliv&&!dots);
+    q0Show($('q0donorlayer'),Q0.donors!==false&&!uber);
+    const _g=Q0.zone==='poverty'?'census':(Q0.zone==='demand'||Q0.zone==='need'||Q0.zone==='tank')?'ridings':null;
+    q0Show($('q0zone-census'),_g==='census');
+    q0Show($('q0zone-ridings'),_g==='ridings');
+  }
+  if(Q0.focus&&!q0FocusOk(Q0.focus))q0SetFocus(null);
+  if((Q0.donors===false||uber)&&q0BallActive)q0BallLeave(q0BallActive);
+  const sleg=$('q0sizeleg');if(sleg)sleg.hidden=Q0.donors===false||uber;
+  const pleg=$('q0povleg');if(pleg&&uber)pleg.hidden=true;
+  const nsw=$('q0needsw');if(nsw){nsw.hidden=Q0.zone!=='need';nsw.querySelectorAll('[data-need]').forEach(_b=>_b.classList.toggle('on',_b.dataset.need===(Q0.needView==='per1k'?'per1k':'n')))}
+  const sw=$('q0delivsw');if(sw){sw.hidden=!deliv;sw.querySelectorAll('[data-deliv]').forEach(_b=>_b.classList.toggle('on',_b.dataset.deliv===(dots?'dots':'reach')))}
+  // controls from state
+  document.querySelectorAll('input[data-q0layer]').forEach(_b=>{_b.checked=Q0.layers[_b.dataset.q0layer]!==false});
+  const db=$('q0donors');if(db)db.checked=Q0.donors!==false;
+  const bm=$('q0basemap');if(bm)bm.checked=!!Q0.basemap;
+  document.querySelectorAll('input[name=q0zone]').forEach(_r=>{_r.checked=_r.value===Q0.zone});
+  const stage=$('q0stage');if(stage)stage.classList.toggle('basemap-off',!Q0.basemap);
+  q0UWelcomeSync();
+}
+function q0SyncDelivery(){q0ApplyLayers()}
+/* Q0 UberCharity: FICTIONAL concept layer with sample requests. Volunteer
+   (Uber-certified) drivers deliver surplus food for free. Driver-app tone. */
+const Q0U={linked:false,sel:null,active:null,step:0,done:{},karma:0,code:'',confirmed:false,photo:false,t0:Date.now(),near:[],sawJoin:false};
+const Q0U_Z=1.4;
+const Q0U_STEPS=['Accept','Arrive at pickup','Verify','Picked up','Deliver','Photo proof','Done'];
+const Q0U_STEPS_SHORT=['Accept','Arrive','Verify','Picked','Deliver','Proof','Done'];
+const Q0U_TAGICON={Frozen:'❄',Fridge:'🧊',Heavy:'🏋',Meat:'🥩',Fragile:'🥚'};
+function q0UReqs(){return (window.OURS_DATA&&OURS_DATA.uber&&OURS_DATA.uber.requests)||[]}
+function q0UReq(id){return q0UReqs().find(_r=>_r.id===id)}
+function q0UMinLeft(r){return Math.max(0,r.expires_in_min-(Date.now()-Q0U.t0)/60000)}
+function q0UUrg(r){const m=q0UMinLeft(r);return m<120?'r':m<360?'a':'g'}
+const Q0U_COL={r:'#d32f2f',a:'#f29900',g:'#2e7d32'};
+function q0ULayer(){
+  const pins=q0UReqs().map(r=>{
+    const x=Q0_WORLD.X(r.pickup.lon),y=Q0_WORLD.Y(r.pickup.lat),base=`translate(${x.toFixed(6)} ${y.toFixed(6)})`;
+    return `<g class="q0-upin" data-q0pt="1" data-base="${base}" data-ureq="${r.id}" transform="${base}"><circle class="q0-uring" r="13"/><circle class="q0-udot" r="8" fill="${Q0U_COL[q0UUrg(r)]}" stroke="#fff" stroke-width="2"/><circle r="2.5" fill="#fff"/></g>`;
+  }).join('');
+  return `<g id="q0uber"><g id="q0upins">${pins}</g><g id="q0uroute"></g></g>`;
+}
+function q0URoute(id){
+  const g=$('q0uroute');if(!g)return;
+  const r=id&&q0UReq(id);
+  if(!r){g.innerHTML='';return}
+  const x1=Q0_WORLD.X(r.pickup.lon),y1=Q0_WORLD.Y(r.pickup.lat),x2=Q0_WORLD.X(r.dropoff.lon),y2=Q0_WORLD.Y(r.dropoff.lat);
+  const base=`translate(${x2.toFixed(6)} ${y2.toFixed(6)})`,inv=(1/Q0.scale).toFixed(5);
+  g.innerHTML=`<path class="q0-uroute" d="M${x1.toFixed(6)} ${y1.toFixed(6)}L${x2.toFixed(6)} ${y2.toFixed(6)}"/><g data-q0pt="1" data-base="${base}" transform="${base} scale(${inv})" pointer-events="none"><rect x="-7" y="-7" width="14" height="14" rx="2" fill="#111" stroke="#fff" stroke-width="2"/></g>`;
+}
+function q0UHowTo(r){
+  const t=r.tags||[],lines=[];
+  if(t.includes('Frozen'))lines.push('Frozen: use an insulated bag and drive straight to the drop-off.');
+  if(t.includes('Fridge'))lines.push('Keep cold with a cooler bag or the AC on; deliver within ~2 h.');
+  if(t.includes('Heavy'))lines.push('Heavy: bring a dolly or ask staff to help load.');
+  if(t.includes('Meat'))lines.push('Meat: keep sealed and separate from other food.');
+  if(t.includes('Fragile'))lines.push('Fragile: don\'t stack; place on the seat or floor.');
+  if(!lines.length)lines.push('No special handling. Keep it dry and secured in the trunk.');
+  return lines.slice(0,3).map(_l=>`<div>${_l}</div>`).join('');
+}
+function q0USiteRow(s,kind){
+  const typ={food_bank:'Food bank',meal_program:'Meal program',home:'Private home',grocery:'Grocery store',farm:'Farm',restaurant:'Restaurant',bakery:'Bakery'}[s.type]||s.type;
+  return `<div class="q0-usite"><i class="${kind==='drop'?'sq':''}"></i><div><b>${kind==='drop'?'Drop-off':'Pickup'} · ${q0Esc(s.name)}</b><span>${q0Esc(typ)} · ${q0Esc(s.address)}${s.hours?' · '+q0Esc(s.hours):''}</span></div></div>`;
+}
+function q0UCardBody(r,full){
+  let h=`<div class="q0-uitem">${q0Esc(r.item)} · ${r.amount_kg} kg</div>`;
+  if(r.tags&&r.tags.length)h+=`<div class="q0-utags">${r.tags.map(_t=>`<span class="q0-utag ${_t}">${Q0U_TAGICON[_t]||''} ${_t}</span>`).join('')}</div>`;
+  h+=q0USiteRow(r.pickup,'pick')+q0USiteRow(r.dropoff,'drop');
+  h+=`<div class="q0-umeta"><span>🚗 ${r.size_hint}</span><span>${r.distance_km} km</span><span>+${r.karma} karma</span></div>`;
+  if(full)h+=`<div class="q0-uhow"><b>How to</b>${q0UHowTo(r)}</div><div class="q0-uproof">Proof: photo at drop-off + receiver confirms.</div>`;
+  return h;
+}
+function q0UPanelHtml(){
+  const id=Q0U.active||Q0U.sel,r=id&&q0UReq(id);if(!r)return '';
+  const issue=`<button class="q0-ubtn ghost" data-uact="issue">Report an issue</button>`;
+  const cancel=`<button class="q0-ulink" data-uact="cancel">Cancel delivery</button>`;
+  let body=q0UCardBody(r,true),btns='';
+  if(!Q0U.active) btns=`<button class="q0-ubtn" data-uact="accept">Accept</button><button class="q0-ulink" data-uact="close">Close</button>`;
+  else if(Q0U.step===1) btns=`<button class="q0-ubtn" data-uact="arrived">Arrived at pickup</button>${issue}${cancel}`;
+  else if(Q0U.step===2){
+    body=`<div class="q0-uitem">At pickup · ${q0Esc(r.pickup.name)}</div><div>Show this code to staff:</div><div class="q0-ucode">${Q0U.code}</div>`+
+      (Q0U.confirmed?`<div class="q0-uwait ok">✓ Confirmed by ${q0Esc(r.pickup.name)}</div>`:`<div class="q0-uwait">Waiting for site to confirm…</div>`);
+    btns=Q0U.confirmed?`<button class="q0-ubtn" data-uact="picked">Picked up</button>${issue}${cancel}`:`<button class="q0-ubtn ghost" data-uact="siteok">Site confirmed (demo)</button>${issue}${cancel}`;
+  }
+  else if(Q0U.step===4||Q0U.step===5){
+    body=`<div class="q0-uitem">Delivering to ${q0Esc(r.dropoff.name)}</div>`+q0UCardBody(r,true);
+    btns=`<button class="q0-ubtn" data-uact="complete">Complete delivery</button>${issue}${cancel}`;
+  }
+  return `<div class="q0-ucard">${body}<div class="q0-ubtns">${btns}</div></div>`;
+}
+function q0URoadHtml(){
+  const cur=Q0U.active?Q0U.step:-1;
+  let h=`<span class="lbl">${Q0U.active?'Your delivery':'How it works'}</span>`;
+  const steps=Q0.w>=1100?Q0U_STEPS_SHORT:Q0U_STEPS;
+  steps.forEach((_s,i)=>{
+    const cls=cur<0?'':i<cur?'past':i===cur?'cur':'';
+    if(i)h+=`<span class="sep ${cur>=0&&i<=cur?'past':''}"></span>`;
+    h+=`<span class="st ${cls}"><i>${cls==='past'?'✓':i+1}</i>${_s}</span>`;
+  });
+  return h;
+}
+function q0UBoardHtml(){
+  const rows=((OURS_DATA.uber&&OURS_DATA.uber.meta.leaderboard)||[]).concat([{name:'You',karma:Q0U.karma,you:true}]).sort((_a,_b)=>_b.karma-_a.karma);
+  return `<b>Ontario thanks you</b><span class="q0-uboard-sub">top drivers this month</span>`+rows.map(_r=>`<div class="${_r.you?'you':''}"><span>${q0Esc(_r.name)}</span><span>${_r.karma}${_r.you?' Karma':''}</span></div>`).join('');
+}
+function q0UFloatsHtml(){
+  const on=Q0.zone==='uber'?'':' hidden';
+  return `<div class="q0-udock" id="q0udock">`+
+    `<div class="q0-ufloat q0-upanel" id="q0upanel" hidden></div>`+
+    `</div>`+
+    `<div class="q0-uleft" id="q0uleft">`+
+    `<div class="q0-ufloat q0-uboard" id="q0uboard" hidden></div>`+
+    `</div>`+
+    `<div class="q0-umid" id="q0umid">`+
+    `<button type="button" class="q0-ufloat q0-unear" id="q0unear" data-uact="near"${on}>◎ Where needs me</button>`+
+    `<div class="q0-ufloat q0-uroad" id="q0uroad"${on}></div>`+
+    `</div>`+
+    `<div class="q0-ufloat q0-ucard hover" id="q0uhover" hidden></div>`+
+    `<div class="q0-ufloat q0-utoast" id="q0utoast" hidden></div>`+
+    `<div class="q0-ufloat q0-umodal" id="q0umodal" hidden></div><div class="q0-uflash" id="q0uflash"></div>`;
+}
+function q0USync(){
+  const on=Q0.zone==='uber';
+  ['q0ubadge','q0unear','q0uroad'].forEach(_i=>{const e=$(_i);if(e)e.hidden=!on});
+  if($('q0unear'))$('q0unear').hidden=!on||!!Q0U.active;
+  const road=$('q0uroad');if(road){road.innerHTML=q0URoadHtml();road.classList.toggle('preview',!Q0U.active)}
+  const board=$('q0uboard');
+  if(board){
+    const showBoard=on&&Q0U.karma>0;
+    board.hidden=!showBoard;board.style.maxHeight='';board.style.overflow='';
+    if(showBoard)board.innerHTML=q0UBoardHtml();
+  }
+  const panel=$('q0upanel'),dock=$('q0udock'),stage=$('q0stage'),gear=$('q0gear'),mid=$('q0umid');
+  if(panel){
+    const show=on&&!!(Q0U.active||Q0U.sel)&&!(Q0U.active&&Q0U.step===6);
+    panel.hidden=!show;panel.style.maxHeight='';panel.style.overflow='visible';
+    if(show)panel.innerHTML=q0UPanelHtml();
+  }
+  if(stage){
+    const sb=stage.getBoundingClientRect(), gb=gear&&!gear.hidden?gear.getBoundingClientRect():null;
+    const topClear=(gb?Math.max(0,gb.bottom-sb.top):0)+8;
+    if(dock){dock.style.top=topClear+'px';dock.style.bottom='auto'}
+    if(panel&&!panel.hidden){
+      const maxVis=Math.max(80,sb.height-topClear-8);
+      const ph=panel.getBoundingClientRect().height;
+      if(ph>maxVis+1){panel.style.maxHeight=(maxVis/Q0U_Z)+'px';panel.style.overflow='auto'}
+    }
+    if(mid){
+      if(board&&!board.hidden){
+        const bb=board.getBoundingClientRect();
+        mid.style.left=Math.max(0,bb.right-sb.left+8)+'px';
+      }else mid.style.left='';
+    }
+  }
+  q0UHoldApply();
+  document.querySelectorAll('#q0upins .q0-upin').forEach(_p=>{
+    const id=_p.dataset.ureq;
+    _p.style.display=Q0U.active&&Q0U.active!==id?'none':'';
+    _p.classList.toggle('done',!!Q0U.done[id]);
+    _p.classList.toggle('near',!Q0U.active&&Q0U.near.includes(id));
+    _p.classList.toggle('sel',(Q0U.active||Q0U.sel)===id);
+    const r=q0UReq(id),d=_p.querySelector('.q0-udot');if(r&&d)d.setAttribute('fill',Q0U_COL[q0UUrg(r)]);
+  });
+  q0URoute(on?(Q0U.active||Q0U.sel):null);
+  // lock: zone radios and toggles disabled while a delivery is active
+  const bar=document.querySelector('.q0-bar');
+  if(bar){const lock=on&&!!Q0U.active;bar.classList.toggle('locked',lock);bar.querySelectorAll('input').forEach(_x=>_x.disabled=lock);
+    const n=$('q0ulock');if(n)n.hidden=!lock}
+  if(!on)q0UHoverHide();
+}
+function q0UHoverShow(id,sx,sy){
+  const el=$('q0uhover'),r=q0UReq(id);if(!el||!r||Q0U.active)return;
+  if(el.dataset.req!==id){el.innerHTML=q0UCardBody(r,false);el.dataset.req=id}
+  el.hidden=false;
+  if(!Q0U.sel)q0URoute(id);
+  const Z=Q0U_Z,_b=el.getBoundingClientRect(),pw=_b.width,ph=_b.height;
+  let left=sx+20;if(left+pw>Q0.w-12)left=sx-20-pw;
+  let top=sy-ph/2;if(top+ph>Q0.h-200)top=Math.min(sy-ph-10,Q0.h-ph-200);if(top<8)top=8;
+  el.style.left=Math.max(8,left)/Z+'px';el.style.top=top/Z+'px';
+}
+function q0UHoverHide(){
+  const el=$('q0uhover');if(el&&!el.hidden){el.hidden=true;el.dataset.req=''}
+  if(Q0.zone==='uber'&&!Q0U.active)q0URoute(Q0U.sel);
+}
+function q0UPointer(target,sx,sy){
+  if(Q0.zone!=='uber')return false;
+  const p=target&&target.closest?target.closest('.q0-upin'):null;
+  if(p&&!Q0U.done[p.dataset.ureq]){q0UHoverShow(p.dataset.ureq,sx,sy);return true}
+  q0UHoverHide();return false;
+}
+function q0UToast(msg){
+  const t=$('q0utoast');if(!t)return;t.textContent=msg;t.hidden=false;
+  clearTimeout(t._tm);t._tm=setTimeout(()=>{t.hidden=true},2200);
+}
+function q0UModal(html){const m=$('q0umodal');if(!m)return;if(html==null){m.hidden=true;m.innerHTML='';return}m.innerHTML=`<div class="q0-ucard">${html}</div>`;m.hidden=false;q0UHoldApply()}
+function q0UPhotoModal(){
+  q0UModal(Q0U.photo?
+    `<div class="q0-uitem">Photo captured</div><div class="q0-uthumb">📷 drop-off photo (demo)</div><div class="q0-uwait ok">✓ Receiver confirmed</div><div class="q0-ubtns"><button class="q0-ubtn ok" data-uact="finish">Submit</button></div>`:
+    `<div class="q0-uitem">Take a photo at the drop-off to confirm</div><div class="q0-uthumb">camera</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="photo">Take photo</button><button class="q0-ulink" data-uact="modalclose">Back</button></div>`);
+}
+// people fed: ~1.2 kg of food per meal, ~3 meals per person per day
+function q0UPeopleFed(kg){return Math.max(1,Math.round(kg/1.2/3))}
+function q0UThanks(r){
+  const m=q0UPeopleFed(r.amount_kg);
+  q0UModal(`<div class="q0-uthanks">Thank you!<br>You fed ${m} ${m===1?'person':'people'} today!</div><div class="q0-uthanksub">and earned ${r.karma} karma</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="done">Done</button></div>`);
+}
+// intro modal: also auto-shown once per page load on first enter of the Uber zone (in-memory; a refresh shows it again)
+function q0ULinkModal(){
+  q0UModal(`<div class="q0-ulinkt">Join UberCharity</div><div class="q0-ulinkb">Deliver surplus food for food banks, free. Link your Uber Driver account to get started.</div><div class="q0-ubtns"><button class="q0-ubtn" data-uact="link">Link Uber Driver account</button><button class="q0-ubtn browse" data-uact="browse">I'm just browsing</button></div>`);
+}
+function q0UWelcomeSync(){
+  /* Hide the join modal whenever UberCharity is not the active zone, but do
+     not mark it answered — it comes back if the user returns this page load
+     without having clicked Link or I'm just browsing. */
+  if(Q0.zone!=='uber'){const m=$('q0umodal');if(m&&!m.hidden)q0UModal(null);return}
+  q0UMaybeWelcome();
+}
+function q0UMaybeWelcome(){
+  if(Q0.zone!=='uber'||Q0U.sawJoin)return;
+  if(Q0U.linked||Q0U.active||+(q0UrlParams.get('q0step')||0))return;
+  const m=$('q0umodal');if(m&&!m.hidden)return;
+  q0ULinkModal();
+}
+// next-step buttons are held (greyed, with a 0.5 s-step countdown) for 1.5 s after they appear
+const Q0U_HOLD=['arrived','picked','complete'],Q0U_HOLD_MS=1500;
+function q0UHoldApply(){
+  const m=$('q0umodal'),pan=$('q0upanel');
+  const root=m&&!m.hidden?m:pan&&!pan.hidden?pan:null;
+  const b=root&&[...root.querySelectorAll('[data-uact]')].find(_b=>Q0U_HOLD.includes(_b.dataset.uact));
+  if(!b){if(!Q0U.active)Q0U.holdAct=null;return}
+  const act=b.dataset.uact;
+  if(act!==Q0U.holdAct){Q0U.holdAct=act;Q0U.holdUntil=Q0U.skipHold?0:Date.now()+Q0U_HOLD_MS;Q0U.skipHold=false}
+  if(!b.dataset.label)b.dataset.label=b.textContent;
+  const left=Math.ceil((Q0U.holdUntil-Date.now())/500)/2;
+  if(left>0){b.disabled=true;b.classList.add('held');b.textContent=b.dataset.label+' ('+left.toFixed(1)+')'}
+  else if(b.disabled){b.disabled=false;b.classList.remove('held');b.textContent=b.dataset.label}
+}
+setInterval(()=>{if(Q0.zone==='uber')q0UHoldApply()},100);
+function q0UHeld(act){return Q0U_HOLD.includes(act)&&act===Q0U.holdAct&&Date.now()<Q0U.holdUntil}
+function q0UAct(act){
+  if(q0UHeld(act))return;
+  const id=Q0U.active||Q0U.sel,r=id&&q0UReq(id);
+  if(act==='near'){q0UNear();return}
+  if(act==='issue'){q0UToast('Support has been notified (demo)');return}
+  if(act==='close'){Q0U.sel=null}
+  else if(act==='accept'&&r&&!Q0U.linked){q0ULinkModal();return}
+  else if(act==='linkback'||act==='browse'){Q0U.sawJoin=true;q0UModal(null);return}
+  else if(act==='link'){Q0U.sawJoin=true;const _m=$('q0umodal');if(_m)_m.querySelector('.q0-ucard').innerHTML='<div class="q0-uthanks">✓ Linked (demo)</div>';
+    Q0U.linked=true;setTimeout(()=>{q0UModal(null);if(r)q0UAct('accept')},900);return}
+  else if(act==='accept'&&r){Q0U.active=r.id;Q0U.step=1;Q0U.near=[];q0UHoverHide()}
+  else if(act==='arrived'){Q0U.step=2;Q0U.confirmed=false;Q0U.code=String(1000+Math.floor(Math.random()*9000));
+    clearTimeout(Q0U._tm);Q0U._tm=setTimeout(()=>{if(Q0U.step===2&&!Q0U.confirmed){Q0U.confirmed=true;q0USync()}},2500)}
+  else if(act==='siteok'){Q0U.confirmed=true}
+  else if(act==='picked'){Q0U.step=4}
+  else if(act==='complete'){Q0U.step=5;Q0U.photo=false;q0UPhotoModal()}
+  else if(act==='modalclose'){Q0U.step=4;q0UModal(null)}
+  else if(act==='photo'){const f=$('q0uflash');if(f){f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60)}Q0U.photo=true;q0UPhotoModal()}
+  else if(act==='finish'&&r){Q0U.step=6;Q0U.karma+=r.karma;Q0U.done[r.id]=true;q0UThanks(r)}
+  else if(act==='done'){q0UModal(null);Q0U.active=null;Q0U.sel=null;Q0U.step=0}
+  else if(act==='cancel'){q0UModal(null);Q0U.active=null;Q0U.step=0;q0UToast('Delivery cancelled')}
+  q0USync();
+}
+function q0UFit(reqs){
+  const pts=[];reqs.forEach(_r=>{pts.push(_r.pickup);if(reqs.length<3)pts.push(_r.dropoff)});
+  const lons=pts.map(_p=>_p.lon),lats=pts.map(_p=>_p.lat),W=Q0.w-80,H=Q0.h-220;
+  const f=q0Fit(W,H,q0Pad([Math.min(...lons),Math.min(...lats),Math.max(...lons),Math.max(...lats)],.3));
+  const max=Math.pow(2,Q0_TILE_MAXZ-2);
+  if(f.scale>max){const k=max/f.scale;f.tx=W/2-k*(W/2-f.tx);f.ty=H/2-k*(H/2-f.ty);f.scale=max}
+  Q0.scale=f.scale;Q0.tx=f.tx;Q0.ty=f.ty+20;q0Apply(true);
+}
+function q0UNear(){
+  const cx=(Q0.w/2-Q0.tx)/Q0.scale,cy=(Q0.h/2-Q0.ty)/Q0.scale;
+  const open=q0UReqs().filter(_r=>!Q0U.done[_r.id]).map(_r=>({r:_r,d:Math.hypot(Q0_WORLD.X(_r.pickup.lon)-cx,Q0_WORLD.Y(_r.pickup.lat)-cy)})).sort((_a,_b)=>_a.d-_b.d).slice(0,5);
+  Q0U.near=open.map(_o=>_o.r.id);
+  if(open.length)q0UFit(open.map(_o=>_o.r));
+  q0USync();
+  q0UToast(open.length+' requests near the map centre');
+}
+function q0UDevHooks(){
+  if(Q0.zone!=='uber'||Q0U._dev)return;Q0U._dev=true;
+  const id=q0UrlParams.get('q0uber'),st=+(q0UrlParams.get('q0step')||0);
+  if(q0UrlParams.get('q0zone')==='uber'&&!q0UrlParams.get('q0view'))q0UFit(id&&q0UReq(id)?[q0UReq(id)]:q0UReqs());
+  if(id&&q0UReq(id)){
+    Q0U.sel=id;Q0U.skipHold=st>=1;
+    if(q0UrlParams.get('q0link')==='1'&&!st)q0ULinkModal();
+    if(st>=1){Q0U.linked=true;Q0U.active=id;Q0U.step=st>=4?4:st>=3?4:st;if(st===2){Q0U.code='4821';Q0U.confirmed=false}
+      if(st===3){Q0U.step=2;Q0U.code='4821';Q0U.confirmed=true}
+      if(st>=5){Q0U.step=5;Q0U.photo=st>=6;q0UPhotoModal()}
+      if(st>=7){Q0U.step=6;Q0U.karma+=q0UReq(id).karma;Q0U.done[id]=true;q0UThanks(q0UReq(id))}}
+  }
+}
+/* Gear menu (top-left). Add buttons to Q0_MENU and sources to Q0_SOURCES. */
+const Q0_MENU=[{id:'sources',label:'Sources'}];
+function q0Sources(){
+  const _l=(t,u)=>u&&/^https?:/.test(u)?`<a href="${q0Esc(u)}" target="_blank" rel="noopener noreferrer">${q0Esc(t)}</a>`:q0Esc(t);
+  const donors=q0Donors().map(_d=>({t:_d.name,u:_d.url}));
+  const _c=q0Counts(),_n=(_c.food_bank||0)+(_c.meal_program||0)+(_c.food_delivery||0)+(_c.other_food_program||0);
+  return [
+    {name:'Food program locations (food banks, meal programs, delivery, other)',what:'Q0 site dots; compiled list of '+_n.toLocaleString('en-CA')+' sites ('+_c.food_bank+' food bank, '+_c.meal_program+' meal, '+_c.food_delivery+' delivery, '+_c.other_food_program+' other). Not shown: 22 York Region housing co-op pantries stocked by the Food Bank of York Region (residents only, not open to the public)',links:[
+      {t:'Toronto Open Data',u:'https://open.toronto.ca/'},{t:'211 Central (2020)',u:'https://211central.ca/'},{t:'Feed Ontario members',u:'https://feedontario.ca/'},
+      {t:'York Region Food Network',u:'https://www.yrfn.ca/'},{t:'Daily Bread',u:'https://www.dailybread.ca/'},{t:'OpenStreetMap',u:'https://www.openstreetmap.org/copyright'},
+      {t:'Peel Open Data',u:'https://data.peelregion.ca/'},{t:'Niagara Open Data',u:'https://niagaraopendata.ca/'},{t:'Ottawa Open Data',u:'https://open.ottawa.ca/'},
+      {t:'Durham Region',u:'https://www.durham.ca/'},{t:'Hamilton Food Share',u:'https://hamiltonfoodshare.org/'},{t:'Feed Halton',u:'https://www.feedhalton.ca/'}]},
+    {name:'Donor mix (orange balls)',what:'food bank annual / impact reports; categories as published',links:donors},
+    {name:'Low income (LIM-AT %)',what:'Census 2021, income year 2020',links:[{t:'City of Toronto Neighbourhood Profiles 2021',u:'https://open.toronto.ca/dataset/neighbourhood-profiles/'},{t:'Statistics Canada 98-10-0103-01',u:'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810010301'}]},
+    {name:'Food bank (clients per 1,000, ridings)',what:'Feed Ontario Hunger Report riding data and Ontario provincial riding boundaries',links:[{t:'Feed Ontario',u:'https://feedontario.ca/'}]},
+    {name:'Supply vs need (ridings)',what:'A test view: each riding is drawn as a tank filled to (2024 food bank clients) ÷ (modelled people in deep poverty). Overflow above 100% is a second bar, like a boss HP bar. Both numbers are people, but clients are unique users over a year and need is a point-in-time estimate, so the ratio is often above 100%.',links:[]},
+    {name:'In-demand (est.), ridings',what:'Modelled, not counted: for each census tract we fit a curve to Census 2021 household after-tax income groups, pin it to the published LIM-AT low-income rate, and count people below half that line, summed into ridings. Income year 2020 (CERB-boosted); students and asset-rich low earners can read high.',mod:true,links:[{t:'Statistics Canada Census Profile 2021 (98-401-X)',u:'https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/index.cfm?Lang=E'}]},
+    {name:'Boundaries',what:'census subdivisions/divisions 2021; Toronto neighbourhoods',links:[{t:'Statistics Canada boundary files',u:'https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/index2021-eng.cfm'},{t:'Toronto neighbourhoods',u:'https://open.toronto.ca/dataset/neighbourhoods/'}]},
+    {name:'Food delivery reach',what:'sites from 211 Central (2020); reach radius is a randomised guess (8 km Toronto / 15 km elsewhere), no published service areas',ill:true,links:[{t:'211 Central',u:'https://211central.ca/'}]},
+    {name:'UberCharity requests',what:'fictional concept; 16 sample requests generated with a fixed seed',ill:true,links:[]},
+    {name:'Basemap tiles',what:'Esri World Light Gray',links:[{t:'Esri',u:'https://www.esri.com/'},{t:'OpenStreetMap contributors',u:'https://www.openstreetmap.org/copyright'}]}
+  ].map(_s=>`<div class="it"><b>${q0Esc(_s.name)}${_s.ill?'<span class="ill">illustrative</span>':_s.mod?'<span class="ill">modelled</span>':''}</b><div>${q0Esc(_s.what)}</div>${_s.links.length?`<div class="links">${_s.links.map(_k=>_l(_k.t,_k.u)).join(' ')}</div>`:''}</div>`).join('');
+}
+function q0GearHtml(){
+  return `<div class="q0-gear" id="q0gear"><button type="button" class="q0-gearbtn" id="q0gearbtn" aria-label="Menu" title="Menu">⚙</button><div class="q0-gearmenu" id="q0gearmenu" hidden>${Q0_MENU.map(_b=>`<button type="button" data-menu="${_b.id}">${_b.label}</button>`).join('')}</div></div>`+
+    `<div class="q0-src" id="q0src" hidden><div class="q0-srccard"><button type="button" class="q0-srcx" data-srcclose="1" aria-label="Close">×</button><h3>Sources</h3><div id="q0srclist"></div></div></div>`;
+}
+function q0Menu(open){const m=$('q0gearmenu');if(m)m.hidden=!open}
+function q0SrcOpen(open){const m=$('q0src');if(!m)return;if(open){$('q0srclist').innerHTML=q0Sources();m.hidden=false}else m.hidden=true}
+function q0MenuAct(id){q0Menu(false);if(id==='sources')q0SrcOpen(true)}
+function q0TileZoom(){
+  return Math.max(Q0_TILE_MINZ,Math.min(Q0_TILE_MAXZ,Math.round(Math.log2(Math.max(Q0.scale,1e-6)))));
+}
+function q0TileUrl(z,x,y,kind){
+  // Esri Canvas Light Gray: no API key. Path is z/y/x. CARTO Positron now watermarks without a key.
+  const layer=kind==='ref'?'World_Light_Gray_Reference':'World_Light_Gray_Base';
+  return `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${layer}/MapServer/tile/${z}/${y}/${x}`;
+}
+function q0EnsureTileGroups(root){
+  const NS='http://www.w3.org/2000/svg';
+  const ens=id=>{let g=$(id);if(!g){g=document.createElementNS(NS,'g');g.id=id}return g};
+  const heldBase=ens('q0tiles-held-base'),heldRef=ens('q0tiles-held-ref'),base=ens('q0tiles-base'),ref=ens('q0tiles-ref');
+  root.appendChild(heldBase);root.appendChild(heldRef);root.appendChild(base);root.appendChild(ref);
+  return {heldBase,heldRef,base,ref};
+}
+function q0TileRange(z,margin){
+  margin=margin||0;
+  const n=1<<z,size=Q0_WORLD.S/n;
+  const x0=(0-Q0.tx)/Q0.scale,y0=(0-Q0.ty)/Q0.scale,x1=(Q0.w-Q0.tx)/Q0.scale,y1=(Q0.h-Q0.ty)/Q0.scale;
+  const tx0=Math.max(0,Math.floor(x0/size)-margin),ty0=Math.max(0,Math.floor(y0/size)-margin);
+  const tx1=Math.min(n-1,Math.floor((x1-1e-12)/size)+margin),ty1=Math.min(n-1,Math.floor((y1-1e-12)/size)+margin);
+  const cells=[];
+  if(tx0<=tx1&&ty0<=ty1) for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++)cells.push([tx,ty]);
+  return {z,n,size,cells};
+}
+function q0MakeTile(z,tx,ty,size,kind,key){
+  const img=document.createElementNS('http://www.w3.org/2000/svg','image');
+  img.dataset.tile=key;
+  img.setAttribute('x',(tx*size).toFixed(8));
+  img.setAttribute('y',(ty*size).toFixed(8));
+  img.setAttribute('width',size.toFixed(8));
+  img.setAttribute('height',size.toFixed(8));
+  const url=q0TileUrl(z,tx,ty,kind);
+  q0PrefetchSeen.add(url);
+  img.setAttribute('href',url);
+  img.setAttribute('preserveAspectRatio','none');
+  img.setAttribute('pointer-events','none');
+  return img;
+}
+function q0ClearGroup(g){while(g.firstChild)g.removeChild(g.firstChild)}
+function q0HoldTiles(current,held){while(current.firstChild)held.appendChild(current.firstChild)}
+function q0UpdateTiles(){
+  const root=$('q0tiles'); if(!root)return;
+  if(Q0.basemap===false){if(q0PrefetchTimer){clearTimeout(q0PrefetchTimer);q0PrefetchTimer=null}return}
+  if(!Q0.w||!Q0.h)return;
+  const gs=q0EnsureTileGroups(root);
+  const z=q0TileZoom(),range=q0TileRange(z,0);
+  const prev=root.dataset.z;
+  if(prev!==undefined&&prev!==String(z)){q0HoldTiles(gs.base,gs.heldBase);q0HoldTiles(gs.ref,gs.heldRef)}
+  root.dataset.z=String(z);
+  const gen=++q0TileGen;
+  const needed=new Set(range.cells.map(([tx,ty])=>z+'/'+tx+'/'+ty));
+  const holding=gs.heldBase.childNodes.length+gs.heldRef.childNodes.length;
+  let pending=0;
+  const maybeSwap=()=>{
+    if(gen!==q0TileGen)return;
+    if(pending>0)return;
+    q0ClearGroup(gs.heldBase);q0ClearGroup(gs.heldRef);
+    q0PrefetchPump();
+  };
+  function sync(g,kind){
+    [...g.childNodes].forEach(el=>{if(!needed.has(el.dataset.tile))el.remove()});
+    const have=new Set([...g.childNodes].map(el=>el.dataset.tile));
+    for(const [tx,ty] of range.cells){
+      const key=z+'/'+tx+'/'+ty;
+      if(have.has(key))continue;
+      const img=q0MakeTile(z,tx,ty,range.size,kind,key);
+      if(holding)img.style.opacity='0';
+      pending++;q0VisiblePending++;
+      const done=()=>{img.style.opacity='1';img.dataset.ready='1';pending--;q0VisiblePending=Math.max(0,q0VisiblePending-1);maybeSwap()};
+      img.addEventListener('load',done,{once:true});
+      img.addEventListener('error',done,{once:true});
+      g.appendChild(img);
+    }
+  }
+  sync(gs.base,'base');
+  sync(gs.ref,'ref');
+  if(!pending)maybeSwap();
+  q0SchedulePrefetch();
+  if(!q0FirstPrefetch){q0FirstPrefetch=true;q0PrefetchZoom(z+1,0)}
+}
+function q0SchedulePrefetch(){
+  if(q0PrefetchTimer)clearTimeout(q0PrefetchTimer);
+  q0PrefetchTimer=setTimeout(q0PrefetchIdle,Q0_PREFETCH_IDLE);
+}
+function q0PrefetchIdle(){
+  if(Q0.basemap===false||!Q0.w)return;
+  const z=q0TileZoom();
+  q0PrefetchZoom(z,1);
+  if(z+1<=Q0_TILE_MAXZ)q0PrefetchZoom(z+1,0);
+  if(z-1>=Q0_TILE_MINZ)q0PrefetchZoom(z-1,0);
+}
+function q0PrefetchZoom(z,margin){
+  if(z<Q0_TILE_MINZ||z>Q0_TILE_MAXZ||!Q0.w)return;
+  const range=q0TileRange(z,margin);
+  for(const [tx,ty] of range.cells){
+    q0EnqueuePrefetch(q0TileUrl(z,tx,ty,'base'));
+    q0EnqueuePrefetch(q0TileUrl(z,tx,ty,'ref'));
+  }
+  q0PrefetchPump();
+}
+function q0EnqueuePrefetch(url){
+  if(q0PrefetchSeen.has(url))return;
+  q0PrefetchSeen.add(url);
+  q0PrefetchQueue.push(url);
+}
+function q0PrefetchPump(){
+  if(q0VisiblePending>0)return;
+  while(q0PrefetchInflight<Q0_PREFETCH_MAX&&q0PrefetchQueue.length){
+    const url=q0PrefetchQueue.shift();
+    q0PrefetchInflight++;
+    const im=new Image();
+    const done=()=>{q0PrefetchInflight--;q0PrefetchPump()};
+    im.onload=done;im.onerror=done;
+    im.src=url;
+  }
+}
+function q0Apply(scaleChanged){
+  let g=$('q0cam'); if(!g)return;
+  g.setAttribute('transform',`translate(${Q0.tx} ${Q0.ty}) scale(${Q0.scale})`);
+  if(scaleChanged!==false){
+    let inv=(1/Q0.scale).toFixed(5);
+    $('q0map').querySelectorAll('[data-q0pt]').forEach(el=>el.setAttribute('transform',el.getAttribute('data-base')+' scale('+inv+')'));
+  }
+  q0SyncApprox();
+  if(scaleChanged!==false){q0RidingLiftPos(false);q0TankPaint()}
+  q0DonorPanelPos();
+  q0UpdateTiles();
+  if(Q0.ready)q0SaveSoon();
+}
+function q0Focus(lon,lat,z){
+  Q0.scale=Math.pow(2,z==null?15:z);
+  const x=Q0_WORLD.X(lon),y=Q0_WORLD.Y(lat);
+  Q0.tx=Q0.w/2-Q0.scale*x; Q0.ty=Q0.h/2-Q0.scale*y;
+  q0Apply();
+}
+window.Q0=Q0; window.Q0_WORLD=Q0_WORLD; window.q0Focus=q0Focus; window.q0Apply=q0Apply;
+function q0GtaBounds(){
+  if(GEO.meta.bounds.gta) return GEO.meta.bounds.gta;
+  let b=[180,90,-180,-90];
+  const walk=(c)=>{
+    if(typeof c[0]==='number'){b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[0]);b[3]=Math.max(b[3],c[1]);}
+    else c.forEach(walk);
+  };
+  (GEO.ontario.features||[]).forEach(ft=>{
+    if(!Q0_GTA_IDS[ft.properties.CDUID]||!ft.geometry)return;
+    const g=ft.geometry;
+    if(g.type==='GeometryCollection')(g.geometries||[]).forEach(x=>walk(x.coordinates));
+    else walk(g.coordinates);
+  });
+  if(b[0]>b[2]) b=[-80.3,43.25,-78.4,44.52];
+  GEO.meta.bounds.gta=b;
+  return b;
+}
+function q0FitTo(which){
+  let raw=which==='gta'?q0GtaBounds():GEO.meta.bounds[which];
+  let pad=which==='ontario'?.06:which==='gta'?.05:.08;
+  let box=q0Pad(raw, pad);
+  let f=q0Fit(Q0.w,Q0.h,box);
+  Q0.scale=f.scale; Q0.tx=f.tx; Q0.ty=f.ty;
+  q0Apply();
+}
+function q0ZoomAt(sx,sy,factor){
+  let ont=q0Fit(Q0.w,Q0.h,q0Pad(GEO.meta.bounds.ontario,.06)).scale;
+  let min=Math.min(ont*0.5,Math.pow(2,Q0_TILE_MINZ));
+  let max=Math.pow(2,Q0_TILE_MAXZ);
+  let next=Math.max(min,Math.min(max,Q0.scale*factor));
+  Q0.tx=sx-next/Q0.scale*(sx-Q0.tx);
+  Q0.ty=sy-next/Q0.scale*(sy-Q0.ty);
+  Q0.scale=next;
+  q0Apply();
+}
+function q0TypeLabel(type){
+  const t=Q0_TYPES.find(x=>x.id===type);
+  return t?t.label:type;
+}
+function q0Mark(type,approx){
+  const t=Q0_TYPES.find(x=>x.id===type);
+  const c=t?t.color:'#555';
+  if(approx) return `<circle class="q0-approx" style="--c:${c}" r="3.5" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
+  return `<circle r="3.5" fill="${c}" stroke="#fff" stroke-width="0.9"/>`;
+}
+function q0Tip(s){
+  const bits=[s.name,q0TypeLabel(s.type)];
+  if(s.address) bits.push(s.address);
+  if(s.approx) bits.push('approximate location');
+  if(s.reach_km) bits.push('reach ~'+s.reach_km+' km (guess ranged)');
+  if(s.region) bits.push(s.region);
+  if(s.source) bits.push(s.source);
+  return bits.join(' · ');
+}
+function q0Point(s,type){
+  const x=Q0_WORLD.X(s.lon),y=Q0_WORLD.Y(s.lat);
+  const base=`translate(${x.toFixed(6)} ${y.toFixed(6)})`;
+  return `<g data-q0pt="1" data-base="${base}" data-tip="${q0Esc(q0Tip(s))}" transform="${base}">${q0Mark(type,!!s.approx)}</g>`;
+}
+function q0LayerGroup(type,list){
+  const hidden=Q0.layers[type]===false?' display="none"':'';
+  return `<g data-layer="${type}"${hidden}>${list.map(s=>q0Point(s,type)).join('')}</g>`;
+}
+
+function q0SyncApprox(){
+  const hollow=q0ShowApproxHollow();
+  const svg=$('q0map');
+  if(svg) svg.classList.toggle('show-approx',hollow);
+  document.querySelectorAll('.q0-approx-note').forEach(el=>{el.hidden=!hollow});
+}
+function q0SyncPoverty(){
+  const stage=$('q0stage'),svg=$('q0map');
+  if(stage) stage.classList.toggle('poverty-on',!!Q0.poverty);
+  const leg=$('q0povleg');
+  if(leg) leg.hidden=!Q0.poverty;
+  if(svg){
+    const on=!!Q0.poverty;
+    svg.querySelectorAll('[data-tip-pov]').forEach(el=>{
+      el.setAttribute('data-tip',on?(el.getAttribute('data-tip-pov')||''):(el.getAttribute('data-tip-base')||''));
+    });
+  }
+}
+function q0SyncLayers(){q0ApplyLayers()}
+function q0Draw(){
+  let svg=$('q0map'), stage=$('q0stage');
+  if(!svg||!stage||!GEO)return;
+  let w=stage.clientWidth,h=stage.clientHeight;
+  if(w<40||h<40)return;
+  let keep=Q0.ready&&Q0.w&&Q0.h;
+  let prevW=Q0.w,prevH=Q0.h,prevScale=Q0.scale,prevTx=Q0.tx,prevTy=Q0.ty;
+  Q0.w=w; Q0.h=h;
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.setAttribute('width',w);
+  svg.setAttribute('height',h);
+  const povData=q0Poverty();
+  const povCls=bin=>bin>=0?' q0-pov q0-pov-c':'';
+  const povSty=rec=>rec&&rec.lim_pct!=null&&rec.lim_pct===rec.lim_pct?` style="--pc:${q0Ramp(Q0_POV_STOPS,rec.lim_pct)}"`:'';
+  let csds=(GEO.subdivisions&&GEO.subdivisions.features||[]).map(f=>{
+    const id=String(f.properties.CSDUID),rec=povData.csd&&povData.csd[id];
+    const bin=rec?q0PovertyBin(rec.lim_pct):-1;
+    const na=!rec||rec.lim_pct==null||rec.lim_pct!==rec.lim_pct;
+    const base=q0UnitName(f.properties.CSDNAME,rec||{type:f.properties.CSDTYPE,type_label:null});
+    const tip=q0PovertyTip(base,rec);
+    const cls='q0-csd'+(na?' q0-pov q0-pov-na':povCls(bin));
+    return `<path class="${cls}"${na?'':povSty(rec)} data-tip-base="${q0Esc(base)}" data-tip-pov="${q0Esc(tip)}" data-tip="${q0Esc(Q0.poverty?tip:base)}" d="${q0Path(f.geometry)}"/>`;
+  }).join('');
+  let nhs=(GEO.neighbourhoods.features||[]).map(f=>{
+    const code=String(f.properties.AREA_SHORT_CODE);
+    const rec=povData.nbhd&&(povData.nbhd[code]||povData.nbhd[code.padStart(3,'0')]);
+    const bin=rec?q0PovertyBin(rec.lim_pct):-1;
+    const base=f.properties.AREA_NAME,tip=q0PovertyTip(base,rec);
+    return `<path class="q0-nh${povCls(bin)}"${povSty(rec)} data-tip-base="${q0Esc(base)}" data-tip-pov="${q0Esc(tip)}" data-tip="${q0Esc(Q0.poverty?tip:base)}" d="${q0Path(f.geometry)}"/>`;
+  }).join('');
+  let cds=(GEO.ontario.features||[]).map(f=>`<path class="q0-land" d="${q0Path(f.geometry)}"/>`).join('');
+  let gta=(GEO.ontario.features||[]).filter(f=>Q0_GTA_IDS[f.properties.CDUID]).map(f=>`<path class="q0-gta" d="${q0Path(f.geometry)}"/>`).join('');
+  let city=`<path class="q0-city" d="${q0Path(GEO.toronto.geometry)}"/>`;
+  const ours=(window.OURS_DATA&&OURS_DATA.sites)||[];
+  const byType={};
+  for(const s of ours){ (byType[s.type]||(byType[s.type]=[])).push(s) }
+  const programLayers=Q0_TYPES.filter(t=>t.kind==='program').map(t=>q0LayerGroup(t.id,byType[t.id]||[])).join('');
+  const tilesKeep=$('q0tiles');
+  if(tilesKeep&&tilesKeep.parentNode)tilesKeep.parentNode.removeChild(tilesKeep);
+  svg.innerHTML=`<g id="q0cam"><g id="q0tiles" pointer-events="none"></g><g id="q0zone-census">${csds}${nhs}${cds}${gta}${city}</g><g id="q0zone-ridings"><g id="q0tanks" pointer-events="none"></g>${q0RidingLayer()}${q0RidingTopLayer()}<g id="q0tanksel" pointer-events="none"></g></g>${q0DeliveryLayer()}${q0ULayer()}<g id="q0pts">${programLayers}</g>${q0DonorLayer()}</g><text x="${w-10}" y="18" text-anchor="end" font-size="11" fill="#53657e" pointer-events="none">N ↑</text>`;
+  if(tilesKeep){const stub=$('q0tiles'),cam=$('q0cam');if(stub&&cam)cam.replaceChild(tilesKeep,stub)}
+  if(keep && prevW){
+    let cx=prevW/2,cy=prevH/2,wx=(cx-prevTx)/prevScale,wy=(cy-prevTy)/prevScale;
+    Q0.scale=prevScale*Math.min(w/prevW,h/prevH);
+    Q0.tx=w/2-Q0.scale*wx;
+    Q0.ty=h/2-Q0.scale*wy;
+  }else{
+    const _qv=q0UrlParams.get('q0view');
+    if(!_qv&&q0SavedView){Q0.scale=q0SavedView.scale;Q0.tx=w/2-Q0.scale*q0SavedView.wx;Q0.ty=h/2-Q0.scale*q0SavedView.wy}
+    else q0FitTo(_qv==='ontario'||_qv==='toronto'?_qv:'gta');
+    Q0.ready=true;
+  }
+  q0RidingActive=null;
+  q0UDevHooks();
+  q0SyncZone();
+  q0Apply();
+  q0BindDonors();
+  q0ForceRiding();
+}
+function bindQ0Map(){
+  let svg=$('q0map'), stage=$('q0stage');
+  if(!svg||!stage)return;
+  q0Draw();
+  if(q0UrlParams.get('q0menu')==='1')q0Menu(true);
+  if(q0UrlParams.get('q0src')==='1')q0SrcOpen(true);
+  if(stage._q0bound)return;
+  stage._q0bound=true;
+  let start=null,moved=false;
+  svg.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    start={x:e.clientX,y:e.clientY,tx:Q0.tx,ty:Q0.ty};
+    moved=false;
+  });
+  const toMap=e=>{const r=svg.getBoundingClientRect();return [(e.clientX-r.left)*(Q0.w/r.width),(e.clientY-r.top)*(Q0.h/r.height)]};
+  svg.addEventListener('pointermove',e=>{
+    if(!start){const [mx,my]=toMap(e);if(Q0.zone==='uber')q0UPointer(e.target,mx,my);else if(q0BallPointer(mx,my)){q0RidingHide();q0RidingSetCmp(null)}else q0RidingPointer(e.target,mx,my)}
+    if(!start)return;
+    let r=svg.getBoundingClientRect();
+    let px=(e.clientX-start.x)*(Q0.w/r.width), py=(e.clientY-start.y)*(Q0.h/r.height);
+    if(!moved&&Math.hypot(px,py)<4)return;
+    if(!moved){svg.setPointerCapture(e.pointerId);svg.classList.add('dragging');moved=true;q0HoverCollapse()}
+    Q0.tx=start.tx+px; Q0.ty=start.ty+py; q0Apply(false);
+  });
+  function endPtr(){start=null;svg.classList.remove('dragging');if(moved){suppressMapClick=true;setTimeout(()=>suppressMapClick=false,100)}moved=false}
+  svg.addEventListener('pointerup',endPtr);
+  svg.addEventListener('pointercancel',endPtr);
+  stage.addEventListener('pointerleave',()=>q0HoverCollapse());
+  // floating Reach|Dots switch (sits over the map but outside the svg, so it never starts a drag or a map click)
+  stage.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#q0dock,#q0udock,#q0uleft,#q0uboard,#q0umid,#q0delivsw,#q0unear,#q0uroad,#q0upanel,#q0umodal,#q0rpanel,#q0gear,#q0src'))e.stopPropagation()});
+  stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('[data-uact]');if(!_b)return;e.stopPropagation();q0UAct(_b.dataset.uact)});
+  stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('#q0needsw [data-need]');if(!_b)return;e.stopPropagation();Q0.needView=_b.dataset.need==='per1k'?'per1k':'n';q0Save();q0NeedPaint();q0ApplyLayers();const _lg=$('q0povleg');if(_lg&&Q0.zone==='need')_lg.innerHTML=q0NeedLegend()});
+  stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('#q0delivsw [data-deliv]');if(!_b)return;e.stopPropagation();Q0.deliv=_b.dataset.deliv==='dots'?'dots':'reach';q0Save();q0SyncDelivery()});
+  svg.addEventListener('click',e=>{if(suppressMapClick)return;if(Q0.zone==='uber'){const _h=document.elementFromPoint(e.clientX,e.clientY),_p=_h&&_h.closest?_h.closest('.q0-upin'):null;if(!Q0U.active){Q0U.sel=_p?_p.dataset.ureq:null;Q0U.near=[];q0UHoverHide();q0USync()}return}const [mx,my]=toMap(e),_ball=q0BallHit(mx,my);/* balls sit above everything: a ball click is never a riding/empty click */if(_ball){const _id=_ball.dataset.donor,_f=Q0.focus;q0SetFocus(_f&&_f.kind==='donor'&&_f.id===_id?null:{kind:'donor',id:_id});q0BallPointer(mx,my);return}const _r=q0IsRd()&&e.target.closest?e.target.closest('#q0zone-ridings #q0ridings [data-ed]'):null;if(_r){q0SetFocus({kind:'riding',id:_r.dataset.ed});return}if(!(e.target.closest&&e.target.closest('#q0pts')))q0SetFocus(null)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){q0HoverCollapse();q0SetFocus(null);q0Menu(false);q0SrcOpen(false)}});
+  document.addEventListener('click',e=>{
+    const t=e.target;if(!t.closest)return;
+    if(t.closest('#q0gearbtn')){const m=$('q0gearmenu');q0Menu(m&&m.hidden);return}
+    const mb=t.closest('[data-menu]');if(mb){q0MenuAct(mb.dataset.menu);return}
+    if(!t.closest('#q0gear'))q0Menu(false);
+    const src=$('q0src');if(src&&!src.hidden&&(t.closest('[data-srcclose]')||!t.closest('.q0-srccard')))q0SrcOpen(false);
+  },true);
+  stage.addEventListener('click',e=>{
+    const info=e.target.closest&&e.target.closest('.q0-tankinfo');
+    const btn=e.target.closest&&e.target.closest('.q0-tanki');
+    if(btn&&info){
+      e.stopPropagation();
+      const open=!info.classList.contains('is-open');
+      stage.querySelectorAll('.q0-tankinfo.is-open').forEach(el=>{el.classList.remove('is-open');const b=el.querySelector('.q0-tanki');if(b)b.setAttribute('aria-expanded','false')});
+      info.classList.toggle('is-open',open);
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      return;
+    }
+    if(e.target.closest&&e.target.closest('[data-rclose]')){e.stopPropagation();q0RidingSelect(null)}
+  });
+  svg.addEventListener('wheel',e=>{
+    e.preventDefault();
+    q0HoverCollapse();
+    let r=svg.getBoundingClientRect();
+    let sx=(e.clientX-r.left)*(Q0.w/r.width), sy=(e.clientY-r.top)*(Q0.h/r.height);
+    let f=e.deltaY>0?1/1.18:1.18;
+    if(e.deltaMode===1)f=e.deltaY>0?1/1.18:1.18;
+    q0ZoomAt(sx,sy,f);
+  },{passive:false});
+  $('q0in').onclick=()=>q0ZoomAt(Q0.w/2,Q0.h/2,1.3);
+  $('q0out').onclick=()=>q0ZoomAt(Q0.w/2,Q0.h/2,1/1.3);
+  $('q0tor').onclick=()=>q0FitTo('toronto');
+  $('q0on').onclick=()=>q0FitTo('ontario');
+  $('q0reset').onclick=()=>q0FitTo('gta');
+  const root=stage.closest('.q0')||stage.parentElement;
+  root.addEventListener('change',e=>{
+    const t=e.target;
+    if(t&&t.id==='q0basemap'){
+      Q0.basemap=t.checked;q0Save();
+      stage.classList.toggle('basemap-off',!Q0.basemap);
+      q0UpdateTiles();
+    }else if(t&&t.id==='q0donors'){
+      Q0.donors=t.checked;q0Save();q0ApplyLayers();
+    }else if(t&&t.name==='q0deliv'&&t.checked){
+      Q0.deliv=t.value==='dots'?'dots':'reach';q0Save();q0SyncDelivery();
+    }else if(t&&t.name==='q0zone'&&t.checked){
+      Q0.zone=['demand','need','tank','delivery','uber'].includes(t.value)?t.value:'poverty';if(Q0.zone==='uber'){Q0U._dev=true;q0UFit(q0UReqs())}q0Save();
+      q0SetFocus(null);q0SyncZone();
+    }else if(t&&t.dataset&&t.dataset.q0layer){
+      Q0.layers[t.dataset.q0layer]=t.checked;q0Save();
+      q0SyncLayers();
+    }
+  });
+  new ResizeObserver(()=>{if($('q0map'))q0Draw()}).observe(stage);
+}
+window.q0FitTo=q0FitTo;
+
+function render(){$('tip').style.display='none';let t=stats(),a=siteStats(t);document.body.classList.toggle('tab-q0',state.tab===0);let tabs=[{id:0,label:'Q0 · Map'},...names.map((n,i)=>({id:i+1,label:`Q${i+1} · ${n}`}))];$('nav').innerHTML=tabs.map(tb=>`<button data-tab="${tb.id}" class="${tb.id===state.tab?'active':''}" ${tb.id===state.tab?'aria-current="page"':''}>${tb.label}</button>`).join('');if(state.tab===0){$('screen').innerHTML=q0(t,a);$('prev').disabled=true;$('next').disabled=false;$('progress').textContent='T7 / Q0 · Map';bindQ0Map();return}state.q=state.tab-1;$('screen').innerHTML=`<div class="heading"><div class="eyebrow muted">Question ${state.q+1} of 4</div><h2>${headings[state.q]}</h2><p>${desc[state.q]}</p></div>${metrics(t)}${[()=>q1(t,a),()=>q2(t,a),()=>q3(t,a),()=>q4(t)][state.q]()}`;$('prev').disabled=false;$('next').disabled=state.tab===4;$('progress').textContent=`T7 / Q${state.q+1} · ${names[state.q]}`;if($('courseText')){let c=course[state.q];$('courseText').innerHTML=`<p><b>Cognitive activity:</b> ${c[0]}<br><b>Task / visual task:</b> ${c[1]}<br><b>Representation patterns:</b> ${c[2]}<br><b>Visual marks and variables:</b> ${c[3]}<br><b>Interaction:</b> ${c[4]}<br><b>Presentation:</b> ${c[5]}</p><p class="caption">Design basis: Sedig, IV Notes #2 (InfoSpace), #3 (abstract patterns and representation design, slides 49, 51, 90), #4 (Activity Pyramid, slide 93), #6 (presentation techniques, slide 41). Proposed classification for team review.</p>`}if($('layer'))$('layer').value=state.layer;if($('linkLimit'))$('linkLimit').value=String(state.linkLimit);bindMap()}
+function navigate(q){window.scrollTo(0,0);state.q=q;state.tab=q+1;state.zoom=1;state.dx=state.dy=0;state.edge=null;render()}
+function navigateTab(tab){window.scrollTo(0,0);state.tab=tab;if(tab>0){state.q=tab-1;state.zoom=1;state.dx=state.dy=0;state.edge=null}render()}
+function resetMap(){state.zoom=1;state.dx=state.dy=0;render()}
+function zoom(f){state.zoom=Math.max(1,Math.min(4,state.zoom*f));if(state.zoom===1)state.dx=state.dy=0;render()}
+let suppressMapClick=false;
+function bindMap(){let svg=$('map');if(!svg)return;let start=null,moved=false;svg.addEventListener('pointerdown',e=>{if(state.zoom===1)return;start={x:e.clientX,y:e.clientY,dx:state.dx,dy:state.dy};moved=false});svg.addEventListener('pointermove',e=>{if(!start)return;let px=e.clientX-start.x,py=e.clientY-start.y;if(!moved&&Math.hypot(px,py)<5)return;if(!moved)svg.setPointerCapture(e.pointerId);moved=true;let factor=W/svg.getBoundingClientRect().width;state.dx=Math.max(-(state.zoom-1)*(R-L)/2,Math.min((state.zoom-1)*(R-L)/2,start.dx+px*factor));state.dy=Math.max(-(state.zoom-1)*(B-T)/2,Math.min((state.zoom-1)*(B-T)/2,start.dy+py*factor));svg.querySelector('g[clip-path] > g').setAttribute('transform',`translate(${(1-state.zoom)*(L+R)/2+state.dx} ${(1-state.zoom)*(T+B)/2+state.dy}) scale(${state.zoom})`)});svg.addEventListener('pointerup',()=>{start=null;if(moved){suppressMapClick=true;render();setTimeout(()=>suppressMapClick=false,100)}});svg.addEventListener('pointercancel',()=>{start=null;if(moved)render()})}
+$('cat').innerHTML='<option value="all">All food categories</option>'+D.cats.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');$('day').innerHTML='<option value="all">All 30 days</option>'+Array.from({length:30},(_,i)=>`<option value="2026-10-${String(i+1).padStart(2,'0')}">October ${i+1}</option>`).join('');
+function changed(){state.cat=$('cat').value;state.day=$('day').value;state.edge=null;state.offer=null;state.offerDonor=null;state.candidate=0;render()}
+$('cat').onchange=changed;$('day').onchange=changed;$('reset').onclick=()=>{$('cat').value=$('day').value='all';Object.assign(state,{site:null,cell:null,edge:null,layer:'both',overlay:false,zoom:1,dx:0,dy:0,linkLimit:20,kind:'both',refmap:true,offerDonor:null});changed()};$('prev').onclick=()=>navigateTab(Math.max(0,state.tab-1));$('next').onclick=()=>navigateTab(Math.min(4,state.tab+1));
+document.addEventListener('click',e=>{if(suppressMapClick&&e.target.closest('#map,#q0map'))return;let t=e.target.closest('button,[data-site],[data-cell],[data-edge],[data-candidate]');if(!t)return;if(t.dataset.tab!==undefined)navigateTab(+t.dataset.tab);else if(t.dataset.nav!==undefined)navigate(+t.dataset.nav);else if(t.dataset.site){state.site=state.site===t.dataset.site?null:t.dataset.site;state.edge=null;render()}else if(t.dataset.cell!==undefined){state.cell=+t.dataset.cell;render()}else if(t.dataset.edge){state.edge=t.dataset.edge;render()}else if(t.dataset.candidate!==undefined){state.candidate=+t.dataset.candidate;render()}else if(t.id==='plus')zoom(1.3);else if(t.id==='minus')zoom(1/1.3);else if(t.id==='homeMap')resetMap();else if(t.id==='clearCell'){state.cell=null;render()}else if(t.id==='clearNetwork'){state.site=null;state.edge=null;render()}else if(t.dataset.locate){state.site=t.dataset.locate;state.kind='both';navigate(0)}else if(t.id==='goMatches'){state.offerDonor=t.dataset.donor;state.offer=null;state.candidate=0;navigate(3)}else if(t.id==='clearDonor'){state.offerDonor=null;state.offer=null;state.candidate=0;render()}else if(t.id==='goNetwork')navigate(2)});
+document.addEventListener('change',e=>{let t=e.target;if(t.id==='kind'){state.kind=t.value;if(state.site&&state.kind!=='both'&&S[state.site].kind!==state.kind)state.site=null;render()}else if(t.id==='refmap'){state.refmap=t.checked;render()}else if(t.id==='layer'){state.layer=t.value;render()}else if(t.id==='overlay'){state.overlay=t.checked;render()}else if(t.id==='linkLimit'){state.linkLimit=+t.value;render()}else if(t.id==='offer'){state.offer=t.value;state.candidate=0;render()}});document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-site],[data-cell],[data-edge],[data-candidate]')&&e.target.tagName!=='BUTTON'){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('pointermove',e=>{let t=e.target.closest('[data-tip]'),tip=$('tip');if(typeof q0BallTipText!=='undefined'&&q0BallTipText&&e.target.closest('#q0map')){tip.textContent=q0BallTipText;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,window.innerWidth-260)+'px';tip.style.top=Math.max(0,e.clientY-34)+'px';return}if(t){tip.textContent=t.dataset.tip;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,window.innerWidth-260)+'px';tip.style.top=Math.max(0,e.clientY-34)+'px'}else tip.style.display='none'});render();
+</script></body></html>

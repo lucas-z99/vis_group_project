@@ -3131,7 +3131,8 @@ function q4(t){let offers=t.o.filter(o=>o.left>0&&(!state.offerDonor||o.donor===
 const course=[['Exploration','Locate and recognize sites; compare selected site attributes.','Coordinate + Token (Area as reference context)','Position encodes historical coordinates; shape and hue distinguish entity type; opacity indicates filtered activity.','Filtering, selecting, drilling; click and zoom/pan.','Spatial overview with linked details.'],['Diagnosis','Detect and compare spatial concentrations of remaining supply and need.','Coordinate + Cell + Spectrum; linked bars','Cell position encodes location; split cells encode two quantities using a shared fixed intensity scale. Paired bars share a kg scale within the selected view.','Filtering, selecting, comparing; click a cell, change layer.','Suppression and zoom/pan; linked detail.'],['Exploration / reasoning','Trace relationships and compare transfer quantities with remaining gaps.','Coordinate + Token + Link; optional Cell + Spectrum','Position, shape, link direction and width; user-controlled overlay combines grid and network.','Filtering, selecting, drilling, comparing and user-controlled blending; toggle the gap grid and select links.','Suppression via link limit; zoom/pan and linked detail.'],['Decision-making','Evaluate a possible additional trip against multiple constraints.','List + Coordinate + Track','Rows encode alternative matches; horizontal position and length encode time windows and trip duration.','Filtering, selecting, comparing, what-if examination; select offer and candidate.','Scrolling and linked detail; candidate time-window context.']];
 
 const GEO=window.GEO_DATA;
-const Q0={focus:null,scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,zone:'poverty',deliv:'reach',needView:'n',layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true},donors:true};
+const Q0={focus:null,scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,zone:'poverty',deliv:'reach',needView:'n',layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true}};
+function q0DonorsOn(){return Q0.zone==='demand'||Q0.zone==='tank'}
 const Q0_TILE_SIZE=256,Q0_TILE_MAXZ=16,Q0_TILE_MINZ=5;
 const Q0_PREFETCH_MAX=8,Q0_PREFETCH_IDLE=300;
 let q0TileGen=0,q0PrefetchTimer=null,q0PrefetchQueue=[],q0PrefetchInflight=0,q0PrefetchSeen=new Set(),q0FirstPrefetch=false,q0VisiblePending=0;
@@ -3221,7 +3222,7 @@ function q0(t,a){
   const pov=((Q0.zone==='demand'||Q0.zone==='need')?' demand-on':'')+(Q0.zone==='need'?' need-on':'')+(Q0.zone==='tank'?' tank-on':'')+(Q0.poverty?' poverty-on':'');
   const bm=Q0.basemap?' checked':'';
   const povOn=Q0.poverty?' checked':'';
-  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><label class="q0-toggle"><input type="checkbox" id="q0donors"${Q0.donors!==false?' checked':''}>Donors</label><span class="q0-zones">Zones:<label><input type="radio" name="q0zone" value="poverty"${Q0.zone==='poverty'?' checked':''}>Low income</label><label><input type="radio" name="q0zone" value="demand"${Q0.zone==='demand'?' checked':''}>Food bank</label><label title="Modelled estimate: people in deep poverty (below half the LIM-AT line)"><input type="radio" name="q0zone" value="need"${Q0.zone==='need'?' checked':''}>In-demand (est.)</label><label title="Test: fill each riding like a tank. Fill level = food bank clients ÷ estimated people in deep poverty."><input type="radio" name="q0zone" value="tank"${Q0.zone==='tank'?' checked':''}>Supply vs need</label><label><input type="radio" name="q0zone" value="delivery"${Q0.zone==='delivery'?' checked':''}>Food delivery</label><label><input type="radio" name="q0zone" value="uber"${Q0.zone==='uber'?' checked':''}>UberCharity</label></span><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-ulocknote" id="q0ulock" hidden>Finish or cancel the active delivery</div>${q0GearHtml()}<div class="q0-dock" id="q0dock"><div class="q0-dock-row"><div class="q0-delivsw" id="q0delivsw"${Q0.zone==='delivery'?'':' hidden'} role="group" aria-label="Food delivery view"><button type="button" data-deliv="reach" class="${Q0.deliv!=='dots'?'on':''}">Reach</button><button type="button" data-deliv="dots" class="${Q0.deliv==='dots'?'on':''}">Dots</button></div><div class="q0-delivsw q0-needsw" id="q0needsw"${Q0.zone==='need'?'':' hidden'} role="group" aria-label="In-demand view"><button type="button" data-need="n" class="${Q0.needView!=='per1k'?'on':''}">Count</button><button type="button" data-need="per1k" class="${Q0.needView==='per1k'?'on':''}">Per 1,000</button></div><div class="q0-dock-col"><div class="q0-sizeleg" id="q0sizeleg"${Q0.donors!==false?'':' hidden'}>${q0SizeLegend()}</div><div class="q0-povleg" id="q0povleg"${Q0.zone==='uber'?' hidden':''}>${Q0.zone==='demand'?q0DemandLegend():Q0.zone==='need'?q0NeedLegend():Q0.zone==='tank'?q0TankLegend():Q0.zone==='delivery'?q0DeliveryLegend():q0PovertyLegend()}</div></div></div></div>${q0UFloatsHtml()}<div class="q0-dpanel" id="q0dpanel" hidden></div><div class="q0-rpanel" id="q0rpanel" hidden></div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
+  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><span class="q0-zones">Zones:<label><input type="radio" name="q0zone" value="poverty"${Q0.zone==='poverty'?' checked':''}>Low income</label><label><input type="radio" name="q0zone" value="demand"${Q0.zone==='demand'?' checked':''}>Food bank</label><label title="Modelled estimate: people in deep poverty (below half the LIM-AT line)"><input type="radio" name="q0zone" value="need"${Q0.zone==='need'?' checked':''}>In-demand (est.)</label><label title="Test: fill each riding like a tank. Fill level = food bank clients ÷ estimated people in deep poverty."><input type="radio" name="q0zone" value="tank"${Q0.zone==='tank'?' checked':''}>Supply vs need</label><label><input type="radio" name="q0zone" value="delivery"${Q0.zone==='delivery'?' checked':''}>Food delivery</label><label><input type="radio" name="q0zone" value="uber"${Q0.zone==='uber'?' checked':''}>UberCharity</label></span><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-ulocknote" id="q0ulock" hidden>Finish or cancel the active delivery</div>${q0GearHtml()}<div class="q0-dock" id="q0dock"><div class="q0-dock-row"><div class="q0-delivsw" id="q0delivsw"${Q0.zone==='delivery'?'':' hidden'} role="group" aria-label="Food delivery view"><button type="button" data-deliv="reach" class="${Q0.deliv!=='dots'?'on':''}">Reach</button><button type="button" data-deliv="dots" class="${Q0.deliv==='dots'?'on':''}">Dots</button></div><div class="q0-delivsw q0-needsw" id="q0needsw"${Q0.zone==='need'?'':' hidden'} role="group" aria-label="In-demand view"><button type="button" data-need="n" class="${Q0.needView!=='per1k'?'on':''}">Count</button><button type="button" data-need="per1k" class="${Q0.needView==='per1k'?'on':''}">Per 1,000</button></div><div class="q0-dock-col"><div class="q0-sizeleg" id="q0sizeleg"${q0DonorsOn()?'':' hidden'}>${q0SizeLegend()}</div><div class="q0-povleg" id="q0povleg"${Q0.zone==='uber'?' hidden':''}>${Q0.zone==='demand'?q0DemandLegend():Q0.zone==='need'?q0NeedLegend():Q0.zone==='tank'?q0TankLegend():Q0.zone==='delivery'?q0DeliveryLegend():q0PovertyLegend()}</div></div></div></div>${q0UFloatsHtml()}<div class="q0-dpanel" id="q0dpanel" hidden></div><div class="q0-rpanel" id="q0rpanel" hidden></div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
 }
 /* Q0 donor balls: one solid circle per food bank (area ~ total food input, lb).
    Hover "breaks down" the ball into a donut of published donor categories. */
@@ -3236,7 +3237,6 @@ try{
   if(_st&&typeof _st==='object'){
     if(_st.layers&&typeof _st.layers==='object')for(const _k in Q0.layers)if(typeof _st.layers[_k]==='boolean')Q0.layers[_k]=_st.layers[_k];
     if(typeof _st.basemap==='boolean')Q0.basemap=_st.basemap;
-    if(typeof _st.donors==='boolean')Q0.donors=_st.donors;
     if(_st.zone==='demand'||_st.zone==='need'||_st.zone==='tank'||_st.zone==='poverty'||_st.zone==='delivery'||_st.zone==='uber'){Q0.zone=_st.zone;Q0.poverty=_st.zone==='poverty'}
     if(_st.deliv==='dots'||_st.deliv==='reach')Q0.deliv=_st.deliv;
     if(_st.needView==='n'||_st.needView==='per1k')Q0.needView=_st.needView;
@@ -3246,7 +3246,7 @@ try{
 function q0Save(){
   try{
     const _view=Q0.w&&Q0.scale>0?{wx:(Q0.w/2-Q0.tx)/Q0.scale,wy:(Q0.h/2-Q0.ty)/Q0.scale,scale:Q0.scale}:null;
-    localStorage.setItem(Q0_STORE,JSON.stringify({layers:Q0.layers,basemap:Q0.basemap,donors:Q0.donors,zone:Q0.zone,deliv:Q0.deliv,needView:Q0.needView,view:_view}));
+    localStorage.setItem(Q0_STORE,JSON.stringify({layers:Q0.layers,basemap:Q0.basemap,zone:Q0.zone,deliv:Q0.deliv,needView:Q0.needView,view:_view}));
   }catch(_e){}
 }
 function q0SaveSoon(){if(q0SaveTimer)clearTimeout(q0SaveTimer);q0SaveTimer=setTimeout(()=>{q0SaveTimer=null;q0Save()},300)}
@@ -3265,7 +3265,7 @@ function q0Sector(r0,r1,a0,a1){
 }
 function q0DonorLayer(){
   const list=q0Donors().slice().sort((_a,_b)=>_b.total_lb-_a.total_lb);
-  const hidden=Q0.donors===false?' display="none"':'';
+  const hidden=q0DonorsOn()?'':' display="none"';
   return `<g id="q0donorlayer"${hidden}>`+list.map(_d=>{
     const x=Q0_WORLD.X(_d.lon),y=Q0_WORLD.Y(_d.lat),base=`translate(${x.toFixed(6)} ${y.toFixed(6)})`,r=q0BallR(_d.total_lb).toFixed(2);
     return `<g class="q0-donor" data-q0pt="1" data-base="${base}" data-donor="${_d.id}" transform="${base}"><circle class="q0-ball" r="${r}"/><g class="q0-wedges"></g><circle class="q0-hit" r="${r}"/></g>`;
@@ -3383,7 +3383,7 @@ function q0BallCollapse(){q0BallLeave(q0BallActive)}
    Open ball: hit area = its expanded disc. Closed balls: their small radius. */
 function q0BallScreen(d){return [Q0.tx+Q0.scale*Q0_WORLD.X(d.lon),Q0.ty+Q0.scale*Q0_WORLD.Y(d.lat)]}
 function q0BallHit(sx,sy){
-  if(Q0.donors===false||Q0.zone==='uber')return null;
+  if(!q0DonorsOn())return null;
   const g=$('q0donorlayer');if(!g)return null;
   if(q0BallActive&&q0BallActive.isConnected){
     const d=q0Donors().find(_d=>_d.id===q0BallActive.dataset.donor);
@@ -3426,7 +3426,7 @@ function q0BindDonors(){
 function q0FocusOk(f){
   if(!f)return null;
   if(f.kind==='riding')return q0IsRd()&&(q0Demand().ridings||{})[f.id]?f:null;
-  if(f.kind==='donor')return Q0.donors!==false&&Q0.zone!=='uber'&&q0Donors().some(_d=>_d.id===f.id)?f:null;
+  if(f.kind==='donor')return q0DonorsOn()&&q0Donors().some(_d=>_d.id===f.id)?f:null;
   return null;
 }
 function q0SetFocus(f){Q0.focus=f?{kind:f.kind,id:String(f.id)}:null;q0FocusSync()}
@@ -3889,20 +3889,19 @@ function q0ApplyLayers(){
       q0Show(g,t.id==='food_delivery'?deliv&&dots:!uber&&Q0.layers[t.id]!==false);
     });
     q0Show($('q0deliv'),deliv&&!dots);
-    q0Show($('q0donorlayer'),Q0.donors!==false&&!uber);
+    q0Show($('q0donorlayer'),q0DonorsOn());
     const _g=Q0.zone==='poverty'?'census':(Q0.zone==='demand'||Q0.zone==='need'||Q0.zone==='tank')?'ridings':null;
     q0Show($('q0zone-census'),_g==='census');
     q0Show($('q0zone-ridings'),_g==='ridings');
   }
   if(Q0.focus&&!q0FocusOk(Q0.focus))q0SetFocus(null);
-  if((Q0.donors===false||uber)&&q0BallActive)q0BallLeave(q0BallActive);
-  const sleg=$('q0sizeleg');if(sleg)sleg.hidden=Q0.donors===false||uber;
+  if(!q0DonorsOn()&&q0BallActive)q0BallLeave(q0BallActive);
+  const sleg=$('q0sizeleg');if(sleg)sleg.hidden=!q0DonorsOn();
   const pleg=$('q0povleg');if(pleg&&uber)pleg.hidden=true;
   const nsw=$('q0needsw');if(nsw){nsw.hidden=Q0.zone!=='need';nsw.querySelectorAll('[data-need]').forEach(_b=>_b.classList.toggle('on',_b.dataset.need===(Q0.needView==='per1k'?'per1k':'n')))}
   const sw=$('q0delivsw');if(sw){sw.hidden=!deliv;sw.querySelectorAll('[data-deliv]').forEach(_b=>_b.classList.toggle('on',_b.dataset.deliv===(dots?'dots':'reach')))}
   // controls from state
   document.querySelectorAll('input[data-q0layer]').forEach(_b=>{_b.checked=Q0.layers[_b.dataset.q0layer]!==false});
-  const db=$('q0donors');if(db)db.checked=Q0.donors!==false;
   const bm=$('q0basemap');if(bm)bm.checked=!!Q0.basemap;
   document.querySelectorAll('input[name=q0zone]').forEach(_r=>{_r.checked=_r.value===Q0.zone});
   const stage=$('q0stage');if(stage)stage.classList.toggle('basemap-off',!Q0.basemap);
@@ -4562,8 +4561,6 @@ function bindQ0Map(){
       Q0.basemap=t.checked;q0Save();
       stage.classList.toggle('basemap-off',!Q0.basemap);
       q0UpdateTiles();
-    }else if(t&&t.id==='q0donors'){
-      Q0.donors=t.checked;q0Save();q0ApplyLayers();
     }else if(t&&t.name==='q0deliv'&&t.checked){
       Q0.deliv=t.value==='dots'?'dots':'reach';q0Save();q0SyncDelivery();
     }else if(t&&t.name==='q0zone'&&t.checked){

@@ -3898,11 +3898,11 @@ function q0PrismPaint(){
    back into one element whenever nothing drawn between them overlaps. Geometry is simplified per zoom bucket; only the visible window is built. */
 function q0PrismBuild(){
   const _root=$('q0ridings'),_seq=_root&&_root.querySelector('.q0-pzseq'),_R=q0PrismPaint._R;if(!_seq||!_R)return;
-  clearTimeout(q0PrismSchedule._t);
+  q0PrismCancel();
   const _s=Q0.scale,_ks=_s*Q0_PZ_K,_D=Q0_PZ_BAND/_ks,_pv=(Q0.h/2-Q0.ty)/_s,_mg=.6;
   const _w=[-Q0.tx/_s-_mg*Q0.w/_s,_pv-(.5+_mg)*Q0.h/_ks,(Q0.w*(1+_mg)-Q0.tx)/_s,_pv+(.5+_mg)*Q0.h/_ks+60/_ks,_s],_sig=_w.join();
+  const _c=q0PrismBuild._c;if(_c&&_c.sig===_sig){if(_seq!==_c.el)_seq.replaceWith(_c.el);q0PrismBuild._win=(q0PrismBuild._live&&q0PrismBuild._live.w)||q0PrismBuild._win||_w;q0PrismOverlays();return}/* same view as the last build: reuse its nodes */
   q0PrismBuild._win=_w;
-  const _c=q0PrismBuild._c;if(_c&&_c.sig===_sig){if(_seq!==_c.el)_seq.replaceWith(_c.el);return}/* same view as the last build: reuse its nodes */
   const _dc=Math.min(9,Math.max(3,Math.ceil(Math.log10(_s)+1.3))),_f=_v=>_v.toFixed(_dc),_raw=q0PzRaw(),_A=[];
   _R.forEach((_r,_i)=>{
     const _b=(_raw[_r.id]||{}).bb;if(!_b||_b[2]<_w[0]||_b[0]>_w[2]||_b[3]<_w[1]||_b[1]>_w[3])return;
@@ -3920,13 +3920,13 @@ function q0PrismBuild(){
     for(const [_x0,_y0,_x1,_y1,_l] of _a.g.e){
       const _bx=[Math.min(_x0,_x1),Math.min(_y0,_y1)-_hw,Math.max(_x0,_x1),Math.max(_y0,_y1)];
       if(_bx[2]<_w[0]||_bx[0]>_w[2]||_bx[3]<_w[1]||_bx[1]>_w[3])continue;
-      if(!_a.z.some(_z=>_ov(_z,_bx))){_free.push({a:_a,l:_l,d:_q(_x0,_y0,_x1,_y1)});continue}
+      if(!_a.z.some(_z=>_ov(_z,_bx))){_free.push({a:_a,l:_l,d:_q(_x0,_y0,_x1,_y1),e:[_x0,_y0,_x1,_y1]});continue}
       const _ja=Math.floor(Math.min(_y0,_y1)/_D),_jb=Math.floor(Math.max(_y0,_y1)/_D),_ts=[0,1];
       for(let _j=_ja+1;_j<=_jb;_j++)_ts.push((_j*_D-_y0)/(_y1-_y0));
       _ts.sort((a,b)=>a-b);
       for(let _k=0;_k<_ts.length-1;_k++){
         const _xa=_x0+(_x1-_x0)*_ts[_k],_ya=_y0+(_y1-_y0)*_ts[_k],_xb=_x0+(_x1-_x0)*_ts[_k+1],_yb=_y0+(_y1-_y0)*_ts[_k+1],_key=Math.max(_ya,_yb);
-        _it.push({k:_key,t:0,a:_a,l:_l,j:Math.floor(_key/_D-1e-9),box:[Math.min(_xa,_xb),Math.min(_ya,_yb)-_hw,Math.max(_xa,_xb),_key],d:_q(_xa,_ya,_xb,_yb)});
+        _it.push({k:_key,t:0,a:_a,l:_l,j:Math.floor(_key/_D-1e-9),box:[Math.min(_xa,_xb),Math.min(_ya,_yb)-_hw,Math.max(_xa,_xb),_key],d:_q(_xa,_ya,_xb,_yb),e:[_xa,_ya,_xb,_yb]});
       }
     }
   }
@@ -3965,8 +3965,8 @@ function q0PrismBuild(){
     const _a=_p.a,_key=_a.i*8+(_p.t?4:_p.l),_bx=_p.t?[_a.b[0],_p.y0-_a.hw,_a.b[2],_p.y1-_a.hw+_vo]:_p.box;
     let _r=_op.get(_key);
     if(_r){const _u=[Math.min(_r.box[0],_bx[0]),Math.min(_r.box[1],_bx[1]),Math.max(_r.box[2],_bx[2]),Math.max(_r.box[3],_bx[3])];if(_r.hit.some(_h=>_ov(_h,_u)))_r=null;else _r.box=_u}
-    if(_r){if(_p.t)_r.y1=_p.y1;else _r.d+=_p.d}
-    else{_r={t:_p.t,a:_a,l:_p.l,box:_bx.slice(),d:_p.d,y0:_p.y0,y1:_p.y1,hit:[]};_op.set(_key,_r);_out.push(_r)}
+    if(_r){if(_p.t)_r.y1=_p.y1;else{_r.d+=_p.d;_r.e.push(_p.e)}}
+    else{_r={t:_p.t,a:_a,l:_p.l,box:_bx.slice(),d:_p.d,y0:_p.y0,y1:_p.y1,hit:[],e:_p.t?null:[_p.e]};_op.set(_key,_r);_out.push(_r)}
     for(const _q of _op.values())if(_q.a!==_a&&_ov(_q.a.sb,_bx))_q.hit.push(_bx);
   }
   /* emit: free walls (one path per riding+shade), free tops, then the sorted pieces */
@@ -3981,16 +3981,35 @@ function q0PrismBuild(){
     const _o=_a.r.p;
     return `<path class="${_o.getAttribute('class')}" style="--bv:${_a.r.col}" data-ed="${_a.r.id}" data-tip="${q0Esc(_o.getAttribute('data-tip'))}" transform="translate(0 ${_f(-_a.hw)})"${_cp?` clip-path="url(#${_cp})"`:''} d="${_a.g.d}"/>`;
   };
-  const _fw=new Map();
-  for(const _p of _free)if(!_p.t){const _k=_p.a.i*4+_p.l;_fw.set(_k,(_fw.get(_k)||'')+_p.d)}
-  for(const [_k,_d] of _fw)_body+=_wall(_A[_k>>2],_k&3,_d);
-  for(const _p of _free)if(_p.t)_body+=_top(_p.a);
-  for(const _r of _out)_body+=_r.t?_top(_r.a,_r.y0,_r.y1):_wall(_r.a,_r.l,_r.d);
+  const _fw=new Map(),_rec=[];
+  for(const _p of _free)if(!_p.t){const _k=_p.a.i*4+_p.l;let _u=_fw.get(_k);if(!_u){_u={a:_p.a,l:_p.l,d:'',e:[]};_fw.set(_k,_u)}_u.d+=_p.d;_u.e.push(_p.e)}
+  for(const _u of _fw.values()){_body+=_wall(_u.a,_u.l,_u.d);_rec.push({t:0,h:_u.a.r.h,e:_u.e})}
+  for(const _p of _free)if(_p.t){_body+=_top(_p.a);_rec.push({t:1,h:_p.a.r.h})}
+  for(const _r of _out){_body+=_r.t?_top(_r.a,_r.y0,_r.y1):_wall(_r.a,_r.l,_r.d);_rec.push(_r.t?{t:1,h:_r.a.r.h}:{t:0,h:_r.a.r.h,e:_r.e})}
   const _h=`<defs>${_clips}</defs>`+_body;
   const _n=_seq.cloneNode(false);_n.innerHTML=_h;_seq.replaceWith(_n);q0PrismBuild._c={sig:_sig,el:_n};
+  const _liveW=[],_liveT=[];
+  [..._n.children].forEach(_el=>{if(_el.tagName!=='path')return;const _r=_rec[_liveW.length+_liveT.length];if(_r.t)_liveT.push({el:_el,h:_r.h});else _liveW.push({el:_el,h:_r.h,e:_r.e})});
+  q0PrismBuild._live={el:_n,w:_w,walls:_liveW,tops:_liveT};
+  q0PrismOverlays();
 }
-/* rebuild only once the view has been still for 160 ms; until then the built prisms ride the camera transform */
-function q0PrismSchedule(){clearTimeout(q0PrismSchedule._t);q0PrismSchedule._t=setTimeout(()=>{if(Q0.zone==='prism')q0PrismBuild()},160)}
+function q0PrismCancel(){clearTimeout(q0PrismSchedule._t);q0PrismSchedule._t=0;if(q0PrismSchedule._raf){cancelAnimationFrame(q0PrismSchedule._raf);q0PrismSchedule._raf=0}}
+/* zoom: rescale wall heights and top lifts at most once per frame (no recut, no new nodes). a full rebuild runs 160 ms after the last zoom. pan: the built prisms ride the camera until the view leaves the window, then a 160 ms idle rebuild. */
+function q0PrismSchedule(_live){
+  if(_live){clearTimeout(q0PrismSchedule._t);q0PrismSchedule._t=setTimeout(()=>{if(Q0.zone==='prism')q0PrismBuild()},160);if(!q0PrismSchedule._raf)q0PrismSchedule._raf=requestAnimationFrame(()=>{q0PrismSchedule._raf=0;if(Q0.zone==='prism')q0PrismLive()});return}
+  clearTimeout(q0PrismSchedule._t);q0PrismSchedule._t=setTimeout(()=>{if(Q0.zone==='prism')q0PrismBuild()},160);
+}
+function q0PrismLive(){
+  const _L=q0PrismBuild._live,_s=Q0.scale,_seq=document.querySelector('.q0-pzseq');
+  if(!_L||_L.el!==_seq||!_L.el.isConnected)return q0PrismBuild();
+  const _ks=_s*Q0_PZ_K,_pv=(Q0.h/2-Q0.ty)/_s,_w=_L.w;
+  if(-Q0.tx/_s<_w[0]||(Q0.w-Q0.tx)/_s>_w[2]||_pv-Q0.h/2/_ks<_w[1]||_pv+Q0.h/2/_ks+50/_ks>_w[3])return q0PrismBuild();
+  const _dc=Math.min(9,Math.max(3,Math.ceil(Math.log10(_s)+1.3))),_f=_v=>_v.toFixed(_dc),_sw=(.5/_s).toFixed(_dc+1);
+  for(const _x of _L.walls){const _hw=_x.h/_ks;let _d='';for(const _q of _x.e)_d+=`M${_f(_q[0])} ${_f(_q[1])}L${_f(_q[2])} ${_f(_q[3])}L${_f(_q[2])} ${_f(_q[3]-_hw)}L${_f(_q[0])} ${_f(_q[1]-_hw)}Z`;_x.el.setAttribute('d',_d);_x.el.setAttribute('stroke-width',_sw)}
+  for(const _x of _L.tops)_x.el.setAttribute('transform','translate(0 '+_f(-_x.h/_ks)+')');
+  _w[4]=_s;q0PrismBuild._win=_w;if(q0PrismBuild._c)q0PrismBuild._c.sig=_w.join();
+  q0PrismOverlays();
+}
 function q0PrismDy(id){const _p=id&&q0RidingPath(id),_w=q0PrismBuild._win;return _p?(+_p.dataset.h||0)/((_w?_w[4]:Q0.scale)*Q0_PZ_K):0}/* built scale, so overlays match prisms that have not been rebuilt yet */
 function q0PrismOverlays(){
   const _on=Q0.zone==='prism',_hv=$('q0rdhov'),_lift=$('q0rdlift');
@@ -4002,13 +4021,14 @@ function q0PrismPlace(scaleChanged){
   const _s=Q0.scale,_ks=_s*Q0_PZ_K,_pv=(Q0.h/2-Q0.ty)/_s,_tf='translate(0 '+_pv+') scale(1 '+Q0_PZ_K+') translate(0 '+(-_pv)+')';
   _zr.setAttribute('transform',_tf);if(_tl)_tl.setAttribute('transform',_tf);
   const _w=q0PrismBuild._win;
-  if(!_w||_w[4]!==_s||-Q0.tx/_s<_w[0]||(Q0.w-Q0.tx)/_s>_w[2]||_pv-Q0.h/2/_ks<_w[1]||_pv+Q0.h/2/_ks+50/_ks>_w[3])q0PrismSchedule();
+  if(scaleChanged!==false)q0PrismSchedule(1);
+  else if(!_w||-Q0.tx/_s<_w[0]||(Q0.w-Q0.tx)/_s>_w[2]||_pv-Q0.h/2/_ks<_w[1]||_pv+Q0.h/2/_ks+50/_ks>_w[3])q0PrismSchedule();
   q0PrismOverlays();
 }
 function q0PrismClear(){
   const _root=$('q0ridings');
   if(_root){q0PrismRestore(_root);_root.querySelectorAll('path[data-ed]').forEach(_p=>delete _p.dataset.h)}
-  q0PrismPaint._R=null;clearTimeout(q0PrismSchedule._t);
+  q0PrismPaint._R=null;q0PrismCancel();
   const _zr=$('q0zone-ridings'),_tl=$('q0tiles');
   if(_zr)_zr.removeAttribute('transform');if(_tl)_tl.removeAttribute('transform');
   q0PrismOverlays();

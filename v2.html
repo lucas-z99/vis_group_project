@@ -136,6 +136,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-stage.prism-on .q0-rd.q0-bv{fill:var(--bv);fill-opacity:1}
 .q0-stage.prism-on .q0-rd.q0-bv-na{fill:none;stroke:#777;stroke-opacity:.9;stroke-width:1.15;stroke-dasharray:4 3}
 .q0-stage.prism-on #q0rdhl{stroke:#fff}
+.q0-pzw{pointer-events:none;stroke-width:.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .q0-pzkey{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin:0 0 5px}
 .q0-pzkey svg{display:block;width:100%;height:92px}
 .q0-pzramp{height:7px;border-radius:3px;background:linear-gradient(90deg,#c0587e,#daa3b2 25%,#ececea 50%,#a2c1a8 75%,#59966a)}
@@ -3787,8 +3788,8 @@ function q0Imbal2PanelHtml(id,cid){
 }
 
 /* Shortage 3D (prism): fake extrusion in SVG. Tilt = y squeezed by Q0_PZ_K about the view centre (tiles + ridings),
-   height = screen px (log2(median ÷ ratio) × Q0_PZ_U, capped), walls = stacked copies of the ground shape. */
-const Q0_PZ_K=0.7,Q0_PZ_U=22,Q0_PZ_CAP=2,Q0_PZ_STEP=2.5;
+   height = screen px (log2(median ÷ ratio) × Q0_PZ_U, capped), walls = per-edge quads, depth-sorted with split raised tops (see q0PrismBuild). */
+const Q0_PZ_K=0.7,Q0_PZ_U=22,Q0_PZ_CAP=2,Q0_PZ_STEP=2.5,Q0_PZ_BAND=4,Q0_PZ_USE='fill-opacity:1;stroke:#26323a;stroke-opacity:.55;stroke-width:.6;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:all;';/* inline on raised originals: <use> clones don't see .q0-stage.prism-on rules */
 const Q0_PZ_RAMP=['#59966a','#7eab89','#a2c1a8','#c7d6c9','#ececea','#e4c7ce','#daa3b2','#ce7e98','#c0587e'];/* t = -1 (surplus) … +1 (shortage), Lab-interpolated */
 function q0PzRamp(_t){
   const _x=(Math.max(-1,Math.min(1,_t))+1)*4,_i=Math.min(7,Math.floor(_x)),_f=_x-_i,_a=Q0_PZ_RAMP[_i],_b=Q0_PZ_RAMP[_i+1];
@@ -3810,42 +3811,120 @@ function q0PzInfo(id){
   return Object.assign({},_i,{m:_m,score:_s,h:Math.min(Math.max(_s,0),Q0_PZ_CAP)*Q0_PZ_U,capped:_s>Q0_PZ_CAP,below:_s>0?_m/_i.ratio:null,col:q0PzRamp(_s/1.5)});
 }
 function q0PzLabel(_i){return _i.below?_i.below.toFixed(1)+'× below typical'+(_i.capped?' (height capped)':''):'at/above typical'}
-function q0PzCy(){
-  if(q0PzCy._v)return q0PzCy._v;
+/* Per-riding world geometry for the walls: front-facing edges only (outward normal points south, i.e. toward the viewer),
+   shade level by how squarely the edge faces the viewer. Holes flip the outward side. */
+function q0PzGeom(){
+  if(q0PzGeom._v)return q0PzGeom._v;
   const _o={},_X=Q0_WORLD.X,_Y=Q0_WORLD.Y;
   ((window.GEO_RIDINGS&&GEO_RIDINGS.features)||[]).forEach(_f=>{
     const _g=_f.geometry;if(!_g)return;
     const _polys=_g.type==='Polygon'?[_g.coordinates]:_g.type==='MultiPolygon'?_g.coordinates:[];
-    let _A=0,_S=0;
-    _polys.forEach(_pl=>{const _r=_pl[0];let _a=0,_c=0;for(let _k=0;_k<_r.length-1;_k++){const _x0=_X(_r[_k][0]),_y0=_Y(_r[_k][1]),_x1=_X(_r[_k+1][0]),_y1=_Y(_r[_k+1][1]),_w=_x0*_y1-_x1*_y0;_a+=_w;_c+=(_y0+_y1)*_w}_a/=2;if(_a){_A+=Math.abs(_a);_S+=Math.abs(_a)*(_c/(6*_a))}});
-    _o[String(_f.properties.ED_ID)]=_A?_S/_A:0;
+    const _bb=[Infinity,Infinity,-Infinity,-Infinity],_e=[];
+    _polys.forEach(_pl=>_pl.forEach((_ring,_ri)=>{
+      const _pt=_ring.map(_c=>[_X(_c[0]),_Y(_c[1])]);let _a=0;
+      for(let _k=0;_k<_pt.length-1;_k++)_a+=_pt[_k][0]*_pt[_k+1][1]-_pt[_k+1][0]*_pt[_k][1];
+      const _sg=(_ri?-1:1)*(_a>0?1:-1);
+      for(let _k=0;_k<_pt.length-1;_k++){
+        const [_x0,_y0]=_pt[_k],[_x1,_y1]=_pt[_k+1],_dx=_x1-_x0,_dy=_y1-_y0,_ln=Math.hypot(_dx,_dy);
+        if(!_ri){_bb[0]=Math.min(_bb[0],_x0);_bb[1]=Math.min(_bb[1],_y0);_bb[2]=Math.max(_bb[2],_x0);_bb[3]=Math.max(_bb[3],_y0)}
+        if(!_ln)continue;const _ny=-_sg*_dx/_ln;
+        if(_ny>0.02)_e.push([_x0,_y0,_x1,_y1,Math.min(3,Math.floor(_ny*4))]);
+      }
+    }));
+    _o[String(_f.properties.ED_ID)]={bb:_bb,e:_e};
   });
-  return q0PzCy._v=_o;
+  return q0PzGeom._v=_o;
+}
+function q0PrismRestore(_root){
+  const _d=_root.querySelector('.q0-pzdefs'),_q=_root.querySelector('.q0-pzseq');
+  if(_q)_q.remove();
+  if(_d){[..._d.children].forEach(_p=>{if(_p.id.startsWith('q0pzo')){_p.removeAttribute('id');['fill','fill-opacity','stroke','stroke-opacity','stroke-width','stroke-linejoin','vector-effect','pointer-events'].forEach(_k=>_p.style.removeProperty(_k))}});(_root._pzOrd||[..._d.children]).forEach(_p=>_root.appendChild(_p));_d.remove()}
 }
 function q0PrismPaint(){
   if(Q0.zone!=='prism')return;
   const _root=$('q0ridings');if(!_root)return;
-  const _NS='http://www.w3.org/2000/svg',_cy=q0PzCy();
-  _root.querySelectorAll('.q0-pzw').forEach(_g=>_g.remove());
-  const _ps=[..._root.querySelectorAll('path[data-ed]')].sort((a,b)=>(_cy[a.dataset.ed]||0)-(_cy[b.dataset.ed]||0));/* north → south */
+  const _NS='http://www.w3.org/2000/svg',_G=q0PzGeom();
+  q0PrismRestore(_root);
+  const _ps=[..._root.querySelectorAll('path[data-ed]')];_root._pzOrd=_ps;
+  const _defs=document.createElementNS(_NS,'defs'),_seq=document.createElementNS(_NS,'g'),_R=[];
+  _defs.setAttribute('class','q0-pzdefs');_seq.setAttribute('class','q0-pzseq');
   _ps.forEach(_p=>{
     const _id=_p.dataset.ed,_i=q0PzInfo(_id);
     _p.classList.toggle('q0-bv',_i.ok);_p.classList.toggle('q0-bv-na',!_i.ok);
     if(_i.ok)_p.style.setProperty('--bv',_i.col);else _p.style.removeProperty('--bv');
     _p.dataset.h=_i.h.toFixed(2);
-    _p.setAttribute('data-tip',q0Esc((_i.name?_i.name+' · ':'')+(_i.ok?q0PzLabel(_i)+' · supply '+_i.sup+', need '+_i.need+' per 1,000, ratio '+_i.ratio.toFixed(2)+'× (typical '+_i.m.toFixed(2)+'×)':'no data')));
-    if(_i.ok&&_i.h>0.5){
-      const _n=Math.max(1,Math.ceil(_i.h/Q0_PZ_STEP)),_g=document.createElementNS(_NS,'g');
-      _g.setAttribute('class','q0-pzw');_g.setAttribute('pointer-events','none');_g.dataset.h=_i.h.toFixed(2);_g.dataset.n=_n;_g.setAttribute('fill',q0PzShade(_i.col,.5));
-      const _b=document.createElementNS(_NS,'path');_b.id='q0pzb-'+_id;_b.setAttribute('d',_p.getAttribute('d'));_g.appendChild(_b);
-      for(let _k=1;_k<_n;_k++){const _u=document.createElementNS(_NS,'use');_u.setAttribute('href','#q0pzb-'+_id);_u.setAttribute('fill',q0PzShade(_i.col,.5+.3*_k/_n));_u.dataset.k=_k;_g.appendChild(_u)}
-      _root.appendChild(_g);
-    }
-    _root.appendChild(_p);
+    _p.setAttribute('data-tip',(_i.name?_i.name+' · ':'')+(_i.ok?q0PzLabel(_i)+' · supply '+_i.sup+', need '+_i.need+' per 1,000, ratio '+_i.ratio.toFixed(2)+'× (typical '+_i.m.toFixed(2)+'×)':'no data'));
+    if(_i.ok&&_i.h>=0.5&&_G[_id]){_p.id='q0pzo'+_id;_p.style.cssText+=Q0_PZ_USE+'fill:'+_i.col;_defs.appendChild(_p);_R.push({id:_id,p:_p,h:_i.h,col:_i.col,g:_G[_id]})}/* raised: drawn as depth-sorted pieces; the original stays as the lookup/overlay source */
   });
+  _root.appendChild(_defs);_root.appendChild(_seq);
+  q0PrismPaint._R=_R;q0PrismBuild._win=null;
   const _lift=$('q0rdlift'),_hl=$('q0rdhl');
   if(_lift&&_hl&&_lift.dataset.ed){const _p=q0RidingPath(_lift.dataset.ed);if(_p)_hl.style.setProperty('--lc',q0RidingFill(_p))}
 }
+/* Depth sort at primitive level. Nearer = further south (larger ground y). Flat tops are plain ground (drawn first, never occlude).
+   Walls: one quad per front-facing edge, split at Q0_PZ_BAND-px ground-y bands, keyed by the piece's front y.
+   Raised tops: cut (clip-path) at every band where another riding's wall overlaps its x-range, each piece keyed by its south edge,
+   so a concave riding can sit both behind and in front of its neighbours. Only the visible window (+margin) is built. */
+function q0PrismBuild(){
+  const _root=$('q0ridings'),_seq=_root&&_root.querySelector('.q0-pzseq'),_R=q0PrismPaint._R;if(!_seq||!_R)return;
+  const _s=Q0.scale,_ks=_s*Q0_PZ_K,_D=Q0_PZ_BAND/_ks,_pv=(Q0.h/2-Q0.ty)/_s,_f=_v=>_v.toFixed(6);
+  const _w=[-Q0.tx/_s-Q0.w/_s,_pv-1.5*Q0.h/_ks,(2*Q0.w-Q0.tx)/_s,_pv+1.5*Q0.h/_ks+60/_ks,_s];
+  q0PrismBuild._win=_w;
+  const _it=[],_brk=_R.map(()=>new Set());
+  _R.forEach((_r,_ri)=>{
+    const _b=_r.g.bb;_r.on=!(_b[2]<_w[0]||_b[0]>_w[2]||_b[3]<_w[1]||_b[1]>_w[3]);if(!_r.on)return;
+    const _hw=_r.h/_ks;
+    for(const [_x0,_y0,_x1,_y1,_l] of _r.g.e){
+      if(Math.max(_x0,_x1)<_w[0]||Math.min(_x0,_x1)>_w[2]||Math.max(_y0,_y1)<_w[1]||Math.min(_y0,_y1)>_w[3])continue;
+      const _ja=Math.floor(Math.min(_y0,_y1)/_D),_jb=Math.floor(Math.max(_y0,_y1)/_D),_ts=[0,1];
+      for(let _j=_ja+1;_j<=_jb;_j++)_ts.push((_j*_D-_y0)/(_y1-_y0));
+      _ts.sort((a,b)=>a-b);
+      for(let _k=0;_k<_ts.length-1;_k++){
+        const _xa=_x0+(_x1-_x0)*_ts[_k],_ya=_y0+(_y1-_y0)*_ts[_k],_xb=_x0+(_x1-_x0)*_ts[_k+1],_yb=_y0+(_y1-_y0)*_ts[_k+1],_key=Math.max(_ya,_yb);
+        _it.push({k:_key,t:0,r:_ri,l:_l,j:Math.floor(_key/_D-1e-9),xa:Math.min(_xa,_xb),xb:Math.max(_xa,_xb),d:`M${_f(_xa)} ${_f(_ya)}L${_f(_xb)} ${_f(_yb)}L${_f(_xb)} ${_f(_yb-_hw)}L${_f(_xa)} ${_f(_ya-_hw)}Z`});
+      }
+    }
+  });
+  for(const _p of _it)_R.forEach((_a,_ai)=>{
+    if(!_a.on||_ai===_p.r)return;const _b=_a.g.bb,_y=_p.j*_D;
+    if(_b[0]<=_p.xb&&_b[2]>=_p.xa&&_b[1]<_y&&_b[3]>_y&&_y>_w[1]&&_y<_w[3])_brk[_ai].add(_p.j);
+  });
+  /* tops overlap tops too (a taller riding's top reaches over a lower neighbour's), so cut both at every band they share on screen */
+  const _up=_R.map((_a,_i)=>_i).filter(_i=>_R[_i].on&&_R[_i].h>=.5);
+  for(const _i of _up)for(const _j of _up){
+    if(_j<=_i)continue;const _A=_R[_i],_B=_R[_j],_a=_A.g.bb,_b=_B.g.bb;if(_a[0]>_b[2]||_b[0]>_a[2])continue;
+    const _sh=(_A.h-_B.h)/_ks,_y0=Math.max(_a[1],_b[1]+_sh),_y1=Math.min(_a[3],_b[3]+_sh);if(_y0>=_y1)continue;/* overlap in A's ground y */
+    for(let _q=Math.ceil(Math.max(_y0,_w[1])/_D);_q*_D<Math.min(_y1,_w[3]);_q++){_brk[_i].add(_q);const _qb=Math.round((_q*_D-_sh)/_D);if(_qb*_D>_b[1]&&_qb*_D<_b[3])_brk[_j].add(_qb)}
+  }
+  _R.forEach((_a,_ai)=>{
+    if(!_a.on)return;const _b=_a.g.bb,_e=1e-6;
+    const _ys=[_b[1]-_e,...[..._brk[_ai]].sort((a,b)=>a-b).map(_j=>_j*_D),_b[3]+_e];
+    for(let _k=0;_k<_ys.length-1;_k++)_it.push({k:_ys[_k+1],t:1,r:_ai,y0:_ys[_k],y1:_ys[_k+1],all:_ys.length===2});
+  });
+  _it.sort((a,b)=>a.k-b.k||a.t-b.t||(a.t?_R[a.r].h-_R[b.r].h:0));/* same band: walls, then lower tops before taller ones */
+  /* emit in order; a top piece re-joins its riding's previous piece when nothing drawn since then overlaps it on screen (fewer clips) */
+  const _g=q0PrismBuild._g=(q0PrismBuild._g||0)+1,_ov=1/_ks,_out=[],_last=_R.map(()=>null);
+  const _add=(_r,_t,_x0,_y0,_x1,_y1)=>{/* _t: a top piece (its own riding is skipped; own walls still count) */for(let _i=0;_i<_R.length;_i++){const _L=_last[_i];if(!_L||_i===_r&&_t)continue;const _b=_R[_i].g.bb;if(_b[0]<=_x1&&_b[2]>=_x0&&_y1>=_L.y0-_R[_i].h/_ks)_L.hit.push([_x0,_y0,_x1,_y1])}};
+  for(const _p of _it){
+    if(!_p.t){const _o=_out[_out.length-1];
+      if(_o&&!_o.t&&_o.r===_p.r&&_o.l===_p.l){_o.d+=_p.d}else _out.push({t:0,r:_p.r,l:_p.l,d:_p.d});
+      _add(_p.r,0,_p.xa,_p.k-_D-_R[_p.r].h/_ks,_p.xb,_p.k);continue}
+    const _a=_R[_p.r],_b=_a.g.bb,_hy=_a.h/_ks,_y0=_p.y0-_hy,_y1=_p.y1-_hy+_ov,_L=_last[_p.r];
+    if(_L&&!_L.hit.some(_q=>_q[0]<=_b[2]&&_q[2]>=_b[0]&&_q[1]<=_y1&&_q[3]>=_y0))_L.y1=_p.y1;
+    else _out.push(_last[_p.r]={t:1,r:_p.r,y0:_p.y0,y1:_p.y1,all:_p.all,hit:[]});
+    _add(_p.r,1,_b[0],_y0,_b[2],_y1);
+  }
+  let _clips='',_body='',_nc=0;
+  for(const _o of _out){const _a=_R[_o.r];
+    if(!_o.t){const _c=q0PzShade(_a.col,.46+.1*_o.l);_body+=`<path class="q0-pzw" fill="${_c}" stroke="${_c}" d="${_o.d}"/>`;continue}
+    const _b=_a.g.bb;let _cp='';
+    if(!_o.all&&(_o.y0>_b[1]||_o.y1<_b[3])){_cp=`q0pz${_g}c${_nc++}`;_clips+=`<clipPath id="${_cp}"><rect x="${_f(_b[0]-1e-6)}" y="${_f(_o.y0)}" width="${_f(_b[2]-_b[0]+2e-6)}" height="${_f(_o.y1-_o.y0+_ov)}"/></clipPath>`}
+    /* <use> of the original in defs (no copied path data); each piece runs 1px into the next band, which is drawn later anyway, to hide Chrome's AA seam between abutting clips */
+    _body+=`<use href="#${_a.p.id}" data-ed="${_a.id}" data-tip="${q0Esc(_a.p.getAttribute('data-tip'))}" transform="translate(0 ${_f(-_a.h/_ks)})"${_cp?` clip-path="url(#${_cp})"`:''}/>`;
+  }
+  _seq.innerHTML=`<defs>${_clips}</defs>`+_body;
+}
+function q0PrismSchedule(){if(q0PrismSchedule._p)return;q0PrismSchedule._p=requestAnimationFrame(()=>{q0PrismSchedule._p=0;if(Q0.zone==='prism')q0PrismBuild()})}
 function q0PrismDy(id){const _p=id&&q0RidingPath(id);return _p?(+_p.dataset.h||0)/(Q0.scale*Q0_PZ_K):0}
 function q0PrismOverlays(){
   const _on=Q0.zone==='prism',_hv=$('q0rdhov'),_lift=$('q0rdlift');
@@ -3853,26 +3932,24 @@ function q0PrismOverlays(){
   [[_hv,q0RidingActive],[_lift,_lift&&_lift.dataset.ed]].forEach(([_e,_id])=>{if(!_e)return;const _x=_t(_id);if(_x)_e.setAttribute('transform',_x);else _e.removeAttribute('transform')});
 }
 function q0PrismPlace(scaleChanged){
-  const _zr=$('q0zone-ridings'),_tl=$('q0tiles'),_root=$('q0ridings');if(!_zr)return;
-  const _pv=(Q0.h/2-Q0.ty)/Q0.scale,_tf='translate(0 '+_pv+') scale(1 '+Q0_PZ_K+') translate(0 '+(-_pv)+')';
+  const _zr=$('q0zone-ridings'),_tl=$('q0tiles');if(!_zr)return;
+  const _s=Q0.scale,_ks=_s*Q0_PZ_K,_pv=(Q0.h/2-Q0.ty)/_s,_tf='translate(0 '+_pv+') scale(1 '+Q0_PZ_K+') translate(0 '+(-_pv)+')';
   _zr.setAttribute('transform',_tf);if(_tl)_tl.setAttribute('transform',_tf);
-  if(scaleChanged!==false&&_root){
-    const _wk=1/(Q0.scale*Q0_PZ_K);
-    _root.querySelectorAll('path[data-ed]').forEach(_p=>{const _h=+_p.dataset.h||0;if(_h>0)_p.setAttribute('transform','translate(0 '+(-_h*_wk)+')');else _p.removeAttribute('transform')});
-    _root.querySelectorAll('.q0-pzw').forEach(_g=>{const _h=+_g.dataset.h,_n=+_g.dataset.n;_g.querySelectorAll('use').forEach(_u=>_u.setAttribute('transform','translate(0 '+(-_h*(+_u.dataset.k)/_n*_wk)+')'))});
-  }
+  const _w=q0PrismBuild._win;
+  if(scaleChanged!==false||!_w||_w[4]!==_s||-Q0.tx/_s<_w[0]||(Q0.w-Q0.tx)/_s>_w[2]||_pv-Q0.h/2/_ks<_w[1]||_pv+Q0.h/2/_ks+50/_ks>_w[3])q0PrismSchedule();
   q0PrismOverlays();
 }
 function q0PrismClear(){
   const _root=$('q0ridings');
-  if(_root){_root.querySelectorAll('.q0-pzw').forEach(_g=>_g.remove());_root.querySelectorAll('path[data-ed]').forEach(_p=>{_p.removeAttribute('transform');delete _p.dataset.h})}
+  if(_root){q0PrismRestore(_root);_root.querySelectorAll('path[data-ed]').forEach(_p=>delete _p.dataset.h)}
+  q0PrismPaint._R=null;
   const _zr=$('q0zone-ridings'),_tl=$('q0tiles');
   if(_zr)_zr.removeAttribute('transform');if(_tl)_tl.removeAttribute('transform');
   q0PrismOverlays();
 }
 function q0PrismSync(){
   const _on=Q0.zone==='prism',_was=!!q0PrismSync._on;
-  if(_on){q0PrismPaint();q0PrismPlace(true)}else if(_was)q0PrismClear();
+  if(_on){q0PrismPaint();q0PrismPlace(true);q0PrismBuild()}else if(_was)q0PrismClear();
   if(_on!==_was){q0PrismSync._on=_on;q0UpdateTiles()}
 }
 function q0PrismPanelHtml(id,cid){

@@ -136,7 +136,8 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-stage.prism-on .q0-rd.q0-bv{fill:var(--bv);fill-opacity:1}
 .q0-stage.prism-on .q0-rd.q0-bv-na{fill:none;stroke:#777;stroke-opacity:.9;stroke-width:1.15;stroke-dasharray:4 3}
 .q0-stage.prism-on #q0rdhl{stroke:#fff}
-.q0-pzw{pointer-events:none;stroke-width:.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.q0-pzw{pointer-events:none;stroke-linejoin:round}
+.q0-stage.prism-on #q0rdlg{filter:none;will-change:auto}
 .q0-pzkey{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin:0 0 5px}
 .q0-pzkey svg{display:block;width:100%;height:92px}
 .q0-pzramp{height:7px;border-radius:3px;background:linear-gradient(90deg,#c0587e,#daa3b2 25%,#ececea 50%,#a2c1a8 75%,#59966a)}
@@ -3789,7 +3790,7 @@ function q0Imbal2PanelHtml(id,cid){
 
 /* Shortage 3D (prism): fake extrusion in SVG. Tilt = y squeezed by Q0_PZ_K about the view centre (tiles + ridings),
    height = screen px (log2(median ÷ ratio) × Q0_PZ_U, capped), walls = per-edge quads, depth-sorted with split raised tops (see q0PrismBuild). */
-const Q0_PZ_K=0.7,Q0_PZ_U=22,Q0_PZ_CAP=2,Q0_PZ_STEP=2.5,Q0_PZ_BAND=4,Q0_PZ_USE='fill-opacity:1;stroke:#26323a;stroke-opacity:.55;stroke-width:.6;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:all;';/* inline on raised originals: <use> clones don't see .q0-stage.prism-on rules */
+const Q0_PZ_K=0.7,Q0_PZ_U=22,Q0_PZ_CAP=2,Q0_PZ_STEP=2.5,Q0_PZ_BAND=4;
 const Q0_PZ_RAMP=['#59966a','#7eab89','#a2c1a8','#c7d6c9','#ececea','#e4c7ce','#daa3b2','#ce7e98','#c0587e'];/* t = -1 (surplus) … +1 (shortage), Lab-interpolated */
 function q0PzRamp(_t){
   const _x=(Math.max(-1,Math.min(1,_t))+1)*4,_i=Math.min(7,Math.floor(_x)),_f=_x-_i,_a=Q0_PZ_RAMP[_i],_b=Q0_PZ_RAMP[_i+1];
@@ -3811,39 +3812,68 @@ function q0PzInfo(id){
   return Object.assign({},_i,{m:_m,score:_s,h:Math.min(Math.max(_s,0),Q0_PZ_CAP)*Q0_PZ_U,capped:_s>Q0_PZ_CAP,below:_s>0?_m/_i.ratio:null,col:q0PzRamp(_s/1.5)});
 }
 function q0PzLabel(_i){return _i.below?_i.below.toFixed(1)+'× below typical'+(_i.capped?' (height capped)':''):'at/above typical'}
-/* Per-riding world geometry for the walls: front-facing edges only (outward normal points south, i.e. toward the viewer),
-   shade level by how squarely the edge faces the viewer. Holes flip the outward side. */
-function q0PzGeom(){
-  if(q0PzGeom._v)return q0PzGeom._v;
+/* Per-riding world rings (cached once) and, per zoom bucket, a simplified copy: Douglas–Peucker at ~0.5 screen px (tiny rings dropped),
+   then the front-facing edges (outward normal toward the viewer; shade level by how squarely it faces) and a top path string. Holes flip the outward side. */
+function q0PzRaw(){
+  if(q0PzRaw._v)return q0PzRaw._v;
   const _o={},_X=Q0_WORLD.X,_Y=Q0_WORLD.Y;
   ((window.GEO_RIDINGS&&GEO_RIDINGS.features)||[]).forEach(_f=>{
     const _g=_f.geometry;if(!_g)return;
-    const _polys=_g.type==='Polygon'?[_g.coordinates]:_g.type==='MultiPolygon'?_g.coordinates:[];
-    const _bb=[Infinity,Infinity,-Infinity,-Infinity],_e=[];
+    const _polys=_g.type==='Polygon'?[_g.coordinates]:_g.type==='MultiPolygon'?_g.coordinates:[],_bb=[Infinity,Infinity,-Infinity,-Infinity],_r=[];
     _polys.forEach(_pl=>_pl.forEach((_ring,_ri)=>{
-      const _pt=_ring.map(_c=>[_X(_c[0]),_Y(_c[1])]);let _a=0;
-      for(let _k=0;_k<_pt.length-1;_k++)_a+=_pt[_k][0]*_pt[_k+1][1]-_pt[_k+1][0]*_pt[_k][1];
-      const _sg=(_ri?-1:1)*(_a>0?1:-1);
-      for(let _k=0;_k<_pt.length-1;_k++){
-        const [_x0,_y0]=_pt[_k],[_x1,_y1]=_pt[_k+1],_dx=_x1-_x0,_dy=_y1-_y0,_ln=Math.hypot(_dx,_dy);
-        if(!_ri){_bb[0]=Math.min(_bb[0],_x0);_bb[1]=Math.min(_bb[1],_y0);_bb[2]=Math.max(_bb[2],_x0);_bb[3]=Math.max(_bb[3],_y0)}
-        if(!_ln)continue;const _ny=-_sg*_dx/_ln;
-        if(_ny>0.02)_e.push([_x0,_y0,_x1,_y1,Math.min(3,Math.floor(_ny*4))]);
-      }
+      const _p=_ring.map(_c=>[_X(_c[0]),_Y(_c[1])]);
+      if(!_ri)for(const _q of _p){_bb[0]=Math.min(_bb[0],_q[0]);_bb[1]=Math.min(_bb[1],_q[1]);_bb[2]=Math.max(_bb[2],_q[0]);_bb[3]=Math.max(_bb[3],_q[1])}
+      _r.push({h:_ri>0,p:_p});
     }));
-    _o[String(_f.properties.ED_ID)]={bb:_bb,e:_e};
+    _o[String(_f.properties.ED_ID)]={bb:_bb,r:_r};
   });
-  return q0PzGeom._v=_o;
+  return q0PzRaw._v=_o;
+}
+function q0PzSimp(_p,_t){/* closed ring (first = last) -> kept points, no repeated end */
+  const _n=_p.length-1;if(_n<=3)return _p.slice(0,Math.max(_n,0));
+  const _t2=_t*_t,_k=new Uint8Array(_n);let _m=0,_dm=-1;_k[0]=1;
+  for(let _i=1;_i<_n;_i++){const _d=(_p[_i][0]-_p[0][0])**2+(_p[_i][1]-_p[0][1])**2;if(_d>_dm){_dm=_d;_m=_i}}
+  _k[_m]=1;const _st=[[0,_m],[_m,_n]];
+  while(_st.length){
+    const [_a,_b]=_st.pop();if(_b-_a<2)continue;
+    const _ax=_p[_a][0],_ay=_p[_a][1],_e=_p[_b%_n],_dx=_e[0]-_ax,_dy=_e[1]-_ay,_l=_dx*_dx+_dy*_dy;let _mi=-1,_md=_t2;
+    for(let _i=_a+1;_i<_b;_i++){
+      const _px=_p[_i][0]-_ax,_py=_p[_i][1]-_ay,_u=_l?Math.max(0,Math.min(1,(_px*_dx+_py*_dy)/_l)):0,_d=(_px-_u*_dx)**2+(_py-_u*_dy)**2;
+      if(_d>_md){_md=_d;_mi=_i}
+    }
+    if(_mi>0){_k[_mi]=1;_st.push([_a,_mi],[_mi,_b])}
+  }
+  const _o=[];for(let _i=0;_i<_n;_i++)if(_k[_i])_o.push(_p[_i]);return _o;
+}
+function q0PzGeom(_id,_s){
+  const _bk=Math.round(Math.log2(_s)*3),_C=q0PzGeom._c||(q0PzGeom._c={});
+  let _B=_C[_bk];if(!_B){const _ks=Object.keys(_C);if(_ks.length>=4)delete _C[_ks[0]];_B=_C[_bk]={}}
+  if(_B[_id])return _B[_id];
+  const _raw=q0PzRaw()[_id];if(!_raw)return null;
+  const _sb=Math.pow(2,_bk/3),_t=.5/_sb,_dc=Math.min(9,Math.max(3,Math.ceil(Math.log10(_sb)+1.3))),_e=[],_f=_v=>_v.toFixed(_dc);let _d='';
+  for(const _r of _raw.r){
+    const _q=q0PzSimp(_r.p,_t),_n=_q.length;if(_n<3)continue;
+    let _a=0,_x0=Infinity,_x1=-Infinity,_y0=Infinity,_y1=-Infinity;
+    for(let _k=0;_k<_n;_k++){const _u=_q[_k],_v=_q[(_k+1)%_n];_a+=_u[0]*_v[1]-_v[0]*_u[1];_x0=Math.min(_x0,_u[0]);_x1=Math.max(_x1,_u[0]);_y0=Math.min(_y0,_u[1]);_y1=Math.max(_y1,_u[1])}
+    if(_x1-_x0<2*_t&&_y1-_y0<2*_t)continue;/* sub-pixel ring */
+    const _sg=(_r.h?-1:1)*(_a>0?1:-1);
+    _d+='M'+_q.map(_u=>_f(_u[0])+' '+_f(_u[1])).join('L')+'Z';
+    for(let _k=0;_k<_n;_k++){
+      const _u=_q[_k],_v=_q[(_k+1)%_n],_dx=_v[0]-_u[0],_ln=Math.hypot(_dx,_v[1]-_u[1]);if(!_ln)continue;
+      const _ny=-_sg*_dx/_ln;if(_ny>0.02)_e.push([_u[0],_u[1],_v[0],_v[1],Math.min(3,Math.floor(_ny*4))]);
+    }
+  }
+  return _B[_id]={bb:_raw.bb,e:_e,d:_d};
 }
 function q0PrismRestore(_root){
   const _d=_root.querySelector('.q0-pzdefs'),_q=_root.querySelector('.q0-pzseq');
   if(_q)_q.remove();
-  if(_d){[..._d.children].forEach(_p=>{if(_p.id.startsWith('q0pzo')){_p.removeAttribute('id');['fill','fill-opacity','stroke','stroke-opacity','stroke-width','stroke-linejoin','vector-effect','pointer-events'].forEach(_k=>_p.style.removeProperty(_k))}});(_root._pzOrd||[..._d.children]).forEach(_p=>_root.appendChild(_p));_d.remove()}
+  if(_d){(_root._pzOrd||[..._d.children]).forEach(_p=>_root.appendChild(_p));_d.remove()}
 }
 function q0PrismPaint(){
   if(Q0.zone!=='prism')return;
   const _root=$('q0ridings');if(!_root)return;
-  const _NS='http://www.w3.org/2000/svg',_G=q0PzGeom();
+  const _NS='http://www.w3.org/2000/svg';
   q0PrismRestore(_root);
   const _ps=[..._root.querySelectorAll('path[data-ed]')];_root._pzOrd=_ps;
   const _defs=document.createElementNS(_NS,'defs'),_seq=document.createElementNS(_NS,'g'),_R=[];
@@ -3854,7 +3884,7 @@ function q0PrismPaint(){
     if(_i.ok)_p.style.setProperty('--bv',_i.col);else _p.style.removeProperty('--bv');
     _p.dataset.h=_i.h.toFixed(2);
     _p.setAttribute('data-tip',(_i.name?_i.name+' · ':'')+(_i.ok?q0PzLabel(_i)+' · supply '+_i.sup+', need '+_i.need+' per 1,000, ratio '+_i.ratio.toFixed(2)+'× (typical '+_i.m.toFixed(2)+'×)':'no data'));
-    if(_i.ok&&_i.h>=0.5&&_G[_id]){_p.id='q0pzo'+_id;_p.style.cssText+=Q0_PZ_USE+'fill:'+_i.col;_defs.appendChild(_p);_R.push({id:_id,p:_p,h:_i.h,col:_i.col,g:_G[_id]})}/* raised: drawn as depth-sorted pieces; the original stays as the lookup/overlay source */
+    if(_i.ok&&_i.h>=0.5&&q0PzRaw()[_id]){_defs.appendChild(_p);_R.push({id:_id,p:_p,h:_i.h,col:_i.col})}/* raised: drawn as depth-sorted pieces; the original stays in defs as the lookup/overlay source */
   });
   _root.appendChild(_defs);_root.appendChild(_seq);
   q0PrismPaint._R=_R;q0PrismBuild._win=null;
@@ -3862,70 +3892,106 @@ function q0PrismPaint(){
   if(_lift&&_hl&&_lift.dataset.ed){const _p=q0RidingPath(_lift.dataset.ed);if(_p)_hl.style.setProperty('--lc',q0RidingFill(_p))}
 }
 /* Depth sort at primitive level. Nearer = further south (larger ground y). Flat tops are plain ground (drawn first, never occlude).
-   Walls: one quad per front-facing edge, split at Q0_PZ_BAND-px ground-y bands, keyed by the piece's front y.
-   Raised tops: cut (clip-path) at every band where another riding's wall overlaps its x-range, each piece keyed by its south edge,
-   so a concave riding can sit both behind and in front of its neighbours. Only the visible window (+margin) is built. */
+   Only raised ridings whose screen footprints overlap ("zones") need ordering: walls inside a zone are split into Q0_PZ_BAND-px ground-y bands
+   keyed by their front y, tops are cut (clip-path) only at bands where a neighbour's wall really crosses them, or at the rows two tops share
+   (the taller one is nearer there). Everything outside a zone is drawn first, one path per riding and shade. Pieces of one riding are merged
+   back into one element whenever nothing drawn between them overlaps. Geometry is simplified per zoom bucket; only the visible window is built. */
 function q0PrismBuild(){
   const _root=$('q0ridings'),_seq=_root&&_root.querySelector('.q0-pzseq'),_R=q0PrismPaint._R;if(!_seq||!_R)return;
-  const _s=Q0.scale,_ks=_s*Q0_PZ_K,_D=Q0_PZ_BAND/_ks,_pv=(Q0.h/2-Q0.ty)/_s,_f=_v=>_v.toFixed(6);
-  const _w=[-Q0.tx/_s-Q0.w/_s,_pv-1.5*Q0.h/_ks,(2*Q0.w-Q0.tx)/_s,_pv+1.5*Q0.h/_ks+60/_ks,_s];
+  clearTimeout(q0PrismSchedule._t);
+  const _s=Q0.scale,_ks=_s*Q0_PZ_K,_D=Q0_PZ_BAND/_ks,_pv=(Q0.h/2-Q0.ty)/_s,_mg=.6;
+  const _w=[-Q0.tx/_s-_mg*Q0.w/_s,_pv-(.5+_mg)*Q0.h/_ks,(Q0.w*(1+_mg)-Q0.tx)/_s,_pv+(.5+_mg)*Q0.h/_ks+60/_ks,_s],_sig=_w.join();
   q0PrismBuild._win=_w;
-  const _it=[],_brk=_R.map(()=>new Set());
-  _R.forEach((_r,_ri)=>{
-    const _b=_r.g.bb;_r.on=!(_b[2]<_w[0]||_b[0]>_w[2]||_b[3]<_w[1]||_b[1]>_w[3]);if(!_r.on)return;
-    const _hw=_r.h/_ks;
-    for(const [_x0,_y0,_x1,_y1,_l] of _r.g.e){
-      if(Math.max(_x0,_x1)<_w[0]||Math.min(_x0,_x1)>_w[2]||Math.max(_y0,_y1)<_w[1]||Math.min(_y0,_y1)>_w[3])continue;
+  const _c=q0PrismBuild._c;if(_c&&_c.sig===_sig){if(_seq!==_c.el)_seq.replaceWith(_c.el);return}/* same view as the last build: reuse its nodes */
+  const _dc=Math.min(9,Math.max(3,Math.ceil(Math.log10(_s)+1.3))),_f=_v=>_v.toFixed(_dc),_raw=q0PzRaw(),_A=[];
+  _R.forEach((_r,_i)=>{
+    const _b=(_raw[_r.id]||{}).bb;if(!_b||_b[2]<_w[0]||_b[0]>_w[2]||_b[3]<_w[1]||_b[1]>_w[3])return;
+    const _g=q0PzGeom(_r.id,_s);if(!_g||!_g.d)return;
+    _A.push({i:_A.length,r:_r,g:_g,b:_g.bb,hw:_r.h/_ks,sb:[_g.bb[0],_g.bb[1]-_r.h/_ks,_g.bb[2],_g.bb[3]],z:[],brk:new Set()});
+  });
+  const _ov=(_p,_q)=>_p[0]<_q[2]&&_p[2]>_q[0]&&_p[1]<_q[3]&&_p[3]>_q[1];
+  for(let _i=0;_i<_A.length;_i++)for(let _j=_i+1;_j<_A.length;_j++){
+    const _a=_A[_i],_b=_A[_j],_z=[Math.max(_a.sb[0],_b.sb[0]),Math.max(_a.sb[1],_b.sb[1]),Math.min(_a.sb[2],_b.sb[2]),Math.min(_a.sb[3],_b.sb[3])];
+    if(_z[0]<_z[2]&&_z[1]<_z[3]){_a.z.push(_z);_b.z.push(_z)}
+  }
+  const _it=[],_free=[];
+  for(const _a of _A){
+    const _hw=_a.hw,_q=(_xa,_ya,_xb,_yb)=>`M${_f(_xa)} ${_f(_ya)}L${_f(_xb)} ${_f(_yb)}L${_f(_xb)} ${_f(_yb-_hw)}L${_f(_xa)} ${_f(_ya-_hw)}Z`;
+    for(const [_x0,_y0,_x1,_y1,_l] of _a.g.e){
+      const _bx=[Math.min(_x0,_x1),Math.min(_y0,_y1)-_hw,Math.max(_x0,_x1),Math.max(_y0,_y1)];
+      if(_bx[2]<_w[0]||_bx[0]>_w[2]||_bx[3]<_w[1]||_bx[1]>_w[3])continue;
+      if(!_a.z.some(_z=>_ov(_z,_bx))){_free.push({a:_a,l:_l,d:_q(_x0,_y0,_x1,_y1)});continue}
       const _ja=Math.floor(Math.min(_y0,_y1)/_D),_jb=Math.floor(Math.max(_y0,_y1)/_D),_ts=[0,1];
       for(let _j=_ja+1;_j<=_jb;_j++)_ts.push((_j*_D-_y0)/(_y1-_y0));
       _ts.sort((a,b)=>a-b);
       for(let _k=0;_k<_ts.length-1;_k++){
         const _xa=_x0+(_x1-_x0)*_ts[_k],_ya=_y0+(_y1-_y0)*_ts[_k],_xb=_x0+(_x1-_x0)*_ts[_k+1],_yb=_y0+(_y1-_y0)*_ts[_k+1],_key=Math.max(_ya,_yb);
-        _it.push({k:_key,t:0,r:_ri,l:_l,j:Math.floor(_key/_D-1e-9),xa:Math.min(_xa,_xb),xb:Math.max(_xa,_xb),d:`M${_f(_xa)} ${_f(_ya)}L${_f(_xb)} ${_f(_yb)}L${_f(_xb)} ${_f(_yb-_hw)}L${_f(_xa)} ${_f(_ya-_hw)}Z`});
+        _it.push({k:_key,t:0,a:_a,l:_l,j:Math.floor(_key/_D-1e-9),box:[Math.min(_xa,_xb),Math.min(_ya,_yb)-_hw,Math.max(_xa,_xb),_key],d:_q(_xa,_ya,_xb,_yb)});
       }
     }
-  });
-  for(const _p of _it)_R.forEach((_a,_ai)=>{
-    if(!_a.on||_ai===_p.r)return;const _b=_a.g.bb,_y=_p.j*_D;
-    if(_b[0]<=_p.xb&&_b[2]>=_p.xa&&_b[1]<_y&&_b[3]>_y&&_y>_w[1]&&_y<_w[3])_brk[_ai].add(_p.j);
-  });
-  /* tops overlap tops too (a taller riding's top reaches over a lower neighbour's), so cut both at every band they share on screen */
-  const _up=_R.map((_a,_i)=>_i).filter(_i=>_R[_i].on&&_R[_i].h>=.5);
-  for(const _i of _up)for(const _j of _up){
-    if(_j<=_i)continue;const _A=_R[_i],_B=_R[_j],_a=_A.g.bb,_b=_B.g.bb;if(_a[0]>_b[2]||_b[0]>_a[2])continue;
-    const _sh=(_A.h-_B.h)/_ks,_y0=Math.max(_a[1],_b[1]+_sh),_y1=Math.min(_a[3],_b[3]+_sh);if(_y0>=_y1)continue;/* overlap in A's ground y */
-    for(let _q=Math.ceil(Math.max(_y0,_w[1])/_D);_q*_D<Math.min(_y1,_w[3]);_q++){_brk[_i].add(_q);const _qb=Math.round((_q*_D-_sh)/_D);if(_qb*_D>_b[1]&&_qb*_D<_b[3])_brk[_j].add(_qb)}
   }
-  _R.forEach((_a,_ai)=>{
-    if(!_a.on)return;const _b=_a.g.bb,_e=1e-6;
-    const _ys=[_b[1]-_e,...[..._brk[_ai]].sort((a,b)=>a-b).map(_j=>_j*_D),_b[3]+_e];
-    for(let _k=0;_k<_ys.length-1;_k++)_it.push({k:_ys[_k+1],t:1,r:_ai,y0:_ys[_k],y1:_ys[_k+1],all:_ys.length===2});
-  });
-  _it.sort((a,b)=>a.k-b.k||a.t-b.t||(a.t?_R[a.r].h-_R[b.r].h:0));/* same band: walls, then lower tops before taller ones */
-  /* emit in order; a top piece re-joins its riding's previous piece when nothing drawn since then overlaps it on screen (fewer clips) */
-  const _g=q0PrismBuild._g=(q0PrismBuild._g||0)+1,_ov=1/_ks,_out=[],_last=_R.map(()=>null);
-  const _add=(_r,_t,_x0,_y0,_x1,_y1)=>{/* _t: a top piece (its own riding is skipped; own walls still count) */for(let _i=0;_i<_R.length;_i++){const _L=_last[_i];if(!_L||_i===_r&&_t)continue;const _b=_R[_i].g.bb;if(_b[0]<=_x1&&_b[2]>=_x0&&_y1>=_L.y0-_R[_i].h/_ks)_L.hit.push([_x0,_y0,_x1,_y1])}};
+  /* cut a top where a neighbour's wall piece crosses it (only when that neighbour is not much shorter than the top) */
+  for(const _p of _it)for(const _a of _A){
+    if(_a===_p.a||!_a.z.length||_a.hw-_p.a.hw>_D||_a.r.h<1.5)continue;/* a top under 1.5 px is left whole: the error is smaller than the outline */
+    const _y=_p.j*_D;
+    if(_p.box[2]>=_a.b[0]&&_p.box[0]<=_a.b[2]&&_p.k>=_a.b[1]-_a.hw&&_p.box[1]<=_a.b[3]-_a.hw&&_y>_a.b[1]&&_y<_a.b[3])_a.brk.add(_p.j);
+  }
+  /* two tops overlap on the rows they share; there the taller is nearer, so both need pieces on the same screen rows:
+     cut each at the rows its partner is cut at (inside the shared rows only), and at the shared rows' ends */
+  const _tp=[];
+  for(let _i=0;_i<_A.length;_i++)for(let _j=_i+1;_j<_A.length;_j++){
+    const _a=_A[_i],_b=_A[_j];if(_a.b[0]>_b.b[2]||_b.b[0]>_a.b[2])continue;
+    const _r0=Math.max(_a.b[1]-_a.hw,_b.b[1]-_b.hw),_r1=Math.min(_a.b[3]-_a.hw,_b.b[3]-_b.hw);if(_r0>=_r1)continue;
+    _tp.push([_a,_b,_r0,_r1]);
+  }
+  const _ad=(_c,_row)=>{const _q=Math.round((_row+_c.hw)/_D);if(_q*_D>_c.b[1]&&_q*_D<_c.b[3]&&!_c.brk.has(_q)){_c.brk.add(_q);return 1}return 0};
+  for(const [_a,_b,_r0,_r1] of _tp){_ad(_a,_r0);_ad(_a,_r1);_ad(_b,_r0);_ad(_b,_r1)}
+  for(let _n=0,_ch=1;_ch&&_n<4;_n++){
+    _ch=0;
+    for(const [_a,_b,_r0,_r1] of _tp){
+      for(const [_x,_y] of [[_a,_b],[_b,_a]])for(const _q of [..._x.brk]){const _row=_q*_D-_x.hw;if(_row>_r0&&_row<_r1)_ch+=_ad(_y,_row)}
+    }
+  }
+  const _e=1e-6;
+  for(const _a of _A){
+    if(!_a.z.length){_free.push({a:_a,t:1});continue}
+    const _cut=[..._a.brk].sort((a,b)=>a-b).map(_j=>_j*_D),_yy=[_a.b[1]-_e,..._cut,_a.b[3]+_e];
+    for(let _k=0;_k<_yy.length-1;_k++)_it.push({k:_yy[_k+1],t:1,a:_a,y0:_yy[_k],y1:_yy[_k+1]});
+  }
+  _it.sort((a,b)=>a.k-b.k||a.t-b.t||(a.t?a.a.r.h-b.a.r.h:0));/* same band: walls, then lower tops before taller ones */
+  /* merge pieces of one riding (per shade / top) into one element when nothing drawn in between overlaps them */
+  const _out=[],_op=new Map(),_vo=1/_ks;
   for(const _p of _it){
-    if(!_p.t){const _o=_out[_out.length-1];
-      if(_o&&!_o.t&&_o.r===_p.r&&_o.l===_p.l){_o.d+=_p.d}else _out.push({t:0,r:_p.r,l:_p.l,d:_p.d});
-      _add(_p.r,0,_p.xa,_p.k-_D-_R[_p.r].h/_ks,_p.xb,_p.k);continue}
-    const _a=_R[_p.r],_b=_a.g.bb,_hy=_a.h/_ks,_y0=_p.y0-_hy,_y1=_p.y1-_hy+_ov,_L=_last[_p.r];
-    if(_L&&!_L.hit.some(_q=>_q[0]<=_b[2]&&_q[2]>=_b[0]&&_q[1]<=_y1&&_q[3]>=_y0))_L.y1=_p.y1;
-    else _out.push(_last[_p.r]={t:1,r:_p.r,y0:_p.y0,y1:_p.y1,all:_p.all,hit:[]});
-    _add(_p.r,1,_b[0],_y0,_b[2],_y1);
+    const _a=_p.a,_key=_a.i*8+(_p.t?4:_p.l),_bx=_p.t?[_a.b[0],_p.y0-_a.hw,_a.b[2],_p.y1-_a.hw+_vo]:_p.box;
+    let _r=_op.get(_key);
+    if(_r){const _u=[Math.min(_r.box[0],_bx[0]),Math.min(_r.box[1],_bx[1]),Math.max(_r.box[2],_bx[2]),Math.max(_r.box[3],_bx[3])];if(_r.hit.some(_h=>_ov(_h,_u)))_r=null;else _r.box=_u}
+    if(_r){if(_p.t)_r.y1=_p.y1;else _r.d+=_p.d}
+    else{_r={t:_p.t,a:_a,l:_p.l,box:_bx.slice(),d:_p.d,y0:_p.y0,y1:_p.y1,hit:[]};_op.set(_key,_r);_out.push(_r)}
+    for(const _q of _op.values())if(_q.a!==_a&&_ov(_q.a.sb,_bx))_q.hit.push(_bx);
   }
-  let _clips='',_body='',_nc=0;
-  for(const _o of _out){const _a=_R[_o.r];
-    if(!_o.t){const _c=q0PzShade(_a.col,.46+.1*_o.l);_body+=`<path class="q0-pzw" fill="${_c}" stroke="${_c}" d="${_o.d}"/>`;continue}
-    const _b=_a.g.bb;let _cp='';
-    if(!_o.all&&(_o.y0>_b[1]||_o.y1<_b[3])){_cp=`q0pz${_g}c${_nc++}`;_clips+=`<clipPath id="${_cp}"><rect x="${_f(_b[0]-1e-6)}" y="${_f(_o.y0)}" width="${_f(_b[2]-_b[0]+2e-6)}" height="${_f(_o.y1-_o.y0+_ov)}"/></clipPath>`}
-    /* <use> of the original in defs (no copied path data); each piece runs 1px into the next band, which is drawn later anyway, to hide Chrome's AA seam between abutting clips */
-    _body+=`<use href="#${_a.p.id}" data-ed="${_a.id}" data-tip="${q0Esc(_a.p.getAttribute('data-tip'))}" transform="translate(0 ${_f(-_a.h/_ks)})"${_cp?` clip-path="url(#${_cp})"`:''}/>`;
-  }
-  _seq.innerHTML=`<defs>${_clips}</defs>`+_body;
+  /* emit: free walls (one path per riding+shade), free tops, then the sorted pieces */
+  let _body='',_clips='',_nc=0;const _cm=new Map(),_g=q0PrismBuild._g=(q0PrismBuild._g||0)+1,_sw=(.5/_s).toFixed(_dc+1);
+  const _wall=(_a,_l,_d)=>{const _c=q0PzShade(_a.r.col,.46+.1*_l);return `<path class="q0-pzw" fill="${_c}" stroke="${_c}" stroke-width="${_sw}" d="${_d}"/>`};
+  const _top=(_a,_y0,_y1)=>{
+    let _cp='';const _b=_a.b;
+    if(_y0!=null&&(_y0>_b[1]||_y1<_b[3])){
+      const _k=_f(_y0)+'|'+_f(_y1+_vo)+'|'+_a.i;_cp=_cm.get(_k);
+      if(!_cp){_cp=`q0pz${_g}c${_nc++}`;_cm.set(_k,_cp);_clips+=`<clipPath id="${_cp}"><rect x="${_f(_b[0]-_e)}" y="${_f(_y0)}" width="${_f(_b[2]-_b[0]+2*_e)}" height="${_f(_y1-_y0+_vo)}"/></clipPath>`}
+    }
+    const _o=_a.r.p;
+    return `<path class="${_o.getAttribute('class')}" style="--bv:${_a.r.col}" data-ed="${_a.r.id}" data-tip="${q0Esc(_o.getAttribute('data-tip'))}" transform="translate(0 ${_f(-_a.hw)})"${_cp?` clip-path="url(#${_cp})"`:''} d="${_a.g.d}"/>`;
+  };
+  const _fw=new Map();
+  for(const _p of _free)if(!_p.t){const _k=_p.a.i*4+_p.l;_fw.set(_k,(_fw.get(_k)||'')+_p.d)}
+  for(const [_k,_d] of _fw)_body+=_wall(_A[_k>>2],_k&3,_d);
+  for(const _p of _free)if(_p.t)_body+=_top(_p.a);
+  for(const _r of _out)_body+=_r.t?_top(_r.a,_r.y0,_r.y1):_wall(_r.a,_r.l,_r.d);
+  const _h=`<defs>${_clips}</defs>`+_body;
+  const _n=_seq.cloneNode(false);_n.innerHTML=_h;_seq.replaceWith(_n);q0PrismBuild._c={sig:_sig,el:_n};
 }
-function q0PrismSchedule(){if(q0PrismSchedule._p)return;q0PrismSchedule._p=requestAnimationFrame(()=>{q0PrismSchedule._p=0;if(Q0.zone==='prism')q0PrismBuild()})}
-function q0PrismDy(id){const _p=id&&q0RidingPath(id);return _p?(+_p.dataset.h||0)/(Q0.scale*Q0_PZ_K):0}
+/* rebuild only once the view has been still for 160 ms; until then the built prisms ride the camera transform */
+function q0PrismSchedule(){clearTimeout(q0PrismSchedule._t);q0PrismSchedule._t=setTimeout(()=>{if(Q0.zone==='prism')q0PrismBuild()},160)}
+function q0PrismDy(id){const _p=id&&q0RidingPath(id),_w=q0PrismBuild._win;return _p?(+_p.dataset.h||0)/((_w?_w[4]:Q0.scale)*Q0_PZ_K):0}/* built scale, so overlays match prisms that have not been rebuilt yet */
 function q0PrismOverlays(){
   const _on=Q0.zone==='prism',_hv=$('q0rdhov'),_lift=$('q0rdlift');
   const _t=id=>_on&&id?'translate(0 '+(-q0PrismDy(id))+')':null;
@@ -3936,13 +4002,13 @@ function q0PrismPlace(scaleChanged){
   const _s=Q0.scale,_ks=_s*Q0_PZ_K,_pv=(Q0.h/2-Q0.ty)/_s,_tf='translate(0 '+_pv+') scale(1 '+Q0_PZ_K+') translate(0 '+(-_pv)+')';
   _zr.setAttribute('transform',_tf);if(_tl)_tl.setAttribute('transform',_tf);
   const _w=q0PrismBuild._win;
-  if(scaleChanged!==false||!_w||_w[4]!==_s||-Q0.tx/_s<_w[0]||(Q0.w-Q0.tx)/_s>_w[2]||_pv-Q0.h/2/_ks<_w[1]||_pv+Q0.h/2/_ks+50/_ks>_w[3])q0PrismSchedule();
+  if(!_w||_w[4]!==_s||-Q0.tx/_s<_w[0]||(Q0.w-Q0.tx)/_s>_w[2]||_pv-Q0.h/2/_ks<_w[1]||_pv+Q0.h/2/_ks+50/_ks>_w[3])q0PrismSchedule();
   q0PrismOverlays();
 }
 function q0PrismClear(){
   const _root=$('q0ridings');
   if(_root){q0PrismRestore(_root);_root.querySelectorAll('path[data-ed]').forEach(_p=>delete _p.dataset.h)}
-  q0PrismPaint._R=null;
+  q0PrismPaint._R=null;clearTimeout(q0PrismSchedule._t);
   const _zr=$('q0zone-ridings'),_tl=$('q0tiles');
   if(_zr)_zr.removeAttribute('transform');if(_tl)_tl.removeAttribute('transform');
   q0PrismOverlays();

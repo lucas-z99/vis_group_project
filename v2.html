@@ -142,7 +142,7 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-pzkey svg{display:block;width:100%;height:92px}
 .q0-pzramp{height:7px;border-radius:3px;background:linear-gradient(90deg,#c0587e,#daa3b2 25%,#ececea 50%,#a2c1a8 75%,#59966a)}
 .q0-pzlab{display:flex;justify-content:space-between;font-size:9.5px;opacity:.85;margin-top:3px}
-.q0-pznote{font-size:9.5px;line-height:1.35;color:#ddd;margin-top:6px}
+.q0-pznote{font-size:9.5px;line-height:1.35;color:#ddd;margin-top:6px;min-height:2.7em}
 .q0-bvleg{display:flex;align-items:center;gap:6px}
 .q0-bvleg svg{flex:0 0 auto;width:138px!important;height:112px!important;overflow:visible}
 .q0-bvleg-txt{font-size:10px;line-height:1.4;color:#ddd;min-width:0}
@@ -3161,7 +3161,7 @@ function q4(t){let offers=t.o.filter(o=>o.left>0&&(!state.offerDonor||o.donor===
 const course=[['Exploration','Locate and recognize sites; compare selected site attributes.','Coordinate + Token (Area as reference context)','Position encodes historical coordinates; shape and hue distinguish entity type; opacity indicates filtered activity.','Filtering, selecting, drilling; click and zoom/pan.','Spatial overview with linked details.'],['Diagnosis','Detect and compare spatial concentrations of remaining supply and need.','Coordinate + Cell + Spectrum; linked bars','Cell position encodes location; split cells encode two quantities using a shared fixed intensity scale. Paired bars share a kg scale within the selected view.','Filtering, selecting, comparing; click a cell, change layer.','Suppression and zoom/pan; linked detail.'],['Exploration / reasoning','Trace relationships and compare transfer quantities with remaining gaps.','Coordinate + Token + Link; optional Cell + Spectrum','Position, shape, link direction and width; user-controlled overlay combines grid and network.','Filtering, selecting, drilling, comparing and user-controlled blending; toggle the gap grid and select links.','Suppression via link limit; zoom/pan and linked detail.'],['Decision-making','Evaluate a possible additional trip against multiple constraints.','List + Coordinate + Track','Rows encode alternative matches; horizontal position and length encode time windows and trip duration.','Filtering, selecting, comparing, what-if examination; select offer and candidate.','Scrolling and linked detail; candidate time-window context.']];
 
 const GEO=window.GEO_DATA;
-const Q0={focus:null,scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,zone:'poverty',deliv:'reach',needView:'n',im2pal:'rasp',layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true}};
+const Q0={focus:null,scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,zone:'poverty',deliv:'reach',needView:'n',im2pal:'rasp',pzflip:false,layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true}};
 function q0DonorsOn(){return Q0.zone==='demand'||Q0.zone==='tank'||Q0.zone==='bivar'||Q0.zone==='imbal'||Q0.zone==='imbal2'}
 const Q0_TILE_SIZE=256,Q0_TILE_MAXZ=16,Q0_TILE_MINZ=5;
 const Q0_PREFETCH_MAX=8,Q0_PREFETCH_IDLE=300;
@@ -3281,7 +3281,7 @@ function q0Save(){
   }catch(_e){}
 }
 function q0SaveSoon(){if(q0SaveTimer)clearTimeout(q0SaveTimer);q0SaveTimer=setTimeout(()=>{q0SaveTimer=null;q0Save()},300)}
-{const _u=new URLSearchParams(location.search),_z=_u.get('q0zone'),_d=_u.get('q0deliv'),_nv=_u.get('q0need');if(_nv==='n'||_nv==='per1k')Q0.needView=_nv;if(_z==='demand'||_z==='need'||_z==='tank'||_z==='bivar'||_z==='imbal'||_z==='imbal2'||_z==='prism'||_z==='poverty'||_z==='delivery'||_z==='uber'){Q0.zone=_z;Q0.poverty=_z==='poverty'}if(_d==='dots'||_d==='reach')Q0.deliv=_d;const _ip=_u.get('q0im2pal');if(_ip==='purple'||_ip==='rasp'||_ip==='red')Q0.im2pal=_ip}
+{const _u=new URLSearchParams(location.search),_z=_u.get('q0zone'),_d=_u.get('q0deliv'),_nv=_u.get('q0need');if(_nv==='n'||_nv==='per1k')Q0.needView=_nv;if(_z==='demand'||_z==='need'||_z==='tank'||_z==='bivar'||_z==='imbal'||_z==='imbal2'||_z==='prism'||_z==='poverty'||_z==='delivery'||_z==='uber'){Q0.zone=_z;Q0.poverty=_z==='poverty'}if(_d==='dots'||_d==='reach')Q0.deliv=_d;const _ip=_u.get('q0im2pal');if(_ip==='purple'||_ip==='rasp'||_ip==='red')Q0.im2pal=_ip;Q0.pzflip=_u.get('q0flip')==='1'}
 const q0DonorParam=new URLSearchParams(location.search).get('q0donor')||new URLSearchParams(location.search).get('q0hover');
 let q0BallActive=null,q0BallTimer=null,q0BallHov=null,q0BallTipText=null;
 function q0Donors(){return (window.OURS_DATA&&OURS_DATA.donors&&OURS_DATA.donors.list)||[]}
@@ -3789,7 +3789,7 @@ function q0Imbal2PanelHtml(id,cid){
 }
 
 /* Shortage 3D (prism): fake extrusion in SVG. Tilt = y squeezed by Q0_PZ_K about the view centre (tiles + ridings),
-   height = screen px (log2(median ÷ ratio) × Q0_PZ_U, capped), walls = per-edge quads, depth-sorted with split raised tops (see q0PrismBuild). */
+   height = screen px (log2(median ÷ ratio) × Q0_PZ_U, capped; flip raises surplus instead), walls = per-edge quads, depth-sorted with split raised tops (see q0PrismBuild). */
 const Q0_PZ_K=0.7,Q0_PZ_U=22,Q0_PZ_CAP=2,Q0_PZ_STEP=2.5,Q0_PZ_BAND=4;
 const Q0_PZ_RAMP=['#59966a','#7eab89','#a2c1a8','#c7d6c9','#ececea','#e4c7ce','#daa3b2','#ce7e98','#c0587e'];/* t = -1 (surplus) … +1 (shortage), Lab-interpolated */
 function q0PzRamp(_t){
@@ -3808,10 +3808,14 @@ function q0PzStats(){
 function q0PzInfo(id){
   const _i=q0ImbalInfo(id);
   if(!_i.ok)return Object.assign({},_i,{h:0});
-  const _m=q0PzStats().m,_s=Math.log2(_m/_i.ratio);
-  return Object.assign({},_i,{m:_m,score:_s,h:Math.min(Math.max(_s,0),Q0_PZ_CAP)*Q0_PZ_U,capped:_s>Q0_PZ_CAP,below:_s>0?_m/_i.ratio:null,col:q0PzRamp(_s/1.5)});
+  const _m=q0PzStats().m,_s=Math.log2(_m/_i.ratio),_h=Q0.pzflip?-_s:_s;
+  return Object.assign({},_i,{m:_m,score:_s,h:Math.min(Math.max(_h,0),Q0_PZ_CAP)*Q0_PZ_U,capped:_h>Q0_PZ_CAP,below:_s>0?_m/_i.ratio:null,above:_s<0?_i.ratio/_m:null,col:q0PzRamp(_s/1.5)});
 }
-function q0PzLabel(_i){return _i.below?_i.below.toFixed(1)+'× below typical'+(_i.capped?' (height capped)':''):'at/above typical'}
+function q0PzLabel(_i){
+  const _c=_i.capped?' (height capped)':'';
+  if(Q0.pzflip)return _i.above?_i.above.toFixed(1)+'× above typical'+_c:'at/below typical';
+  return _i.below?_i.below.toFixed(1)+'× below typical'+_c:'at/above typical';
+}
 /* Per-riding world rings (cached once) and, per zoom bucket, a simplified copy: Douglas–Peucker at ~0.5 screen px (tiny rings dropped),
    then the front-facing edges (outward normal toward the viewer; shade level by how squarely it faces) and a top path string. Holes flip the outward side. */
 function q0PzRaw(){
@@ -3887,7 +3891,7 @@ function q0PrismPaint(){
     if(_i.ok&&_i.h>=0.5&&q0PzRaw()[_id]){_defs.appendChild(_p);_R.push({id:_id,p:_p,h:_i.h,col:_i.col})}/* raised: drawn as depth-sorted pieces; the original stays in defs as the lookup/overlay source */
   });
   _root.appendChild(_defs);_root.appendChild(_seq);
-  q0PrismPaint._R=_R;q0PrismBuild._win=null;
+  q0PrismPaint._R=_R;q0PrismBuild._win=null;q0PrismBuild._c=null;q0PrismBuild._live=null;
   const _lift=$('q0rdlift'),_hl=$('q0rdhl');
   if(_lift&&_hl&&_lift.dataset.ed){const _p=q0RidingPath(_lift.dataset.ed);if(_p)_hl.style.setProperty('--lc',q0RidingFill(_p))}
 }
@@ -4043,21 +4047,31 @@ function q0PrismPanelHtml(id,cid){
   if(!_i.ok)return `<div class="q0-rest"><div class="q0-bvblock"><span class="q0-bvsw na"></span><span class="q0-bvname">No data</span><span class="q0-bvvals">${_i.need!=null?'need '+_i.need+' per 1,000':'—'}</span></div></div>`;
   return `<div class="q0-rest"><div class="q0-bvblock"><span class="q0-bvsw" style="background:${_i.col}"></span><span class="q0-bvname">${q0Esc(q0PzLabel(_i))}</span><span class="q0-bvvals">supply ${_i.sup} · need ${_i.need} · ${_i.ratio.toFixed(1)}×</span></div></div>`;
 }
+function q0PzSetFlip(_on){
+  _on=!!_on;if(Q0.pzflip===_on)return;
+  Q0.pzflip=_on;
+  const _leg=$('q0povleg');if(_leg&&Q0.zone==='prism')_leg.innerHTML=q0PrismLegend();
+  if(Q0.zone!=='prism')return;
+  q0PrismPaint();q0PrismPlace(true);q0PrismBuild();
+  const _p=$('q0rpanel');if(_p&&!_p.hidden)_p.dataset.ed='';
+  q0RidingSync();q0PrismOverlays();
+}
 function q0PrismLegend(){
-  const _m=q0PzStats().m,_u=Q0_PZ_U,_cap=Q0_PZ_CAP,_W=Q0_PZ_STEP;
-  const _items=[{s:0,l1:'flat',l2:'≥ '+_m.toFixed(1)+'× typical'},{s:1,l1:'half typical',l2:(_m/2).toFixed(1)+'×'},{s:_cap,l1:'capped',l2:'≤ '+(_m/Math.pow(2,_cap)).toFixed(1)+'×'}];
+  const _m=q0PzStats().m,_u=Q0_PZ_U,_cap=Q0_PZ_CAP,_W=Q0_PZ_STEP,_f=!!Q0.pzflip;
+  const _items=_f?[{s:0,l1:'flat',l2:'at/below typical',t:0},{s:1,l1:'2× typical',l2:(2*_m).toFixed(1)+'×',t:-1},{s:_cap,l1:'capped',l2:'≥ '+(_m*Math.pow(2,_cap)).toFixed(1)+'×',t:-_cap}]:[{s:0,l1:'flat',l2:'≥ '+_m.toFixed(1)+'× typical',t:0},{s:1,l1:'half typical',l2:(_m/2).toFixed(1)+'×',t:1},{s:_cap,l1:'capped',l2:'≤ '+(_m/Math.pow(2,_cap)).toFixed(1)+'×',t:_cap}];
   const _gw=34,_gh=11,_base=62,_cw=76;
   let _g='';
   _items.forEach((_it,_k)=>{
-    const _h=_it.s*_u,_x=_k*_cw+22,_col=q0PzRamp(_it.s/1.5);
+    const _h=_it.s*_u,_x=_k*_cw+22,_col=q0PzRamp(_it.t/1.5);
     if(_h>0.5){const _n=Math.max(1,Math.ceil(_h/_W));for(let _j=0;_j<_n;_j++)_g+=`<rect x="${_x}" y="${_base-_h*_j/_n-_gh}" width="${_gw}" height="${_gh}" rx="1.5" fill="${q0PzShade(_col,_j?.5+.3*_j/_n:.5)}"/>`}
     _g+=`<rect x="${_x}" y="${_base-_h-_gh}" width="${_gw}" height="${_gh}" rx="1.5" fill="${_col}" stroke="rgba(28,32,36,.7)" stroke-width=".8"/>`;
     _g+=`<text x="${_x+_gw/2}" y="${_base+10}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${_it.l1}</text><text x="${_x+_gw/2}" y="${_base+20}" text-anchor="middle" font-size="9" fill="#ddd">${_it.l2}</text>`;
   });
-  return `<div class="q0-dlhead"><b>Shortage 3D</b><span>ratio vs typical</span></div>`+
+  return `<div class="q0-dlhead"><b>${_f?'Surplus 3D':'Shortage 3D'}</b><span>ratio vs typical</span></div>`+
+    `<div class="q0-im2sw" role="group" aria-label="Raise">${['Shortage','Surplus'].map((_l,_i)=>`<button type="button" data-pzflip="${_i}" class="${_f===!!_i?'on':''}">${_l}</button>`).join('')}</div>`+
     `<div class="q0-pzkey"><svg viewBox="0 0 230 86" aria-hidden="true">${_g}</svg></div>`+
     `<div class="q0-pzramp"></div><div class="q0-pzlab"><span>shortage</span><span>typical ${_m.toFixed(1)}×</span><span>surplus</span></div>`+
-    `<div class="q0-pznote">Height = how far clients ÷ need falls below the typical riding. Flat ground is fine.</div>`;
+    `<div class="q0-pznote">${_f?'Height = how far clients ÷ need rises above the typical riding. Flat ground is typical or a shortage.':'Height = how far clients ÷ need falls below the typical riding. Flat ground is fine.'}</div>`;
 }
 function q0TankPanelHtml(id,cid){
   /* Preview the hovered riding in the ratio block; fall back to the selection. */
@@ -5014,7 +5028,7 @@ function bindQ0Map(){
   stage.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#q0dock,#q0udock,#q0uleft,#q0uboard,#q0umid,#q0delivsw,#q0unear,#q0uroad,#q0upanel,#q0umodal,#q0rpanel,#q0gear,#q0src,#q0povleg'))e.stopPropagation()});
   stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('[data-uact]');if(!_b)return;e.stopPropagation();q0UAct(_b.dataset.uact)});
   stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('#q0needsw [data-need]');if(!_b)return;e.stopPropagation();Q0.needView=_b.dataset.need==='per1k'?'per1k':'n';q0Save();q0NeedPaint();q0ApplyLayers();const _lg=$('q0povleg');if(_lg&&Q0.zone==='need')_lg.innerHTML=q0NeedLegend()});
-  stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('#q0povleg [data-im2pal]');if(!_b)return;e.stopPropagation();q0Im2Set(_b.dataset.im2pal)});
+  stage.addEventListener('click',e=>{const _f=e.target.closest&&e.target.closest('#q0povleg [data-pzflip]');if(_f){e.stopPropagation();q0PzSetFlip(_f.dataset.pzflip==='1');return}const _b=e.target.closest&&e.target.closest('#q0povleg [data-im2pal]');if(!_b)return;e.stopPropagation();q0Im2Set(_b.dataset.im2pal)});
   stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('#q0delivsw [data-deliv]');if(!_b)return;e.stopPropagation();Q0.deliv=_b.dataset.deliv==='dots'?'dots':'reach';q0Save();q0SyncDelivery()});
   svg.addEventListener('click',e=>{if(suppressMapClick)return;if(Q0.zone==='uber'){const _h=document.elementFromPoint(e.clientX,e.clientY),_p=_h&&_h.closest?_h.closest('.q0-upin'):null;if(!Q0U.active){Q0U.sel=_p?_p.dataset.ureq:null;Q0U.near=[];q0UHoverHide();q0USync()}return}const [mx,my]=toMap(e),_ball=q0BallHit(mx,my);/* balls sit above everything: a ball click is never a riding/empty click */if(_ball){const _id=_ball.dataset.donor,_f=Q0.focus;q0SetFocus(_f&&_f.kind==='donor'&&_f.id===_id?null:{kind:'donor',id:_id});q0BallPointer(mx,my);return}const _r=q0IsRd()&&e.target.closest?e.target.closest('#q0zone-ridings #q0ridings [data-ed]'):null;if(_r){q0SetFocus({kind:'riding',id:_r.dataset.ed});return}if(!(e.target.closest&&e.target.closest('#q0pts')))q0SetFocus(null)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){q0HoverCollapse();q0SetFocus(null);q0Menu(false);q0SrcOpen(false)}});

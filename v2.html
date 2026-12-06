@@ -88,14 +88,14 @@ svg.q0map.show-approx .q0-approx{fill:none;stroke:var(--c);stroke-width:1.6;r:5p
 .q0-hit{fill:transparent;stroke:none}
 .q0-donor.hov .q0-ball{stroke:#5a2400;stroke-width:2.2;fill-opacity:.78}
 svg.q0map.over-ball{cursor:pointer}
-.q0-dpanel{position:absolute;z-index:5;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11px;line-height:1.4;color:var(--ink);pointer-events:none;max-width:290px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.q0-dpanel{position:absolute;z-index:5;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:13px;line-height:1.35;color:var(--ink);pointer-events:none;max-width:440px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .q0-dpanel[hidden]{display:none}
-.q0-dpanel b{display:block;font-size:12px}
-.q0-dpanel .q0-dparts{margin-top:4px}
-.q0-dpanel .r{display:flex;gap:6px;align-items:center}
-.q0-dpanel .r i{width:9px;height:9px;border-radius:2px;flex:0 0 auto}
-.q0-dpanel .r span{flex:1}
-.q0-dpanel .r em{font-style:normal;color:var(--muted);white-space:nowrap}
+.q0-dpanel b{display:block;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q0-dpanel .q0-dparts{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.q0-dpanel .r{display:flex;gap:8px;align-items:center}
+.q0-dpanel .r i{width:11px;height:11px;border-radius:2px;flex:0 0 auto}
+.q0-dpanel .r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q0-dpanel .r em{font-style:normal;color:var(--muted);white-space:nowrap;flex:none}
 .q0-sizeleg{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;padding:5px 8px 4px;font-size:11px;line-height:1.3;pointer-events:none}
 .q0-sizeleg[hidden]{display:none}
 .q0-sizeleg strong{display:block;font-size:11px;margin-bottom:2px}
@@ -3368,9 +3368,9 @@ function q0FmtLb(n){return Math.round(n).toLocaleString('en-CA')+' lb'}
 function q0DonorPanelHtml(d){
   const basis=Q0_BASIS[d.total_basis]||'';
   const tot=d.approx_total?'≈ '+q0FmtLb(d.total_lb)+' (over)':q0FmtLb(d.total_lb)+(basis?' '+basis:'');
-  let html=`<b>${q0Esc(d.name)}</b><div>${q0Esc(d.year)} · ${tot}</div>`;
+  let html=`<b title="${q0Esc(d.name)}">${q0Esc(d.name)}</b><div>${q0Esc(d.year)} · ${tot}</div>`;
   if(d.parts&&d.parts.length){
-    html+=`<div class="q0-dparts">`+d.parts.map(_p=>`<div class="r"><i style="background:${_p.color}"></i><span>${q0Esc(_p.cat)}</span><em>${(Math.round(_p.pct*10)/10)}%${_p.lb!=null?' · '+q0FmtLb(_p.lb):''}</em></div>`).join('')+`</div>`;
+    html+=`<div class="q0-dparts">`+d.parts.map(_p=>`<div class="r"><i style="background:${_p.color}"></i><span title="${q0Esc(_p.cat)}">${q0Esc(_p.cat)}</span><em>${(Math.round(_p.pct*10)/10)}%${_p.lb!=null?' · '+q0FmtLb(_p.lb):''}</em></div>`).join('')+`</div>`;
   }
   return html;
 }

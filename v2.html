@@ -69,6 +69,10 @@ svg.q0map.dragging{cursor:grabbing}
 .q0-povleg.dark{background:rgba(28,32,36,.82);border-color:transparent;color:#fff;border-radius:10px;padding:9px 12px 8px;max-width:none;width:250px}
 .q0-dlhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
 .q0-dlhead b{font-size:12px}.q0-dlhead span{font-size:9.5px;opacity:.75}
+.q0-im2sw{display:flex;width:100%;height:22px;margin:0 0 8px;border:1px solid rgba(255,255,255,.22);border-radius:6px;overflow:hidden;pointer-events:auto;box-sizing:border-box}
+.q0-im2sw button{flex:1 1 0;margin:0;padding:0 2px;border:0;border-right:1px solid rgba(255,255,255,.18);background:transparent;color:rgba(255,255,255,.7);font:650 9.5px/20px system-ui,-apple-system,sans-serif;cursor:pointer;height:20px;white-space:nowrap}
+.q0-im2sw button:last-child{border-right:0}
+.q0-im2sw button.on{background:rgba(255,255,255,.18);color:#fff}
 .q0-dlbar{height:6px;border-radius:3px}
 .q0-dlticks{display:flex;justify-content:space-between;font-size:9.5px;opacity:.85;margin-top:3px}
 .q0-dlna{display:flex;align-items:center;gap:5px;font-size:9.5px;opacity:.8;margin-top:5px}
@@ -3145,7 +3149,7 @@ function q4(t){let offers=t.o.filter(o=>o.left>0&&(!state.offerDonor||o.donor===
 const course=[['Exploration','Locate and recognize sites; compare selected site attributes.','Coordinate + Token (Area as reference context)','Position encodes historical coordinates; shape and hue distinguish entity type; opacity indicates filtered activity.','Filtering, selecting, drilling; click and zoom/pan.','Spatial overview with linked details.'],['Diagnosis','Detect and compare spatial concentrations of remaining supply and need.','Coordinate + Cell + Spectrum; linked bars','Cell position encodes location; split cells encode two quantities using a shared fixed intensity scale. Paired bars share a kg scale within the selected view.','Filtering, selecting, comparing; click a cell, change layer.','Suppression and zoom/pan; linked detail.'],['Exploration / reasoning','Trace relationships and compare transfer quantities with remaining gaps.','Coordinate + Token + Link; optional Cell + Spectrum','Position, shape, link direction and width; user-controlled overlay combines grid and network.','Filtering, selecting, drilling, comparing and user-controlled blending; toggle the gap grid and select links.','Suppression via link limit; zoom/pan and linked detail.'],['Decision-making','Evaluate a possible additional trip against multiple constraints.','List + Coordinate + Track','Rows encode alternative matches; horizontal position and length encode time windows and trip duration.','Filtering, selecting, comparing, what-if examination; select offer and candidate.','Scrolling and linked detail; candidate time-window context.']];
 
 const GEO=window.GEO_DATA;
-const Q0={focus:null,scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,zone:'poverty',deliv:'reach',needView:'n',layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true}};
+const Q0={focus:null,scale:1,tx:0,ty:0,w:0,h:0,ready:false,basemap:true,poverty:true,zone:'poverty',deliv:'reach',needView:'n',im2pal:'rasp',layers:{food_bank:true,meal_program:true,food_delivery:true,other_food_program:true}};
 function q0DonorsOn(){return Q0.zone==='demand'||Q0.zone==='tank'||Q0.zone==='bivar'||Q0.zone==='imbal'||Q0.zone==='imbal2'}
 const Q0_TILE_SIZE=256,Q0_TILE_MAXZ=16,Q0_TILE_MINZ=5;
 const Q0_PREFETCH_MAX=8,Q0_PREFETCH_IDLE=300;
@@ -3254,17 +3258,18 @@ try{
     if(_st.zone==='demand'||_st.zone==='need'||_st.zone==='tank'||_st.zone==='bivar'||_st.zone==='imbal'||_st.zone==='imbal2'||_st.zone==='poverty'||_st.zone==='delivery'||_st.zone==='uber'){Q0.zone=_st.zone;Q0.poverty=_st.zone==='poverty'}
     if(_st.deliv==='dots'||_st.deliv==='reach')Q0.deliv=_st.deliv;
     if(_st.needView==='n'||_st.needView==='per1k')Q0.needView=_st.needView;
+    if(_st.im2pal==='purple'||_st.im2pal==='rasp'||_st.im2pal==='red')Q0.im2pal=_st.im2pal;
     const _v=_st.view;if(_v&&typeof _v==='object'&&[_v.wx,_v.wy,_v.scale].every(_n=>typeof _n==='number'&&isFinite(_n))&&_v.scale>1e-3&&_v.scale<Math.pow(2,22)&&_v.wx>=0&&_v.wx<=Q0_WORLD.S&&_v.wy>=0&&_v.wy<=Q0_WORLD.S)q0SavedView={wx:_v.wx,wy:_v.wy,scale:_v.scale};
   }
 }catch(_e){}
 function q0Save(){
   try{
     const _view=Q0.w&&Q0.scale>0?{wx:(Q0.w/2-Q0.tx)/Q0.scale,wy:(Q0.h/2-Q0.ty)/Q0.scale,scale:Q0.scale}:null;
-    localStorage.setItem(Q0_STORE,JSON.stringify({layers:Q0.layers,basemap:Q0.basemap,zone:Q0.zone,deliv:Q0.deliv,needView:Q0.needView,view:_view}));
+    localStorage.setItem(Q0_STORE,JSON.stringify({layers:Q0.layers,basemap:Q0.basemap,zone:Q0.zone,deliv:Q0.deliv,needView:Q0.needView,im2pal:Q0.im2pal,view:_view}));
   }catch(_e){}
 }
 function q0SaveSoon(){if(q0SaveTimer)clearTimeout(q0SaveTimer);q0SaveTimer=setTimeout(()=>{q0SaveTimer=null;q0Save()},300)}
-{const _u=new URLSearchParams(location.search),_z=_u.get('q0zone'),_d=_u.get('q0deliv'),_nv=_u.get('q0need');if(_nv==='n'||_nv==='per1k')Q0.needView=_nv;if(_z==='demand'||_z==='need'||_z==='tank'||_z==='bivar'||_z==='imbal'||_z==='imbal2'||_z==='poverty'||_z==='delivery'||_z==='uber'){Q0.zone=_z;Q0.poverty=_z==='poverty'}if(_d==='dots'||_d==='reach')Q0.deliv=_d}
+{const _u=new URLSearchParams(location.search),_z=_u.get('q0zone'),_d=_u.get('q0deliv'),_nv=_u.get('q0need');if(_nv==='n'||_nv==='per1k')Q0.needView=_nv;if(_z==='demand'||_z==='need'||_z==='tank'||_z==='bivar'||_z==='imbal'||_z==='imbal2'||_z==='poverty'||_z==='delivery'||_z==='uber'){Q0.zone=_z;Q0.poverty=_z==='poverty'}if(_d==='dots'||_d==='reach')Q0.deliv=_d;const _ip=_u.get('q0im2pal');if(_ip==='purple'||_ip==='rasp'||_ip==='red')Q0.im2pal=_ip}
 const q0DonorParam=new URLSearchParams(location.search).get('q0donor')||new URLSearchParams(location.search).get('q0hover');
 let q0BallActive=null,q0BallTimer=null,q0BallHov=null,q0BallTipText=null;
 function q0Donors(){return (window.OURS_DATA&&OURS_DATA.donors&&OURS_DATA.donors.list)||[]}
@@ -3709,12 +3714,17 @@ function q0ImbalPanelHtml(id,cid){
    off-white; Surplus a muted green; Shortage a muted purple of the same
    lightness; Busy a dark muted slate (the two hues mixed, not black).
    The quiet-to-busy diagonal is a light-to-dark lightness ramp. */
-const Q0_IM2_COL=[['#ececea','#bbcfbe','#8ab293','#59966a'],['#cec7da','#a4adb1','#7a958a','#517c65'],['#b1a2ca','#8d8da5','#6a7881','#48635f'],['#937fb9','#756d98','#595c77','#3d4a58']];/* [need class][supply class], same orientation as Q0_BV_COL */
+const Q0_IM2_COLS={
+  purple:[['#ececea','#bbcfbe','#8ab293','#59966a'],['#cec7da','#a4adb1','#7a958a','#517c65'],['#b1a2ca','#8d8da5','#6a7881','#48635f'],['#937fb9','#756d98','#595c77','#3d4a58']],
+  rasp:[['#ececea','#bbcfbe','#8ab293','#59966a'],['#e1bbc5','#b3a6a1','#85917f','#577c5f'],['#d28ba1','#a87e86','#7e716c','#546353'],['#c0587e','#9a566b','#745159','#4e4a48']],
+  red:[['#ececea','#bbcfbe','#8ab293','#59966a'],['#e6baae','#b6a591','#879174','#587c59'],['#d88875','#ac7d66','#817057','#556349'],['#c4553f','#9d543d','#77503c','#4f4a3a']]
+};/* [need class][supply class], same orientation as Q0_BV_COL; purple is the original Q0_IM2_COL */
+function q0Im2Col(){return Q0_IM2_COLS[Q0.im2pal]||Q0_IM2_COLS.rasp}
 function q0Imbal2Info(id){
   const info=q0ImbalInfo(id);
   if(!info.ok)return info;
-  const _ns=Q0_IM_NS[info.i][info.v];
-  return Object.assign({},info,{col:Q0_IM2_COL[_ns[0]][_ns[1]]});
+  const _ns=Q0_IM_NS[info.i][info.v],_col=q0Im2Col();
+  return Object.assign({},info,{col:_col[_ns[0]][_ns[1]]});
 }
 function q0Imbal2Paint(){
   const on=Q0.zone==='imbal2';
@@ -3728,14 +3738,36 @@ function q0Imbal2Paint(){
   const lift=$('q0rdlift'),hl=$('q0rdhl');
   if(lift&&hl&&lift.dataset.ed){const p=q0RidingPath(lift.dataset.ed);if(p)hl.style.setProperty('--lc',q0RidingFill(p))}
 }
+function q0Im2Set(_p){
+  if(_p!=='purple'&&_p!=='rasp'&&_p!=='red')return;
+  if(Q0.im2pal===_p)return;
+  Q0.im2pal=_p;q0Save();q0Imbal2Paint();q0Im2SyncUi();
+}
+function q0Im2SyncUi(){
+  const _col=q0Im2Col(),_leg=$('q0povleg');
+  if(_leg&&Q0.zone==='imbal2'){
+    _leg.querySelectorAll('.q0-im2sw [data-im2pal]').forEach(_b=>_b.classList.toggle('on',_b.dataset.im2pal===Q0.im2pal));
+    const _rects=_leg.querySelectorAll('.q0-bvleg svg rect');
+    let _k=0;for(let n=0;n<4;n++)for(let s=0;s<4;s++){if(_rects[_k])_rects[_k].setAttribute('fill',_col[n][s]);_k++}
+  }
+  const _panel=$('q0rpanel');
+  if(_panel&&!_panel.hidden&&Q0.zone==='imbal2'){
+    const _id=_panel.dataset.cmp&&_panel.dataset.cmp!==_panel.dataset.ed?_panel.dataset.cmp:_panel.dataset.ed;
+    const _info=_id&&q0Imbal2Info(_id),_sw=_panel.querySelector('.q0-bvsw:not(.na)');
+    if(_sw&&_info&&_info.ok)_sw.style.background=_info.col;
+  }
+}
 function q0Imbal2Legend(){
+  const _col=q0Im2Col();
   const c=15,cx=65,cy=56,r=Math.SQRT2*4*c/2;
   let cells='';
-  for(let n=0;n<4;n++)for(let s=0;s<4;s++)cells+=`<rect x="${s*c-2*c}" y="${n*c-2*c}" width="${c}" height="${c}" fill="${Q0_IM2_COL[n][s]}" stroke="rgba(28,32,36,.9)" stroke-width="1"/>`;
+  for(let n=0;n<4;n++)for(let s=0;s<4;s++)cells+=`<rect x="${s*c-2*c}" y="${n*c-2*c}" width="${c}" height="${c}" fill="${_col[n][s]}" stroke="rgba(28,32,36,.9)" stroke-width="1"/>`;
   const t=(x,y,a,txt)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="9" font-weight="700" fill="#fff">${txt}</text>`;
   const svg=`<svg viewBox="0 0 138 112" aria-hidden="true"><g transform="translate(${cx} ${cy}) rotate(-45)">${cells}</g>`+
     t(cx,cy-r-4,'middle','Surplus')+t(cx,cy+r+11,'middle','Shortage')+t(cx-r-4,cy+3,'end','Quiet')+t(cx+r+4,cy+3,'start','Busy')+`</svg>`;
-  return `<div class="q0-dlhead"><b>Colour test</b><span>green / purple</span></div>`+
+  const _sw=['purple','rasp','red'].map(_k=>`<button type="button" data-im2pal="${_k}" class="${Q0.im2pal===_k?'on':''}">${{purple:'Purple',rasp:'Raspberry',red:'Red'}[_k]}</button>`).join('');
+  return `<div class="q0-dlhead"><b>Colour test</b><span>shortage hue</span></div>`+
+    `<div class="q0-im2sw" role="group" aria-label="Shortage colour">${_sw}</div>`+
     `<div class="q0-bvleg">${svg}<div class="q0-bvleg-txt"><b>Up</b> = clients ÷ need<br><b>Across</b> = √(supply × need)<br>same classes as Imbalance<br><span style="display:inline-flex;align-items:center;gap:5px;margin-top:3px"><i style="display:inline-block;width:11px;height:11px;border:1px dashed #aaa;border-radius:2px"></i>no data</span></div></div>`;
 }
 function q0Imbal2PanelHtml(id,cid){
@@ -4688,9 +4720,10 @@ function bindQ0Map(){
   svg.addEventListener('pointercancel',endPtr);
   stage.addEventListener('pointerleave',()=>q0HoverCollapse());
   // floating Reach|Dots switch (sits over the map but outside the svg, so it never starts a drag or a map click)
-  stage.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#q0dock,#q0udock,#q0uleft,#q0uboard,#q0umid,#q0delivsw,#q0unear,#q0uroad,#q0upanel,#q0umodal,#q0rpanel,#q0gear,#q0src'))e.stopPropagation()});
+  stage.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#q0dock,#q0udock,#q0uleft,#q0uboard,#q0umid,#q0delivsw,#q0unear,#q0uroad,#q0upanel,#q0umodal,#q0rpanel,#q0gear,#q0src,#q0povleg'))e.stopPropagation()});
   stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('[data-uact]');if(!_b)return;e.stopPropagation();q0UAct(_b.dataset.uact)});
   stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('#q0needsw [data-need]');if(!_b)return;e.stopPropagation();Q0.needView=_b.dataset.need==='per1k'?'per1k':'n';q0Save();q0NeedPaint();q0ApplyLayers();const _lg=$('q0povleg');if(_lg&&Q0.zone==='need')_lg.innerHTML=q0NeedLegend()});
+  stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('#q0povleg [data-im2pal]');if(!_b)return;e.stopPropagation();q0Im2Set(_b.dataset.im2pal)});
   stage.addEventListener('click',e=>{const _b=e.target.closest&&e.target.closest('#q0delivsw [data-deliv]');if(!_b)return;e.stopPropagation();Q0.deliv=_b.dataset.deliv==='dots'?'dots':'reach';q0Save();q0SyncDelivery()});
   svg.addEventListener('click',e=>{if(suppressMapClick)return;if(Q0.zone==='uber'){const _h=document.elementFromPoint(e.clientX,e.clientY),_p=_h&&_h.closest?_h.closest('.q0-upin'):null;if(!Q0U.active){Q0U.sel=_p?_p.dataset.ureq:null;Q0U.near=[];q0UHoverHide();q0USync()}return}const [mx,my]=toMap(e),_ball=q0BallHit(mx,my);/* balls sit above everything: a ball click is never a riding/empty click */if(_ball){const _id=_ball.dataset.donor,_f=Q0.focus;q0SetFocus(_f&&_f.kind==='donor'&&_f.id===_id?null:{kind:'donor',id:_id});q0BallPointer(mx,my);return}const _r=q0IsRd()&&e.target.closest?e.target.closest('#q0zone-ridings #q0ridings [data-ed]'):null;if(_r){q0SetFocus({kind:'riding',id:_r.dataset.ed});return}if(!(e.target.closest&&e.target.closest('#q0pts')))q0SetFocus(null)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){q0HoverCollapse();q0SetFocus(null);q0Menu(false);q0SrcOpen(false)}});

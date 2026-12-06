@@ -131,6 +131,16 @@ svg.q0map.over-ball{cursor:pointer}
 .q0-stage.bivar-on.basemap-off .q0-rd.q0-bv,.q0-stage.imbal-on.basemap-off .q0-rd.q0-bv,.q0-stage.imbal2-on.basemap-off .q0-rd.q0-bv{fill-opacity:.94}
 .q0-stage.bivar-on .q0-rd.q0-bv-na,.q0-stage.imbal-on .q0-rd.q0-bv-na,.q0-stage.imbal2-on .q0-rd.q0-bv-na{fill:none;stroke:#777;stroke-opacity:.9;stroke-width:1.15;stroke-dasharray:4 3}
 .q0-stage.bivar-on #q0rdhl,.q0-stage.imbal-on #q0rdhl,.q0-stage.imbal2-on #q0rdhl{stroke:#fff}
+/* Shortage 3D (prism): fake extrusion, ratio below the typical riding stands up; tops opaque so nearer prisms hide the ones behind */
+.q0-stage.prism-on .q0-rd{pointer-events:all;fill:none;stroke:#26323a;stroke-opacity:.55;stroke-width:.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.q0-stage.prism-on .q0-rd.q0-bv{fill:var(--bv);fill-opacity:1}
+.q0-stage.prism-on .q0-rd.q0-bv-na{fill:none;stroke:#777;stroke-opacity:.9;stroke-width:1.15;stroke-dasharray:4 3}
+.q0-stage.prism-on #q0rdhl{stroke:#fff}
+.q0-pzkey{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin:0 0 5px}
+.q0-pzkey svg{display:block;width:100%;height:92px}
+.q0-pzramp{height:7px;border-radius:3px;background:linear-gradient(90deg,#c0587e,#daa3b2 25%,#ececea 50%,#a2c1a8 75%,#59966a)}
+.q0-pzlab{display:flex;justify-content:space-between;font-size:9.5px;opacity:.85;margin-top:3px}
+.q0-pznote{font-size:9.5px;line-height:1.35;color:#ddd;margin-top:6px}
 .q0-bvleg{display:flex;align-items:center;gap:6px}
 .q0-bvleg svg{flex:0 0 auto;width:138px!important;height:112px!important;overflow:visible}
 .q0-bvleg-txt{font-size:10px;line-height:1.4;color:#ddd;min-width:0}
@@ -3237,10 +3247,10 @@ function q0Legend(){
 }
 function q0(t,a){
   const off=Q0.basemap?'':' basemap-off';
-  const pov=((Q0.zone==='demand'||Q0.zone==='need')?' demand-on':'')+(Q0.zone==='need'?' need-on':'')+(Q0.zone==='tank'?' tank-on':'')+(Q0.zone==='bivar'?' bivar-on':'')+(Q0.zone==='imbal'?' imbal-on':'')+(Q0.zone==='imbal2'?' imbal2-on':'')+(Q0.poverty?' poverty-on':'');
+  const pov=((Q0.zone==='demand'||Q0.zone==='need')?' demand-on':'')+(Q0.zone==='need'?' need-on':'')+(Q0.zone==='tank'?' tank-on':'')+(Q0.zone==='bivar'?' bivar-on':'')+(Q0.zone==='imbal'?' imbal-on':'')+(Q0.zone==='imbal2'?' imbal2-on':'')+(Q0.zone==='prism'?' prism-on':'')+(Q0.poverty?' poverty-on':'');
   const bm=Q0.basemap?' checked':'';
   const povOn=Q0.poverty?' checked':'';
-  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><span class="q0-zones"><label><input type="radio" name="q0zone" value="poverty"${Q0.zone==='poverty'?' checked':''}>Low income</label><label><input type="radio" name="q0zone" value="demand"${Q0.zone==='demand'?' checked':''}>Food bank</label><label title="Modelled estimate: people in deep poverty (below half the LIM-AT line)"><input type="radio" name="q0zone" value="need"${Q0.zone==='need'?' checked':''}>In-demand (est.)</label><label title="Test: fill each riding like a tank. Fill level = food bank clients ÷ estimated people in deep poverty."><input type="radio" name="q0zone" value="tank"${Q0.zone==='tank'?' checked':''}>Supply vs need</label><label title="Same data as Supply vs need, as a 4×4 bivariate map: supply (food bank clients per 1,000) against need (est. deep poverty per 1,000). Yellow = supply high, need low; blue = need high, supply low."><input type="radio" name="q0zone" value="bivar"${Q0.zone==='bivar'?' checked':''}>Supply × need</label><label title="Same two rates as Supply × need, reclassified: vertical is the supply-to-need ratio (surplus at the top, shortage at the bottom); horizontal is volume, the geometric mean of the two rates (quiet left, busy right). Quartiles on both axes."><input type="radio" name="q0zone" value="imbal"${Q0.zone==='imbal'?' checked':''}>Imbalance</label><label title="Same classification as Imbalance, with a test palette: muted green for surplus, muted purple for shortage, off-white for quiet, dark slate for busy."><input type="radio" name="q0zone" value="imbal2"${Q0.zone==='imbal2'?' checked':''}>Colour test</label><label><input type="radio" name="q0zone" value="delivery"${Q0.zone==='delivery'?' checked':''}>Food delivery</label><label><input type="radio" name="q0zone" value="uber"${Q0.zone==='uber'?' checked':''}>UberCharity</label></span><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-ulocknote" id="q0ulock" hidden>Finish or cancel the active delivery</div>${q0GearHtml()}<div class="q0-dock" id="q0dock"><div class="q0-dock-row"><div class="q0-delivsw" id="q0delivsw"${Q0.zone==='delivery'?'':' hidden'} role="group" aria-label="Food delivery view"><button type="button" data-deliv="reach" class="${Q0.deliv!=='dots'?'on':''}">Reach</button><button type="button" data-deliv="dots" class="${Q0.deliv==='dots'?'on':''}">Dots</button></div><div class="q0-delivsw q0-needsw" id="q0needsw"${Q0.zone==='need'?'':' hidden'} role="group" aria-label="In-demand view"><button type="button" data-need="n" class="${Q0.needView!=='per1k'?'on':''}">Count</button><button type="button" data-need="per1k" class="${Q0.needView==='per1k'?'on':''}">Per 1,000</button></div><div class="q0-dock-col"><div class="q0-sizeleg" id="q0sizeleg"${q0DonorsOn()?'':' hidden'}>${q0SizeLegend()}</div><div class="q0-povleg" id="q0povleg"${Q0.zone==='uber'?' hidden':''}>${Q0.zone==='demand'?q0DemandLegend():Q0.zone==='need'?q0NeedLegend():Q0.zone==='tank'?q0TankLegend():Q0.zone==='bivar'?q0BivarLegend():Q0.zone==='imbal'?q0ImbalLegend():Q0.zone==='imbal2'?q0Imbal2Legend():Q0.zone==='delivery'?q0DeliveryLegend():q0PovertyLegend()}</div></div></div></div>${q0UFloatsHtml()}<div class="q0-dpanel" id="q0dpanel" hidden></div><div class="q0-rpanel" id="q0rpanel" hidden></div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
+  return `<div class="q0"><div class="q0-bar"><div class="q0-leg">${q0Legend()}</div><div class="toolbar"><span class="q0-zones"><label><input type="radio" name="q0zone" value="poverty"${Q0.zone==='poverty'?' checked':''}>Low income</label><label><input type="radio" name="q0zone" value="demand"${Q0.zone==='demand'?' checked':''}>Food bank</label><label title="Modelled estimate: people in deep poverty (below half the LIM-AT line)"><input type="radio" name="q0zone" value="need"${Q0.zone==='need'?' checked':''}>In-demand (est.)</label><label title="Test: fill each riding like a tank. Fill level = food bank clients ÷ estimated people in deep poverty."><input type="radio" name="q0zone" value="tank"${Q0.zone==='tank'?' checked':''}>Supply vs need</label><label title="Same data as Supply vs need, as a 4×4 bivariate map: supply (food bank clients per 1,000) against need (est. deep poverty per 1,000). Yellow = supply high, need low; blue = need high, supply low."><input type="radio" name="q0zone" value="bivar"${Q0.zone==='bivar'?' checked':''}>Supply × need</label><label title="Same two rates as Supply × need, reclassified: vertical is the supply-to-need ratio (surplus at the top, shortage at the bottom); horizontal is volume, the geometric mean of the two rates (quiet left, busy right). Quartiles on both axes."><input type="radio" name="q0zone" value="imbal"${Q0.zone==='imbal'?' checked':''}>Imbalance</label><label title="Same classification as Imbalance, with a test palette: muted green for surplus, muted purple for shortage, off-white for quiet, dark slate for busy."><input type="radio" name="q0zone" value="imbal2"${Q0.zone==='imbal2'?' checked':''}>Colour test</label><label title="Fake 3D: ridings with fewer clients per person in need than the typical riding stand up. Flat ground is fine."><input type="radio" name="q0zone" value="prism"${Q0.zone==='prism'?' checked':''}>Prism</label><label><input type="radio" name="q0zone" value="delivery"${Q0.zone==='delivery'?' checked':''}>Food delivery</label><label><input type="radio" name="q0zone" value="uber"${Q0.zone==='uber'?' checked':''}>UberCharity</label></span><label class="q0-toggle"><input type="checkbox" id="q0basemap"${bm}>Basemap</label><button class="small" id="q0out" aria-label="Zoom out">−</button><button class="small" id="q0in" aria-label="Zoom in">+</button><button class="small" id="q0tor">Toronto</button><button class="small" id="q0on">Ontario</button><button class="small" id="q0reset">Reset</button></div></div><div class="q0-stage${off}${pov}" id="q0stage"><svg class="q0map" id="q0map" role="img" aria-label="Map of Ontario food banks and food programs"></svg><div class="q0-ulocknote" id="q0ulock" hidden>Finish or cancel the active delivery</div>${q0GearHtml()}<div class="q0-dock" id="q0dock"><div class="q0-dock-row"><div class="q0-delivsw" id="q0delivsw"${Q0.zone==='delivery'?'':' hidden'} role="group" aria-label="Food delivery view"><button type="button" data-deliv="reach" class="${Q0.deliv!=='dots'?'on':''}">Reach</button><button type="button" data-deliv="dots" class="${Q0.deliv==='dots'?'on':''}">Dots</button></div><div class="q0-delivsw q0-needsw" id="q0needsw"${Q0.zone==='need'?'':' hidden'} role="group" aria-label="In-demand view"><button type="button" data-need="n" class="${Q0.needView!=='per1k'?'on':''}">Count</button><button type="button" data-need="per1k" class="${Q0.needView==='per1k'?'on':''}">Per 1,000</button></div><div class="q0-dock-col"><div class="q0-sizeleg" id="q0sizeleg"${q0DonorsOn()?'':' hidden'}>${q0SizeLegend()}</div><div class="q0-povleg" id="q0povleg"${Q0.zone==='uber'?' hidden':''}>${Q0.zone==='demand'?q0DemandLegend():Q0.zone==='need'?q0NeedLegend():Q0.zone==='tank'?q0TankLegend():Q0.zone==='bivar'?q0BivarLegend():Q0.zone==='imbal'?q0ImbalLegend():Q0.zone==='imbal2'?q0Imbal2Legend():Q0.zone==='prism'?q0PrismLegend():Q0.zone==='delivery'?q0DeliveryLegend():q0PovertyLegend()}</div></div></div></div>${q0UFloatsHtml()}<div class="q0-dpanel" id="q0dpanel" hidden></div><div class="q0-rpanel" id="q0rpanel" hidden></div><div class="q0-attrib">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, TomTom, Garmin, FAO, NOAA, USGS · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div></div></div>`;
 }
 /* Q0 donor balls: one solid circle per food bank (area ~ total food input, lb).
    Hover "breaks down" the ball into a donut of published donor categories. */
@@ -3255,7 +3265,7 @@ try{
   if(_st&&typeof _st==='object'){
     if(_st.layers&&typeof _st.layers==='object')for(const _k in Q0.layers)if(typeof _st.layers[_k]==='boolean')Q0.layers[_k]=_st.layers[_k];
     if(typeof _st.basemap==='boolean')Q0.basemap=_st.basemap;
-    if(_st.zone==='demand'||_st.zone==='need'||_st.zone==='tank'||_st.zone==='bivar'||_st.zone==='imbal'||_st.zone==='imbal2'||_st.zone==='poverty'||_st.zone==='delivery'||_st.zone==='uber'){Q0.zone=_st.zone;Q0.poverty=_st.zone==='poverty'}
+    if(_st.zone==='demand'||_st.zone==='need'||_st.zone==='tank'||_st.zone==='bivar'||_st.zone==='imbal'||_st.zone==='imbal2'||_st.zone==='prism'||_st.zone==='poverty'||_st.zone==='delivery'||_st.zone==='uber'){Q0.zone=_st.zone;Q0.poverty=_st.zone==='poverty'}
     if(_st.deliv==='dots'||_st.deliv==='reach')Q0.deliv=_st.deliv;
     if(_st.needView==='n'||_st.needView==='per1k')Q0.needView=_st.needView;
     if(_st.im2pal==='purple'||_st.im2pal==='rasp'||_st.im2pal==='red')Q0.im2pal=_st.im2pal;
@@ -3269,7 +3279,7 @@ function q0Save(){
   }catch(_e){}
 }
 function q0SaveSoon(){if(q0SaveTimer)clearTimeout(q0SaveTimer);q0SaveTimer=setTimeout(()=>{q0SaveTimer=null;q0Save()},300)}
-{const _u=new URLSearchParams(location.search),_z=_u.get('q0zone'),_d=_u.get('q0deliv'),_nv=_u.get('q0need');if(_nv==='n'||_nv==='per1k')Q0.needView=_nv;if(_z==='demand'||_z==='need'||_z==='tank'||_z==='bivar'||_z==='imbal'||_z==='imbal2'||_z==='poverty'||_z==='delivery'||_z==='uber'){Q0.zone=_z;Q0.poverty=_z==='poverty'}if(_d==='dots'||_d==='reach')Q0.deliv=_d;const _ip=_u.get('q0im2pal');if(_ip==='purple'||_ip==='rasp'||_ip==='red')Q0.im2pal=_ip}
+{const _u=new URLSearchParams(location.search),_z=_u.get('q0zone'),_d=_u.get('q0deliv'),_nv=_u.get('q0need');if(_nv==='n'||_nv==='per1k')Q0.needView=_nv;if(_z==='demand'||_z==='need'||_z==='tank'||_z==='bivar'||_z==='imbal'||_z==='imbal2'||_z==='prism'||_z==='poverty'||_z==='delivery'||_z==='uber'){Q0.zone=_z;Q0.poverty=_z==='poverty'}if(_d==='dots'||_d==='reach')Q0.deliv=_d;const _ip=_u.get('q0im2pal');if(_ip==='purple'||_ip==='rasp'||_ip==='red')Q0.im2pal=_ip}
 const q0DonorParam=new URLSearchParams(location.search).get('q0donor')||new URLSearchParams(location.search).get('q0hover');
 let q0BallActive=null,q0BallTimer=null,q0BallHov=null,q0BallTipText=null;
 function q0Donors(){return (window.OURS_DATA&&OURS_DATA.donors&&OURS_DATA.donors.list)||[]}
@@ -3471,7 +3481,7 @@ function q0SizeLegend(){
 const q0UrlParams=new URLSearchParams(location.search);
 const q0RidingParam=q0UrlParams.get('q0riding');
 let q0RidingActive=null,q0RidingTimer=null;
-function q0IsRd(){return Q0.zone==='demand'||Q0.zone==='need'||Q0.zone==='tank'||Q0.zone==='bivar'||Q0.zone==='imbal'||Q0.zone==='imbal2'}
+function q0IsRd(){return Q0.zone==='demand'||Q0.zone==='need'||Q0.zone==='tank'||Q0.zone==='bivar'||Q0.zone==='imbal'||Q0.zone==='imbal2'||Q0.zone==='prism'}
 function q0Demand(){return (window.OURS_DATA&&OURS_DATA.demand)||{ridings:{},meta:{}}}
 /* continuous scale, 0..120+ clients per 1,000 (clamped at 120) */
 /* ColorBrewer Purples (more need = deeper violet; green read as 'good', RdPu too red) */
@@ -3775,6 +3785,117 @@ function q0Imbal2PanelHtml(id,cid){
   if(!info.ok)return `<div class="q0-rest"><div class="q0-bvblock"><span class="q0-bvsw na"></span><span class="q0-bvname">No data</span><span class="q0-bvvals">${info.need!=null?'need '+info.need+' per 1,000':'—'}</span></div></div>`;
   return `<div class="q0-rest"><div class="q0-bvblock"><span class="q0-bvsw" style="background:${info.col}"></span><span class="q0-bvname">${q0Esc(info.label)}</span><span class="q0-bvvals">supply ${info.sup} · need ${info.need} · ${info.ratio.toFixed(1)}×</span></div></div>`;
 }
+
+/* Shortage 3D (prism): fake extrusion in SVG. Tilt = y squeezed by Q0_PZ_K about the view centre (tiles + ridings),
+   height = screen px (log2(median ÷ ratio) × Q0_PZ_U, capped), walls = stacked copies of the ground shape. */
+const Q0_PZ_K=0.7,Q0_PZ_U=22,Q0_PZ_CAP=2,Q0_PZ_STEP=2.5;
+const Q0_PZ_RAMP=['#59966a','#7eab89','#a2c1a8','#c7d6c9','#ececea','#e4c7ce','#daa3b2','#ce7e98','#c0587e'];/* t = -1 (surplus) … +1 (shortage), Lab-interpolated */
+function q0PzRamp(_t){
+  const _x=(Math.max(-1,Math.min(1,_t))+1)*4,_i=Math.min(7,Math.floor(_x)),_f=_x-_i,_a=Q0_PZ_RAMP[_i],_b=Q0_PZ_RAMP[_i+1];
+  let _o='#';for(let _c=1;_c<7;_c+=2){const _u=parseInt(_a.substr(_c,2),16),_v=parseInt(_b.substr(_c,2),16);_o+=('0'+Math.round(_u+(_v-_u)*_f).toString(16)).slice(-2)}
+  return _o;
+}
+function q0PzShade(_h,_f){let _o='#';for(let _c=1;_c<7;_c+=2)_o+=('0'+Math.round(parseInt(_h.substr(_c,2),16)*_f).toString(16)).slice(-2);return _o}
+function q0PzStats(){
+  if(q0PzStats._v)return q0PzStats._v;
+  const _d=q0Demand().ridings||{},_r=[];
+  for(const _k in _d){const _i=q0ImbalInfo(_k);if(_i.ok)_r.push(_i.ratio)}
+  _r.sort((a,b)=>a-b);const _n=_r.length;
+  return q0PzStats._v={m:_n%2?_r[(_n-1)/2]:(_r[_n/2-1]+_r[_n/2])/2,n:_n};
+}
+function q0PzInfo(id){
+  const _i=q0ImbalInfo(id);
+  if(!_i.ok)return Object.assign({},_i,{h:0});
+  const _m=q0PzStats().m,_s=Math.log2(_m/_i.ratio);
+  return Object.assign({},_i,{m:_m,score:_s,h:Math.min(Math.max(_s,0),Q0_PZ_CAP)*Q0_PZ_U,capped:_s>Q0_PZ_CAP,below:_s>0?_m/_i.ratio:null,col:q0PzRamp(_s/1.5)});
+}
+function q0PzLabel(_i){return _i.below?_i.below.toFixed(1)+'× below typical'+(_i.capped?' (height capped)':''):'at/above typical'}
+function q0PzCy(){
+  if(q0PzCy._v)return q0PzCy._v;
+  const _o={},_X=Q0_WORLD.X,_Y=Q0_WORLD.Y;
+  ((window.GEO_RIDINGS&&GEO_RIDINGS.features)||[]).forEach(_f=>{
+    const _g=_f.geometry;if(!_g)return;
+    const _polys=_g.type==='Polygon'?[_g.coordinates]:_g.type==='MultiPolygon'?_g.coordinates:[];
+    let _A=0,_S=0;
+    _polys.forEach(_pl=>{const _r=_pl[0];let _a=0,_c=0;for(let _k=0;_k<_r.length-1;_k++){const _x0=_X(_r[_k][0]),_y0=_Y(_r[_k][1]),_x1=_X(_r[_k+1][0]),_y1=_Y(_r[_k+1][1]),_w=_x0*_y1-_x1*_y0;_a+=_w;_c+=(_y0+_y1)*_w}_a/=2;if(_a){_A+=Math.abs(_a);_S+=Math.abs(_a)*(_c/(6*_a))}});
+    _o[String(_f.properties.ED_ID)]=_A?_S/_A:0;
+  });
+  return q0PzCy._v=_o;
+}
+function q0PrismPaint(){
+  if(Q0.zone!=='prism')return;
+  const _root=$('q0ridings');if(!_root)return;
+  const _NS='http://www.w3.org/2000/svg',_cy=q0PzCy();
+  _root.querySelectorAll('.q0-pzw').forEach(_g=>_g.remove());
+  const _ps=[..._root.querySelectorAll('path[data-ed]')].sort((a,b)=>(_cy[a.dataset.ed]||0)-(_cy[b.dataset.ed]||0));/* north → south */
+  _ps.forEach(_p=>{
+    const _id=_p.dataset.ed,_i=q0PzInfo(_id);
+    _p.classList.toggle('q0-bv',_i.ok);_p.classList.toggle('q0-bv-na',!_i.ok);
+    if(_i.ok)_p.style.setProperty('--bv',_i.col);else _p.style.removeProperty('--bv');
+    _p.dataset.h=_i.h.toFixed(2);
+    _p.setAttribute('data-tip',q0Esc((_i.name?_i.name+' · ':'')+(_i.ok?q0PzLabel(_i)+' · supply '+_i.sup+', need '+_i.need+' per 1,000, ratio '+_i.ratio.toFixed(2)+'× (typical '+_i.m.toFixed(2)+'×)':'no data')));
+    if(_i.ok&&_i.h>0.5){
+      const _n=Math.max(1,Math.ceil(_i.h/Q0_PZ_STEP)),_g=document.createElementNS(_NS,'g');
+      _g.setAttribute('class','q0-pzw');_g.setAttribute('pointer-events','none');_g.dataset.h=_i.h.toFixed(2);_g.dataset.n=_n;_g.setAttribute('fill',q0PzShade(_i.col,.5));
+      const _b=document.createElementNS(_NS,'path');_b.id='q0pzb-'+_id;_b.setAttribute('d',_p.getAttribute('d'));_g.appendChild(_b);
+      for(let _k=1;_k<_n;_k++){const _u=document.createElementNS(_NS,'use');_u.setAttribute('href','#q0pzb-'+_id);_u.setAttribute('fill',q0PzShade(_i.col,.5+.3*_k/_n));_u.dataset.k=_k;_g.appendChild(_u)}
+      _root.appendChild(_g);
+    }
+    _root.appendChild(_p);
+  });
+  const _lift=$('q0rdlift'),_hl=$('q0rdhl');
+  if(_lift&&_hl&&_lift.dataset.ed){const _p=q0RidingPath(_lift.dataset.ed);if(_p)_hl.style.setProperty('--lc',q0RidingFill(_p))}
+}
+function q0PrismDy(id){const _p=id&&q0RidingPath(id);return _p?(+_p.dataset.h||0)/(Q0.scale*Q0_PZ_K):0}
+function q0PrismOverlays(){
+  const _on=Q0.zone==='prism',_hv=$('q0rdhov'),_lift=$('q0rdlift');
+  const _t=id=>_on&&id?'translate(0 '+(-q0PrismDy(id))+')':null;
+  [[_hv,q0RidingActive],[_lift,_lift&&_lift.dataset.ed]].forEach(([_e,_id])=>{if(!_e)return;const _x=_t(_id);if(_x)_e.setAttribute('transform',_x);else _e.removeAttribute('transform')});
+}
+function q0PrismPlace(scaleChanged){
+  const _zr=$('q0zone-ridings'),_tl=$('q0tiles'),_root=$('q0ridings');if(!_zr)return;
+  const _pv=(Q0.h/2-Q0.ty)/Q0.scale,_tf='translate(0 '+_pv+') scale(1 '+Q0_PZ_K+') translate(0 '+(-_pv)+')';
+  _zr.setAttribute('transform',_tf);if(_tl)_tl.setAttribute('transform',_tf);
+  if(scaleChanged!==false&&_root){
+    const _wk=1/(Q0.scale*Q0_PZ_K);
+    _root.querySelectorAll('path[data-ed]').forEach(_p=>{const _h=+_p.dataset.h||0;if(_h>0)_p.setAttribute('transform','translate(0 '+(-_h*_wk)+')');else _p.removeAttribute('transform')});
+    _root.querySelectorAll('.q0-pzw').forEach(_g=>{const _h=+_g.dataset.h,_n=+_g.dataset.n;_g.querySelectorAll('use').forEach(_u=>_u.setAttribute('transform','translate(0 '+(-_h*(+_u.dataset.k)/_n*_wk)+')'))});
+  }
+  q0PrismOverlays();
+}
+function q0PrismClear(){
+  const _root=$('q0ridings');
+  if(_root){_root.querySelectorAll('.q0-pzw').forEach(_g=>_g.remove());_root.querySelectorAll('path[data-ed]').forEach(_p=>{_p.removeAttribute('transform');delete _p.dataset.h})}
+  const _zr=$('q0zone-ridings'),_tl=$('q0tiles');
+  if(_zr)_zr.removeAttribute('transform');if(_tl)_tl.removeAttribute('transform');
+  q0PrismOverlays();
+}
+function q0PrismSync(){
+  const _on=Q0.zone==='prism',_was=!!q0PrismSync._on;
+  if(_on){q0PrismPaint();q0PrismPlace(true)}else if(_was)q0PrismClear();
+  if(_on!==_was){q0PrismSync._on=_on;q0UpdateTiles()}
+}
+function q0PrismPanelHtml(id,cid){
+  const _i=q0PzInfo((cid&&cid!==id)?cid:id);
+  if(!_i.ok)return `<div class="q0-rest"><div class="q0-bvblock"><span class="q0-bvsw na"></span><span class="q0-bvname">No data</span><span class="q0-bvvals">${_i.need!=null?'need '+_i.need+' per 1,000':'—'}</span></div></div>`;
+  return `<div class="q0-rest"><div class="q0-bvblock"><span class="q0-bvsw" style="background:${_i.col}"></span><span class="q0-bvname">${q0Esc(q0PzLabel(_i))}</span><span class="q0-bvvals">supply ${_i.sup} · need ${_i.need} · ${_i.ratio.toFixed(1)}×</span></div></div>`;
+}
+function q0PrismLegend(){
+  const _m=q0PzStats().m,_u=Q0_PZ_U,_cap=Q0_PZ_CAP,_W=Q0_PZ_STEP;
+  const _items=[{s:0,l1:'flat',l2:'≥ '+_m.toFixed(1)+'× typical'},{s:1,l1:'half typical',l2:(_m/2).toFixed(1)+'×'},{s:_cap,l1:'capped',l2:'≤ '+(_m/Math.pow(2,_cap)).toFixed(1)+'×'}];
+  const _gw=34,_gh=11,_base=62,_cw=76;
+  let _g='';
+  _items.forEach((_it,_k)=>{
+    const _h=_it.s*_u,_x=_k*_cw+22,_col=q0PzRamp(_it.s/1.5);
+    if(_h>0.5){const _n=Math.max(1,Math.ceil(_h/_W));for(let _j=0;_j<_n;_j++)_g+=`<rect x="${_x}" y="${_base-_h*_j/_n-_gh}" width="${_gw}" height="${_gh}" rx="1.5" fill="${q0PzShade(_col,_j?.5+.3*_j/_n:.5)}"/>`}
+    _g+=`<rect x="${_x}" y="${_base-_h-_gh}" width="${_gw}" height="${_gh}" rx="1.5" fill="${_col}" stroke="rgba(28,32,36,.7)" stroke-width=".8"/>`;
+    _g+=`<text x="${_x+_gw/2}" y="${_base+10}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${_it.l1}</text><text x="${_x+_gw/2}" y="${_base+20}" text-anchor="middle" font-size="9" fill="#ddd">${_it.l2}</text>`;
+  });
+  return `<div class="q0-dlhead"><b>Shortage 3D</b><span>ratio vs typical</span></div>`+
+    `<div class="q0-pzkey"><svg viewBox="0 0 230 86" aria-hidden="true">${_g}</svg></div>`+
+    `<div class="q0-pzramp"></div><div class="q0-pzlab"><span>shortage</span><span>typical ${_m.toFixed(1)}×</span><span>surplus</span></div>`+
+    `<div class="q0-pznote">Height = how far clients ÷ need falls below the typical riding. Flat ground is fine.</div>`;
+}
 function q0TankPanelHtml(id,cid){
   /* Preview the hovered riding in the ratio block; fall back to the selection. */
   const view=(cid&&cid!==id)?cid:id;
@@ -3848,7 +3969,7 @@ function q0TankSelLabel(){
 }
 function q0RidingFill(p){
   if(Q0.zone==='tank')return 'none';
-  if(Q0.zone==='bivar'||Q0.zone==='imbal'||Q0.zone==='imbal2')return p.classList.contains('q0-bv')?p.style.getPropertyValue('--bv'):'none';
+  if(Q0.zone==='bivar'||Q0.zone==='imbal'||Q0.zone==='imbal2'||Q0.zone==='prism')return p.classList.contains('q0-bv')?p.style.getPropertyValue('--bv'):'none';
   if(Q0.zone==='need')return p.classList.contains('q0-need')?p.style.getPropertyValue('--nc'):'#9c9c9c';
   return p.classList.contains('q0-dem')?p.style.getPropertyValue('--dc'):'#9c9c9c';
 }
@@ -3949,6 +4070,7 @@ function q0RidingPanelHtml(id,cid){
   if(Q0.zone==='bivar')html+=q0TankPanelHtml(id,cid)+q0BivarPanelHtml(id,cid);
   if(Q0.zone==='imbal')html+=q0TankPanelHtml(id,cid)+q0ImbalPanelHtml(id,cid);
   if(Q0.zone==='imbal2')html+=q0TankPanelHtml(id,cid)+q0Imbal2PanelHtml(id,cid);
+  if(Q0.zone==='prism')html+=q0TankPanelHtml(id,cid)+q0PrismPanelHtml(id,cid);
   html+=`<div class="q0-rsec"><span>Clients per 1,000, ${m.years[0]}–${m.years[m.years.length-1]}</span><span class="q0-rleg${cok?'':' off'}">— this · <i>- -</i> ${cok?q0Esc(c.name):'—'}</span></div>`+q0Spark(q0SparkPer1k(r.spark,r.pop),m.years,cok?q0SparkPer1k(c.spark,c.pop):null);
   /* Full category lists in a fixed type order (meta.hhLabels / incLabels), 0–100% bars. */
   const bars=(title,arr,cmpArr,labs)=>{
@@ -3981,7 +4103,7 @@ function q0RidingShow(id){
   if(q0RidingActive===id){q0TankSelLabel();return}
   const hv=$('q0rdhov'),p=q0RidingPath(id);if(!hv||!p)return;
   hv.setAttribute('d',p.getAttribute('d'));hv.removeAttribute('display');q0RidingActive=id;
-  q0RidingHovCls();
+  q0RidingHovCls();q0PrismOverlays();
   q0TankSelLabel();
 }
 function q0RidingHide(){
@@ -4007,6 +4129,7 @@ function q0RidingSync(){
     hl.style.setProperty('--lc',q0RidingFill(p));
     lift.removeAttribute('display');lift.dataset.ed=id;q0RidingLiftPos(true);
   }
+  q0PrismOverlays();
   if(q0RidingCmp&&!q0RidingActive)q0RidingShow(q0RidingCmp);/* overlay redrawn mid-compare */
   if(panel){
     const cmp=q0RidingCmp||'';
@@ -4033,16 +4156,17 @@ function q0HoverCollapse(){q0BallHoverClear();q0RidingHide();q0UHoverHide()}
 function q0SyncZone(){
   Q0.poverty=Q0.zone==='poverty';
   const stage=$('q0stage');
-  if(stage){stage.classList.toggle('demand-on',Q0.zone==='demand'||Q0.zone==='need');stage.classList.toggle('need-on',Q0.zone==='need');stage.classList.toggle('tank-on',Q0.zone==='tank');stage.classList.toggle('bivar-on',Q0.zone==='bivar');stage.classList.toggle('imbal-on',Q0.zone==='imbal');stage.classList.toggle('imbal2-on',Q0.zone==='imbal2');stage.classList.toggle('uber-on',Q0.zone==='uber')}
+  if(stage){stage.classList.toggle('demand-on',Q0.zone==='demand'||Q0.zone==='need');stage.classList.toggle('need-on',Q0.zone==='need');stage.classList.toggle('tank-on',Q0.zone==='tank');stage.classList.toggle('bivar-on',Q0.zone==='bivar');stage.classList.toggle('imbal-on',Q0.zone==='imbal');stage.classList.toggle('imbal2-on',Q0.zone==='imbal2');stage.classList.toggle('prism-on',Q0.zone==='prism');stage.classList.toggle('uber-on',Q0.zone==='uber')}
   q0SyncPoverty();
   const leg=$('q0povleg');
-  if(leg){if(Q0.zone==='uber')leg.hidden=true;else{leg.innerHTML=Q0.zone==='demand'?q0DemandLegend():Q0.zone==='need'?q0NeedLegend():Q0.zone==='tank'?q0TankLegend():Q0.zone==='bivar'?q0BivarLegend():Q0.zone==='imbal'?q0ImbalLegend():Q0.zone==='imbal2'?q0Imbal2Legend():Q0.zone==='delivery'?q0DeliveryLegend():q0PovertyLegend();leg.hidden=false;leg.classList.add('dark')}}
+  if(leg){if(Q0.zone==='uber')leg.hidden=true;else{leg.innerHTML=Q0.zone==='demand'?q0DemandLegend():Q0.zone==='need'?q0NeedLegend():Q0.zone==='tank'?q0TankLegend():Q0.zone==='bivar'?q0BivarLegend():Q0.zone==='imbal'?q0ImbalLegend():Q0.zone==='imbal2'?q0Imbal2Legend():Q0.zone==='prism'?q0PrismLegend():Q0.zone==='delivery'?q0DeliveryLegend():q0PovertyLegend();leg.hidden=false;leg.classList.add('dark')}}
   if(!q0IsRd())q0RidingHide();
   q0NeedPaint();
   q0TankPaint();
   q0BivarPaint();
   q0ImbalPaint();
   q0Imbal2Paint();
+  q0PrismSync();
   q0RidingSync();
   q0SyncDelivery();
   q0USync();
@@ -4089,11 +4213,11 @@ function q0ApplyLayers(){
   if(svg){
     Q0_TYPES.forEach(t=>{
       const g=svg.querySelector(`[data-layer="${t.id}"]`);
-      q0Show(g,t.id==='food_delivery'?deliv&&dots:!uber&&Q0.layers[t.id]!==false);
+      q0Show(g,t.id==='food_delivery'?deliv&&dots:!uber&&Q0.zone!=='prism'&&Q0.layers[t.id]!==false);
     });
     q0Show($('q0deliv'),deliv&&!dots);
     q0Show($('q0donorlayer'),q0DonorsOn());
-    const _g=Q0.zone==='poverty'?'census':(Q0.zone==='demand'||Q0.zone==='need'||Q0.zone==='tank'||Q0.zone==='bivar'||Q0.zone==='imbal'||Q0.zone==='imbal2')?'ridings':null;
+    const _g=Q0.zone==='poverty'?'census':(Q0.zone==='demand'||Q0.zone==='need'||Q0.zone==='tank'||Q0.zone==='bivar'||Q0.zone==='imbal'||Q0.zone==='imbal2'||Q0.zone==='prism')?'ridings':null;
     q0Show($('q0zone-census'),_g==='census');
     q0Show($('q0zone-ridings'),_g==='ridings');
   }
@@ -4396,6 +4520,7 @@ function q0Sources(){
     {name:'Food bank (clients per 1,000, ridings)',what:'Feed Ontario Hunger Report riding data and Ontario provincial riding boundaries',links:[{t:'Feed Ontario',u:'https://feedontario.ca/'}]},
     {name:'Supply vs need (ridings)',what:'A test view: each riding is drawn as a tank filled to (2024 food bank clients) ÷ (modelled people in deep poverty). Overflow above 100% is a second bar, like a boss HP bar. Both numbers are people, but clients are unique users over a year and need is a point-in-time estimate, so the ratio is often above 100%.',links:[]},
     {name:'Colour test (ridings)',what:'Same classification as Imbalance, drawn with a test green/purple palette: muted green for surplus, muted purple for shortage, off-white for quiet, dark slate for busy.',links:[]},
+    {name:'Shortage 3D (ridings)',what:'Fake 3D prism map of the same ratio as Imbalance (clients per 1,000 ÷ modelled deep-poverty per 1,000). A riding stands up by log2(median ÷ ratio) when it falls below the typical riding, capped; at or above typical stays flat. Top colour runs raspberry (shortage) through off-white (typical) to green (surplus).',links:[]},
     {name:'Imbalance (ridings)',what:'Same two rates as Supply × need, but classified on rotated axes: the vertical is the supply-to-need ratio (clients per 1,000 ÷ est. deep poverty per 1,000) in quartiles; the horizontal is volume, the geometric mean of those two rates, also in quartiles.',links:[]},
     {name:'Supply × need (ridings)',what:'Same two numbers as Supply vs need, as a 4×4 bivariate map: food bank clients per 1,000 residents (supply) against modelled deep-poverty people per 1,000 (need), each split into quartiles across ridings with data.',links:[]},
     {name:'In-demand (est.), ridings',what:'Modelled, not counted: for each census tract we fit a curve to Census 2021 household after-tax income groups, pin it to the published LIM-AT low-income rate, and count people below half that line, summed into ridings. Income year 2020 (CERB-boosted); students and asset-rich low earners can read high.',mod:true,links:[{t:'Statistics Canada Census Profile 2021 (98-401-X)',u:'https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/index.cfm?Lang=E'}]},
@@ -4430,7 +4555,8 @@ function q0EnsureTileGroups(root){
 function q0TileRange(z,margin){
   margin=margin||0;
   const n=1<<z,size=Q0_WORLD.S/n;
-  const x0=(0-Q0.tx)/Q0.scale,y0=(0-Q0.ty)/Q0.scale,x1=(Q0.w-Q0.tx)/Q0.scale,y1=(Q0.h-Q0.ty)/Q0.scale;
+  const x0=(0-Q0.tx)/Q0.scale,x1=(Q0.w-Q0.tx)/Q0.scale;let y0=(0-Q0.ty)/Q0.scale,y1=(Q0.h-Q0.ty)/Q0.scale;
+  if(Q0.zone==='prism'){const _c=(Q0.h/2-Q0.ty)/Q0.scale;y0=_c+(y0-_c)/Q0_PZ_K;y1=_c+(y1-_c)/Q0_PZ_K}
   const tx0=Math.max(0,Math.floor(x0/size)-margin),ty0=Math.max(0,Math.floor(y0/size)-margin);
   const tx1=Math.min(n-1,Math.floor((x1-1e-12)/size)+margin),ty1=Math.min(n-1,Math.floor((y1-1e-12)/size)+margin);
   const cells=[];
@@ -4532,6 +4658,7 @@ function q0PrefetchPump(){
 function q0Apply(scaleChanged){
   let g=$('q0cam'); if(!g)return;
   g.setAttribute('transform',`translate(${Q0.tx} ${Q0.ty}) scale(${Q0.scale})`);
+  if(Q0.zone==='prism')q0PrismPlace(scaleChanged);
   if(scaleChanged!==false){
     let inv=(1/Q0.scale).toFixed(5);
     $('q0map').querySelectorAll('[data-q0pt]').forEach(el=>el.setAttribute('transform',el.getAttribute('data-base')+' scale('+inv+')'));
@@ -4575,6 +4702,7 @@ function q0FitTo(which){
   q0Apply();
 }
 function q0ZoomAt(sx,sy,factor){
+  if(Q0.zone==='prism')sy=Q0.h/2+(sy-Q0.h/2)/Q0_PZ_K;
   let ont=q0Fit(Q0.w,Q0.h,q0Pad(GEO.meta.bounds.ontario,.06)).scale;
   let min=Math.min(ont*0.5,Math.pow(2,Q0_TILE_MINZ));
   let max=Math.pow(2,Q0_TILE_MAXZ);
@@ -4710,7 +4838,7 @@ function bindQ0Map(){
     if(!start){const [mx,my]=toMap(e);if(Q0.zone==='uber')q0UPointer(e.target,mx,my);else if(q0BallPointer(mx,my)){q0RidingHide();q0RidingSetCmp(null)}else q0RidingPointer(e.target,mx,my)}
     if(!start)return;
     let r=svg.getBoundingClientRect();
-    let px=(e.clientX-start.x)*(Q0.w/r.width), py=(e.clientY-start.y)*(Q0.h/r.height);
+    let px=(e.clientX-start.x)*(Q0.w/r.width), py=(e.clientY-start.y)*(Q0.h/r.height)/(Q0.zone==='prism'?Q0_PZ_K:1);
     if(!moved&&Math.hypot(px,py)<4)return;
     if(!moved){svg.setPointerCapture(e.pointerId);svg.classList.add('dragging');moved=true;q0HoverCollapse()}
     Q0.tx=start.tx+px; Q0.ty=start.ty+py; q0Apply(false);
@@ -4771,7 +4899,7 @@ function bindQ0Map(){
     }else if(t&&t.name==='q0deliv'&&t.checked){
       Q0.deliv=t.value==='dots'?'dots':'reach';q0Save();q0SyncDelivery();
     }else if(t&&t.name==='q0zone'&&t.checked){
-      Q0.zone=['demand','need','tank','bivar','imbal','imbal2','delivery','uber'].includes(t.value)?t.value:'poverty';if(Q0.zone==='uber'){Q0U._dev=true;q0UFit(q0UReqs())}q0Save();
+      Q0.zone=['demand','need','tank','bivar','imbal','imbal2','prism','delivery','uber'].includes(t.value)?t.value:'poverty';if(Q0.zone==='uber'){Q0U._dev=true;q0UFit(q0UReqs())}q0Save();
       q0SetFocus(null);q0SyncZone();
     }else if(t&&t.dataset&&t.dataset.q0layer){
       Q0.layers[t.dataset.q0layer]=t.checked;q0Save();

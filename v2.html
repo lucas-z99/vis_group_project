@@ -4703,7 +4703,7 @@ function q0UDevHooks(){
   }
 }
 /* Gear menu (top-right). Add buttons to Q0_MENU and sources to Q0_SOURCES. Design-test zones and UberCharity live in the gear. */
-const Q0_MENU=[{id:'sources',label:'Sources'}];
+const Q0_MENU=[{id:'sources',label:'Sources &amp; methods'}];
 const Q0_TEST_ZONES=['poverty','tank','bivar','imbal','imbal2'];
 function q0GearOn(){return Q0_TEST_ZONES.includes(Q0.zone)||Q0.zone==='uber'}
 function q0Sources(){
@@ -4735,7 +4735,7 @@ function q0GearHtml(){
   const _on=q0GearOn();
   const _tests=[['poverty','Low income',''],['tank','Supply vs need','Test: fill each riding like a tank. Fill level = food bank clients ÷ estimated people in deep poverty.'],['bivar','Supply × need','Same data as Supply vs need, as a 4×4 bivariate map: supply (food bank clients per 1,000) against need (est. deep poverty per 1,000). Yellow = supply high, need low; blue = need high, supply low.'],['imbal','Imbalance','Same two rates as Supply × need, reclassified: vertical is the supply-to-need ratio (surplus at the top, shortage at the bottom); horizontal is volume, the geometric mean of the two rates (quiet left, busy right). Quartiles on both axes.'],['imbal2','Colour test','Same classification as Imbalance, with a test palette: muted green for surplus, muted purple for shortage, off-white for quiet, dark slate for busy.']];
   return `<div class="q0-gear" id="q0gear"><button type="button" class="q0-gearbtn${_on?' on':''}" id="q0gearbtn" aria-label="${_on?(Q0.zone==='uber'?'Menu, test function':'Menu, design test view'):'Menu'}" title="Menu">⚙</button><div class="q0-gearmenu" id="q0gearmenu" hidden>${Q0_MENU.map(_b=>`<button type="button" data-menu="${_b.id}">${_b.label}</button>`).join('')}<div class="q0-geartests"><b>Design tests</b>${_tests.map(([_v,_l,_t])=>`<label${_t?` title="${q0Esc(_t)}"`:''}><input type="radio" name="q0zone" value="${_v}"${Q0.zone===_v?' checked':''}>${_l}</label>`).join('')}</div><div class="q0-geartests"><b>Test functions</b><label><input type="radio" name="q0zone" value="uber"${Q0.zone==='uber'?' checked':''}>UberCharity</label></div></div></div>`+
-    `<div class="q0-src" id="q0src" hidden><div class="q0-srccard"><button type="button" class="q0-srcx" data-srcclose="1" aria-label="Close">×</button><h3>Sources</h3><div id="q0srclist"></div></div></div>`;
+    `<div class="q0-src" id="q0src" hidden><div class="q0-srccard"><button type="button" class="q0-srcx" data-srcclose="1" aria-label="Close">×</button><h3>Sources &amp; methods</h3><div id="q0srclist"></div></div></div>`;
 }
 function q0GearSync(){
   const _b=$('q0gearbtn'),_on=_b&&q0GearOn();
